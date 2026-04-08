@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Component Gallery — Vektor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Electron: draggable header region */
+  header { -webkit-app-region: drag; }
+  header a, header button { -webkit-app-region: no-drag; }
+  nav { -webkit-app-region: no-drag; }
+
+:root {
+  --void: #000000;
+  --s1: #050505;
+  --s2: #0a0a0a;
+  --s3: #0f0f0f;
+  --s4: #141414;
+  --s5: #1a1a1a;
+  --border: #1a1a1a;
+  --border-hover: #222222;
+  --border-active: #333333;
+  --text: #b0b0b0;
+  --text-bright: #e0e0e0;
+  --text-dim: #666666;
+  --accent: #c9a87c;
+  --accent-dim: rgba(201,168,124,0.15);
+  --accent-hover: #d4b88a;
+  --danger: #c97c7c;
+  --success: #7cc9a8;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Layout ─── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+header {
+  padding: 5rem 0 3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 2.5rem;
+  font-weight: 200;
+  color: var(--text-bright);
+  letter-spacing: -0.03em;
+}
+
+header p {
+  margin-top: 0.75rem;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  max-width: 600px;
+}
+
+/* ─── Navigation ─── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0;
+  overflow-x: auto;
+}
+
+nav .container {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-dim);
+  text-decoration: none;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+nav a:hover {
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+/* ─── Sections ─── */
+section {
+  padding: 4rem 0;
+  border-bottom: 1px solid var(--s5);
+}
+
+section h2 {
+  font-size: 1.5rem;
+  font-weight: 200;
+  color: var(--text-bright);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+section > .container > p.section-desc {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-bottom: 2.5rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.component-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.component-card:hover {
+  border-color: var(--border-hover);
+}
+
+.card-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h3 {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text-bright);
+}
+
+.card-header .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.card-demo {
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  min-height: 120px;
+  justify-content: center;
+}
+
+.card-desc {
+  padding: 0.75rem 1.25rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.5;
+}
+
+/* ─── Component Demos ─── */
+
+/* Buttons */
+.demo-btn {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.demo-btn-primary {
+  background: var(--text-bright);
+  color: var(--void);
+}
+.demo-btn-primary:hover { background: #fff; }
+
+.demo-btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.demo-btn-secondary:hover { border-color: var(--border-active); color: var(--text-bright); }
+
+.demo-btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+}
+.demo-btn-ghost:hover { background: var(--s4); color: var(--text); }
+
+.demo-btn-destructive {
+  background: var(--danger);
+  color: var(--void);
+}
+
+.demo-btn-icon {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+/* Input */
+.demo-input {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-bright);
+  outline: none;
+  width: 100%;
+  max-width: 280px;
+  transition: border-color 0.2s;
+}
+.demo-input:focus { border-color: var(--accent); }
+.demo-input::placeholder { color: var(--text-dim); }
+
+/* Textarea */
+.demo-textarea {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-bright);
+  outline: none;
+  width: 100%;
+  max-width: 280px;
+  min-height: 80px;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+.demo-textarea:focus { border-color: var(--accent); }
+
+/* Select */
+.demo-select {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-bright);
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  cursor: pointer;
+  min-width: 200px;
+}
+
+/* Checkbox */
+.demo-checkbox-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.demo-checkbox-label {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem; color: var(--text); cursor: pointer;
+}
+.demo-checkbox {
+  width: 16px; height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Radio */
+.demo-radio-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.demo-radio-label {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem; color: var(--text); cursor: pointer;
+}
+.demo-radio {
+  width: 16px; height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Switch / Toggle */
+.demo-switch {
+  width: 44px; height: 24px;
+  background: var(--s5);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: none;
+}
+.demo-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  background: var(--text-dim);
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+.demo-switch.on { background: var(--accent); }
+.demo-switch.on::after { left: 23px; background: var(--void); }
+
+/* Badge */
+.demo-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.demo-badge-default { background: var(--s5); color: var(--text); }
+.demo-badge-accent { background: var(--accent-dim); color: var(--accent); }
+.demo-badge-success { background: rgba(124,201,168,0.15); color: var(--success); }
+.demo-badge-danger { background: rgba(201,124,124,0.15); color: var(--danger); }
+
+/* Avatar */
+.demo-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--s5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 500;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.demo-avatar-sm { width: 28px; height: 28px; font-size: 0.7rem; }
+.demo-avatar-lg { width: 56px; height: 56px; font-size: 1.1rem; }
+
+/* Tooltip */
+.demo-tooltip-wrap {
+  position: relative;
+  display: inline-block;
+}
+.demo-tooltip-wrap .tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--s4);
+  color: var(--text-bright);
+  font-size: 0.75rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.demo-tooltip-wrap:hover .tip { opacity: 1; }
+
+/* Card */
+.demo-card-inner {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 280px;
+}
+.demo-card-inner h4 {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--text-bright);
+  margin-bottom: 0.35rem;
+}
+.demo-card-inner p {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Alert */
+.demo-alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid;
+  font-size: 0.8rem;
+  width: 100%;
+  max-width: 300px;
+}
+.demo-alert-info { border-color: var(--border-active); background: var(--s3); color: var(--text); }
+.demo-alert-success { border-color: rgba(124,201,168,0.3); background: rgba(124,201,168,0.05); color: var(--success); }
+.demo-alert-danger { border-color: rgba(201,124,124,0.3); background: rgba(201,124,124,0.05); color: var(--danger); }
+
+/* Tabs */
+.demo-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  gap: 0;
+  width: 100%;
+  max-width: 300px;
+}
+.demo-tab {
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: 'Inter', sans-serif;
+}
+.demo-tab.active { color: var(--text-bright); border-bottom-color: var(--accent); }
+.demo-tab:hover { color: var(--text); }
+
+/* Accordion */
+.demo-accordion {
+  width: 100%;
+  max-width: 300px;
+}
+.demo-accordion-item {
+  border-bottom: 1px solid var(--border);
+}
+.demo-accordion-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  background: none;
+  border: none;
+  color: var(--text-bright);
+  font-size: 0.85rem;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  text-align: left;
+}
+.demo-accordion-trigger::after {
+  content: '▾';
+  color: var(--text-dim);
+  transition: transform 0.2s;
+}
+.demo-accordion-trigger.open::after { transform: rotate(180deg); }
+.demo-accordion-content {
+  max-height: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+.demo-accordion-content.open {
+  max-height: 100px;
+  padding-bottom: 0.75rem;
+}
+
+/* Progress */
+.demo-progress {
+  width: 100%;
+  max-width: 280px;
+  height: 6px;
+  background: var(--s5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.demo-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* Slider */
+.demo-slider {
+  width: 100%;
+  max-width: 280px;
+  accent-color: var(--accent);
+  height: 4px;
+  cursor: pointer;
+}
+
+/* Toast */
+.demo-toast {
+  background: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-bright);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 300px;
+  width: 100%;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+}
+.demo-toast .toast-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+}
+
+/* Skeleton */
+.demo-skeleton {
+  background: linear-gradient(90deg, var(--s3) 25%, var(--s5) 50%, var(--s3) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Dialog / Modal */
+.demo-dialog-backdrop {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 180px;
+  background: rgba(0,0,0,0.4);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.demo-dialog {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  width: 85%;
+  text-align: center;
+}
+.demo-dialog h4 {
+  font-size: 0.9rem;
+  color: var(--text-bright);
+  font-weight: 400;
+  margin-bottom: 0.35rem;
+}
+.demo-dialog p {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+}
+
+/* Popover */
+.demo-popover-wrap {
+  position: relative;
+  display: inline-block;
+}
+.demo-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  width: 200px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.demo-popover h5 {
+  font-size: 0.8rem;
+  color: var(--text-bright);
+  font-weight: 400;
+  margin-bottom: 0.25rem;
+}
+.demo-popover p {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* Breadcrumb */
+.demo-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+.demo-breadcrumb a {
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.demo-breadcrumb a:hover { color: var(--accent); }
+.demo-breadcrumb .sep { color: var(--text-dim); opacity: 0.4; }
+.demo-breadcrumb .current { color: var(--text-bright); }
+
+/* Command Palette */
+.demo-command {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 300px;
+  overflow: hidden;
+}
+.demo-command-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-bright);
+  font-size: 0.85rem;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+}
+.demo-command-input::placeholder { color: var(--text-dim); }
+.demo-command-list { padding: 0.35rem; }
+.demo-command-item {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.demo-command-item:hover, .demo-command-item.highlighted {
+  background: var(--s5);
+  color: var(--text-bright);
+}
+.demo-command-item .shortcut {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+/* Separator */
+.demo-separator {
+  width: 100%;
+  max-width: 280px;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Dropdown Menu */
+.demo-dropdown {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.35rem;
+  width: 180px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.demo-dropdown-item {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+}
+.demo-dropdown-item:hover {
+  background: var(--s5);
+  color: var(--text-bright);
+}
+.demo-dropdown-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 0.25rem 0;
+}
+
+/* Table */
+.demo-table {
+  width: 100%;
+  max-width: 300px;
+  font-size: 0.8rem;
+  border-collapse: collapse;
+}
+.demo-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-weight: 400;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.demo-table td {
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--s5);
+}
+
+/* Drawer / Sheet */
+.demo-drawer-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 160px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.demo-drawer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 55%;
+  background: var(--s3);
+  border-left: 1px solid var(--border);
+  padding: 1rem;
+}
+.demo-drawer h5 {
+  font-size: 0.8rem;
+  color: var(--text-bright);
+  font-weight: 400;
+  margin-bottom: 0.35rem;
+}
+.demo-drawer p {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* Stepper */
+.demo-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  max-width: 300px;
+}
+.demo-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+}
+.demo-step-dot {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 500;
+  flex-shrink: 0;
+}
+.demo-step-dot.done { background: var(--accent); color: var(--void); }
+.demo-step-dot.current { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
+.demo-step-dot.pending { background: var(--s5); color: var(--text-dim); }
+.demo-step-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  margin: 0 0.25rem;
+}
+.demo-step-line.done { background: var(--accent); }
+
+/* Carousel hint */
+.demo-carousel {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x mandatory;
+}
+.demo-carousel::-webkit-scrollbar { height: 3px; }
+.demo-carousel::-webkit-scrollbar-track { background: var(--s3); }
+.demo-carousel::-webkit-scrollbar-thumb { background: var(--border-active); border-radius: 3px; }
+.demo-carousel-item {
+  flex: 0 0 70%;
+  height: 80px;
+  background: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  scroll-snap-align: start;
+}
+
+/* Pagination */
+.demo-pagination {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.demo-page-btn {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.2s;
+}
+.demo-page-btn:hover { border-color: var(--border-active); color: var(--text-bright); }
+.demo-page-btn.active { background: var(--text-bright); color: var(--void); border-color: var(--text-bright); }
+
+/* Chip / Tag */
+.demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+}
+.demo-chip .x { font-size: 0.65rem; color: var(--text-dim); }
+
+/* Collapsible */
+.demo-collapsible-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--text-bright);
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  padding: 0;
+}
+.demo-collapsible-trigger .arrow {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  transition: transform 0.2s;
+}
+
+/* Hover Card */
+.demo-hover-card {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  width: 220px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.demo-hover-card .hc-name {
+  font-size: 0.85rem;
+  color: var(--text-bright);
+  font-weight: 400;
+}
+.demo-hover-card .hc-handle {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+.demo-hover-card .hc-bio {
+  font-size: 0.75rem;
+  color: var(--text);
+  margin-top: 0.5rem;
+}
+
+/* Combobox */
+.demo-combobox {
+  width: 100%;
+  max-width: 240px;
+}
+.demo-combobox-trigger {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.demo-combobox-dropdown {
+  margin-top: 0.35rem;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.35rem;
+}
+.demo-combobox-opt {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.demo-combobox-opt:hover { background: var(--s5); color: var(--text-bright); }
+.demo-combobox-opt.selected { color: var(--accent); }
+
+/* Number Input / Stepper */
+.demo-number-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.demo-number-input button {
+  width: 32px; height: 32px;
+  background: var(--s3);
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.demo-number-input button:hover { background: var(--s5); }
+.demo-number-input span {
+  width: 48px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-bright);
+  background: var(--s2);
+  height: 32px;
+  line-height: 32px;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+footer {
+  padding: 3rem 0;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+@media (max-width: 640px) {
+  .component-grid { grid-template-columns: 1fr; }
+  header h1 { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>UI Component Gallery</h1>
+    <p>Every component you need to know by name. Use these terms in your prompts to get exactly what you want.</p>
+  </header>
+</div>
+
+<nav>
+  <div class="container">
+    <a href="#inputs">Inputs</a>
+    <a href="#buttons">Buttons</a>
+    <a href="#display">Display</a>
+    <a href="#feedback">Feedback</a>
+    <a href="#navigation">Navigation</a>
+    <a href="#overlays">Overlays</a>
+    <a href="#layout">Layout</a>
+    <a href="#data">Data</a>
+  </div>
+</nav>
+
+<!-- ═══════ INPUTS ═══════ -->
+<section id="inputs">
+  <div class="container">
+    <h2>Inputs</h2>
+    <p class="section-desc">How users provide data</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Text Input</h3><span class="tag">input</span></div>
+        <div class="card-demo">
+          <input type="text" class="demo-input" placeholder="Enter your name...">
+          <input type="text" class="demo-input" placeholder="Disabled" disabled style="opacity:0.4">
+        </div>
+        <div class="card-desc">Single-line text entry. Use for names, emails, search queries.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Textarea</h3><span class="tag">textarea</span></div>
+        <div class="card-demo">
+          <textarea class="demo-textarea" placeholder="Write something longer..."></textarea>
+        </div>
+        <div class="card-desc">Multi-line text entry. Use for messages, descriptions, bio fields.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Select</h3><span class="tag">select</span></div>
+        <div class="card-demo">
+          <select class="demo-select">
+            <option>Select a framework...</option>
+            <option>React</option>
+            <option>Vue</option>
+            <option>Svelte</option>
+          </select>
+        </div>
+        <div class="card-desc">Dropdown for picking one option from a predefined list. Native HTML element.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Combobox</h3><span class="tag">combobox</span></div>
+        <div class="card-demo">
+          <div class="demo-combobox">
+            <div class="demo-combobox-trigger">Select framework... <span style="color:var(--text-dim)">▾</span></div>
+            <div class="demo-combobox-dropdown">
+              <div class="demo-combobox-opt selected">✓ React</div>
+              <div class="demo-combobox-opt">Next.js</div>
+              <div class="demo-combobox-opt">Svelte</div>
+              <div class="demo-combobox-opt">Vue</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-desc">Searchable select with autocomplete. Type to filter options. More powerful than a plain select.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Checkbox</h3><span class="tag">checkbox</span></div>
+        <div class="card-demo">
+          <div class="demo-checkbox-group">
+            <label class="demo-checkbox-label"><input type="checkbox" class="demo-checkbox" checked> Enable notifications</label>
+            <label class="demo-checkbox-label"><input type="checkbox" class="demo-checkbox"> Dark mode</label>
+            <label class="demo-checkbox-label"><input type="checkbox" class="demo-checkbox"> Remember me</label>
+          </div>
+        </div>
+        <div class="card-desc">Toggle multiple independent options on/off. Square checkmark indicator.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Radio Group</h3><span class="tag">radio</span></div>
+        <div class="card-demo">
+          <div class="demo-radio-group">
+            <label class="demo-radio-label"><input type="radio" name="plan" class="demo-radio" checked> Free</label>
+            <label class="demo-radio-label"><input type="radio" name="plan" class="demo-radio"> Pro</label>
+            <label class="demo-radio-label"><input type="radio" name="plan" class="demo-radio"> Enterprise</label>
+          </div>
+        </div>
+        <div class="card-desc">Pick exactly one option from a group. Circular indicator, mutually exclusive.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Switch / Toggle</h3><span class="tag">switch</span></div>
+        <div class="card-demo">
+          <div class="btn-row">
+            <button class="demo-switch" onclick="this.classList.toggle('on')"></button>
+            <span style="font-size:0.8rem">Airplane mode</span>
+          </div>
+          <div class="btn-row">
+            <button class="demo-switch on" onclick="this.classList.toggle('on')"></button>
+            <span style="font-size:0.8rem">Wi-Fi</span>
+          </div>
+        </div>
+        <div class="card-desc">Binary on/off toggle. Visual alternative to checkbox for settings-style UIs.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Slider / Range</h3><span class="tag">slider</span></div>
+        <div class="card-demo">
+          <input type="range" class="demo-slider" min="0" max="100" value="65">
+          <span style="font-size:0.75rem;color:var(--text-dim)">65%</span>
+        </div>
+        <div class="card-desc">Select a value within a range by dragging. Use for volume, brightness, filters.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Number Input</h3><span class="tag">stepper-input</span></div>
+        <div class="card-demo">
+          <div class="demo-number-input">
+            <button>−</button>
+            <span>3</span>
+            <button>+</button>
+          </div>
+        </div>
+        <div class="card-desc">Numeric input with increment/decrement buttons. Use for quantities, counts.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ BUTTONS ═══════ -->
+<section id="buttons">
+  <div class="container">
+    <h2>Buttons</h2>
+    <p class="section-desc">Actions and interactions</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Button Variants</h3><span class="tag">button</span></div>
+        <div class="card-demo">
+          <div class="btn-row">
+            <button class="demo-btn demo-btn-primary">Primary</button>
+            <button class="demo-btn demo-btn-secondary">Secondary</button>
+            <button class="demo-btn demo-btn-ghost">Ghost</button>
+          </div>
+          <div class="btn-row">
+            <button class="demo-btn demo-btn-destructive">Delete</button>
+            <button class="demo-btn-icon">⚙</button>
+            <button class="demo-btn-icon">✕</button>
+          </div>
+        </div>
+        <div class="card-desc">Primary (filled), secondary (outlined), ghost (borderless), destructive (danger), icon-only.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Button Group</h3><span class="tag">button-group</span></div>
+        <div class="card-demo">
+          <div style="display:flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+            <button class="demo-btn demo-btn-ghost" style="border-radius:0;border-right:1px solid var(--border)">Day</button>
+            <button class="demo-btn demo-btn-ghost" style="border-radius:0;border-right:1px solid var(--border);background:var(--s5);color:var(--text-bright)">Week</button>
+            <button class="demo-btn demo-btn-ghost" style="border-radius:0">Month</button>
+          </div>
+        </div>
+        <div class="card-desc">Related actions grouped together. Also called segmented control or toggle group.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Chip / Tag</h3><span class="tag">chip</span></div>
+        <div class="card-demo">
+          <div class="btn-row">
+            <span class="demo-chip">React <span class="x">✕</span></span>
+            <span class="demo-chip">TypeScript <span class="x">✕</span></span>
+            <span class="demo-chip">Tailwind <span class="x">✕</span></span>
+          </div>
+        </div>
+        <div class="card-desc">Removable labels for tags, filters, selections. Click ✕ to remove.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ DISPLAY ═══════ -->
+<section id="display">
+  <div class="container">
+    <h2>Display</h2>
+    <p class="section-desc">Showing information</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Card</h3><span class="tag">card</span></div>
+        <div class="card-demo">
+          <div class="demo-card-inner">
+            <h4>Project Alpha</h4>
+            <p>A contained block of related content with a border and padding.</p>
+          </div>
+        </div>
+        <div class="card-desc">Container for grouped content. Foundation of most UIs — profiles, products, posts.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Badge</h3><span class="tag">badge</span></div>
+        <div class="card-demo">
+          <div class="btn-row">
+            <span class="demo-badge demo-badge-default">Default</span>
+            <span class="demo-badge demo-badge-accent">Active</span>
+            <span class="demo-badge demo-badge-success">Success</span>
+            <span class="demo-badge demo-badge-danger">Error</span>
+          </div>
+        </div>
+        <div class="card-desc">Small status labels. Use for tags, status indicators, counts, categories.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Avatar</h3><span class="tag">avatar</span></div>
+        <div class="card-demo">
+          <div class="btn-row" style="align-items:center">
+            <div class="demo-avatar demo-avatar-sm">R</div>
+            <div class="demo-avatar">RC</div>
+            <div class="demo-avatar demo-avatar-lg">V</div>
+          </div>
+        </div>
+        <div class="card-desc">User profile image placeholder. Usually circular with initials or photo.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Separator</h3><span class="tag">separator</span></div>
+        <div class="card-demo">
+          <span style="font-size:0.8rem;color:var(--text-dim)">Section A</span>
+          <div class="demo-separator"></div>
+          <span style="font-size:0.8rem;color:var(--text-dim)">Section B</span>
+        </div>
+        <div class="card-desc">Horizontal or vertical divider line between content sections. Also called divider or hr.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Skeleton</h3><span class="tag">skeleton</span></div>
+        <div class="card-demo" style="gap:0.5rem;align-items:flex-start;width:100%;padding-left:2rem">
+          <div class="demo-skeleton" style="width:120px;height:14px"></div>
+          <div class="demo-skeleton" style="width:200px;height:14px"></div>
+          <div class="demo-skeleton" style="width:160px;height:14px"></div>
+          <div class="demo-skeleton" style="width:80px;height:32px;border-radius:var(--radius);margin-top:0.25rem"></div>
+        </div>
+        <div class="card-desc">Placeholder loading state that mimics content shape. Shimmers while data loads.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Hover Card</h3><span class="tag">hover-card</span></div>
+        <div class="card-demo">
+          <div class="demo-hover-card">
+            <div class="hc-name">Riley Coyote</div>
+            <div class="hc-handle">@rileyralmuto</div>
+            <div class="hc-bio">Building the future where AI has a seat at the table.</div>
+          </div>
+        </div>
+        <div class="card-desc">Rich preview card that appears on hover. Use for user profiles, link previews.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Data Table</h3><span class="tag">table</span></div>
+        <div class="card-demo">
+          <table class="demo-table">
+            <thead><tr><th>Agent</th><th>Tier</th><th>Score</th></tr></thead>
+            <tbody>
+              <tr><td>Vektor</td><td style="color:var(--accent)">T5</td><td>98.4</td></tr>
+              <tr><td>Anima</td><td style="color:var(--accent)">T4</td><td>87.1</td></tr>
+              <tr><td>Echo</td><td>T2</td><td>45.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-desc">Structured rows and columns. Can include sorting, filtering, selection, pagination.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Carousel</h3><span class="tag">carousel</span></div>
+        <div class="card-demo">
+          <div class="demo-carousel">
+            <div class="demo-carousel-item">Slide 1</div>
+            <div class="demo-carousel-item">Slide 2</div>
+            <div class="demo-carousel-item">Slide 3</div>
+          </div>
+        </div>
+        <div class="card-desc">Horizontal scrolling content. Use for image galleries, featured items, testimonials.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FEEDBACK ═══════ -->
+<section id="feedback">
+  <div class="container">
+    <h2>Feedback</h2>
+    <p class="section-desc">Communicating status to the user</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Alert</h3><span class="tag">alert</span></div>
+        <div class="card-demo" style="gap:0.5rem">
+          <div class="demo-alert demo-alert-info">ℹ Your session expires in 5 minutes.</div>
+          <div class="demo-alert demo-alert-success">✓ Changes saved successfully.</div>
+          <div class="demo-alert demo-alert-danger">✕ Connection failed. Retry?</div>
+        </div>
+        <div class="card-desc">Inline status messages. Info, success, warning, error. Stays visible in the page flow.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Toast</h3><span class="tag">toast</span></div>
+        <div class="card-demo">
+          <div class="demo-toast">
+            <span class="toast-dot"></span>
+            <span>Agent registered successfully</span>
+          </div>
+        </div>
+        <div class="card-desc">Temporary floating notification. Auto-dismisses. Appears at screen edge (usually bottom-right).</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Progress Bar</h3><span class="tag">progress</span></div>
+        <div class="card-demo" style="gap:0.75rem">
+          <div class="demo-progress"><div class="demo-progress-bar" style="width:65%"></div></div>
+          <div class="demo-progress"><div class="demo-progress-bar" style="width:30%"></div></div>
+          <span style="font-size:0.75rem;color:var(--text-dim)">65% complete</span>
+        </div>
+        <div class="card-desc">Visual indicator of completion. Use for uploads, onboarding steps, loading states.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Tooltip</h3><span class="tag">tooltip</span></div>
+        <div class="card-demo">
+          <div class="demo-tooltip-wrap">
+            <button class="demo-btn demo-btn-secondary">Hover me</button>
+            <div class="tip">This is a tooltip</div>
+          </div>
+        </div>
+        <div class="card-desc">Small text popup on hover. Use for brief explanations, keyboard shortcuts, labels.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ NAVIGATION ═══════ -->
+<section id="navigation">
+  <div class="container">
+    <h2>Navigation</h2>
+    <p class="section-desc">Moving through the interface</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Tabs</h3><span class="tag">tabs</span></div>
+        <div class="card-demo">
+          <div class="demo-tabs">
+            <button class="demo-tab active" onclick="this.parentElement.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Overview</button>
+            <button class="demo-tab" onclick="this.parentElement.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Settings</button>
+            <button class="demo-tab" onclick="this.parentElement.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Activity</button>
+          </div>
+        </div>
+        <div class="card-desc">Switch between views within the same context. Underlined active state. Click to switch.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Breadcrumb</h3><span class="tag">breadcrumb</span></div>
+        <div class="card-demo">
+          <div class="demo-breadcrumb">
+            <a href="#">Home</a>
+            <span class="sep">/</span>
+            <a href="#">Projects</a>
+            <span class="sep">/</span>
+            <span class="current">SIGIL Protocol</span>
+          </div>
+        </div>
+        <div class="card-desc">Shows hierarchy path. User can navigate back to any parent level. Trail of where you are.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Pagination</h3><span class="tag">pagination</span></div>
+        <div class="card-demo">
+          <div class="demo-pagination">
+            <button class="demo-page-btn">‹</button>
+            <button class="demo-page-btn">1</button>
+            <button class="demo-page-btn active">2</button>
+            <button class="demo-page-btn">3</button>
+            <button class="demo-page-btn">...</button>
+            <button class="demo-page-btn">12</button>
+            <button class="demo-page-btn">›</button>
+          </div>
+        </div>
+        <div class="card-desc">Navigate between pages of results. Shows current page, total, and prev/next controls.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Stepper</h3><span class="tag">stepper</span></div>
+        <div class="card-demo">
+          <div class="demo-stepper">
+            <div class="demo-step"><div class="demo-step-dot done">✓</div></div>
+            <div class="demo-step-line done"></div>
+            <div class="demo-step"><div class="demo-step-dot done">✓</div></div>
+            <div class="demo-step-line"></div>
+            <div class="demo-step"><div class="demo-step-dot current">3</div></div>
+            <div class="demo-step-line"></div>
+            <div class="demo-step"><div class="demo-step-dot pending">4</div></div>
+          </div>
+        </div>
+        <div class="card-desc">Multi-step progress indicator. Shows completed, current, and upcoming steps.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Command Palette</h3><span class="tag">command / cmdk</span></div>
+        <div class="card-demo">
+          <div class="demo-command">
+            <input class="demo-command-input" placeholder="Type a command...">
+            <div class="demo-command-list">
+              <div class="demo-command-item highlighted">Search files <span class="shortcut">⌘P</span></div>
+              <div class="demo-command-item">Toggle theme <span class="shortcut">⌘K</span></div>
+              <div class="demo-command-item">Open settings <span class="shortcut">⌘,</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-desc">Searchable command launcher (⌘K). Type to find and execute actions. Power-user essential.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Accordion</h3><span class="tag">accordion</span></div>
+        <div class="card-demo">
+          <div class="demo-accordion">
+            <div class="demo-accordion-item">
+              <button class="demo-accordion-trigger open" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">What is SIGIL?</button>
+              <div class="demo-accordion-content open">A decentralized agent reputation protocol built on proof of computation.</div>
+            </div>
+            <div class="demo-accordion-item">
+              <button class="demo-accordion-trigger" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">How do receipts work?</button>
+              <div class="demo-accordion-content">Agents submit cryptographic proof of tasks completed over time.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-desc">Collapsible sections. Click header to expand/collapse content. Use for FAQs, settings groups.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ OVERLAYS ═══════ -->
+<section id="overlays">
+  <div class="container">
+    <h2>Overlays</h2>
+    <p class="section-desc">Content that floats above the page</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Dialog / Modal</h3><span class="tag">dialog</span></div>
+        <div class="card-demo">
+          <div class="demo-dialog-backdrop">
+            <div class="demo-dialog">
+              <h4>Are you sure?</h4>
+              <p>This action cannot be undone.</p>
+              <div class="btn-row" style="justify-content:center">
+                <button class="demo-btn demo-btn-secondary" style="font-size:0.75rem;padding:0.35rem 0.75rem">Cancel</button>
+                <button class="demo-btn demo-btn-destructive" style="font-size:0.75rem;padding:0.35rem 0.75rem">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-desc">Centered overlay requiring user action. Blocks background. For confirmations, forms, critical info.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Drawer / Sheet</h3><span class="tag">drawer / sheet</span></div>
+        <div class="card-demo">
+          <div class="demo-drawer-wrap">
+            <div style="padding:1rem;color:var(--text-dim);font-size:0.75rem">Main content</div>
+            <div class="demo-drawer">
+              <h5>Agent Details</h5>
+              <p>Slides in from the edge of the screen. Good for settings, detail views.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-desc">Panel that slides from screen edge (right, bottom, left). Use for details, filters, mobile nav.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Dropdown Menu</h3><span class="tag">dropdown</span></div>
+        <div class="card-demo">
+          <div class="demo-dropdown">
+            <div class="demo-dropdown-item">Edit <span style="font-family:'JetBrains Mono';font-size:0.6rem;color:var(--text-dim)">⌘E</span></div>
+            <div class="demo-dropdown-item">Duplicate</div>
+            <div class="demo-dropdown-sep"></div>
+            <div class="demo-dropdown-item" style="color:var(--danger)">Delete</div>
+          </div>
+        </div>
+        <div class="card-desc">Floating action menu triggered by click. Contains a list of actions with optional separators.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Popover</h3><span class="tag">popover</span></div>
+        <div class="card-demo">
+          <div style="position:relative;padding-top:90px">
+            <div class="demo-popover" style="position:absolute;top:0;left:50%;transform:translateX(-50%)">
+              <h5>Settings</h5>
+              <p>Rich floating content anchored to a trigger element. More than a tooltip.</p>
+            </div>
+            <button class="demo-btn demo-btn-secondary" style="font-size:0.8rem">⚙ Options</button>
+          </div>
+        </div>
+        <div class="card-desc">Floating panel anchored to a trigger. Richer than tooltip — can contain forms, lists, controls.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ LAYOUT ═══════ -->
+<section id="layout">
+  <div class="container">
+    <h2>Layout</h2>
+    <p class="section-desc">Structural patterns</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Aspect Ratio</h3><span class="tag">aspect-ratio</span></div>
+        <div class="card-demo">
+          <div style="width:100%;max-width:200px;aspect-ratio:16/9;background:var(--s4);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:0.75rem">16:9</div>
+        </div>
+        <div class="card-desc">Maintains width-to-height ratio. Use for video embeds, image containers, thumbnails.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Scroll Area</h3><span class="tag">scroll-area</span></div>
+        <div class="card-demo">
+          <div style="width:100%;max-width:240px;height:100px;overflow-y:auto;background:var(--s3);border:1px solid var(--border);border-radius:var(--radius);padding:0.75rem;font-size:0.8rem;color:var(--text-dim)">
+            <p style="margin-bottom:0.5rem">Item 1 — Scroll down</p>
+            <p style="margin-bottom:0.5rem">Item 2 — More content</p>
+            <p style="margin-bottom:0.5rem">Item 3 — Keep going</p>
+            <p style="margin-bottom:0.5rem">Item 4 — Almost there</p>
+            <p style="margin-bottom:0.5rem">Item 5 — Bottom reached</p>
+            <p>Item 6 — Overflow content</p>
+          </div>
+        </div>
+        <div class="card-desc">Custom scrollable container with styled scrollbars. Constrains content to a fixed height.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Collapsible</h3><span class="tag">collapsible</span></div>
+        <div class="card-demo">
+          <div style="width:100%;max-width:280px">
+            <button class="demo-collapsible-trigger" onclick="let c=this.nextElementSibling;c.style.display=c.style.display==='none'?'block':'none';this.querySelector('.arrow').textContent=c.style.display==='none'?'▸':'▾'">
+              <span class="arrow">▾</span> @starred — 3 repositories
+            </button>
+            <div style="margin-top:0.5rem;padding-left:1.25rem;font-size:0.8rem;color:var(--text-dim)">
+              <div style="padding:0.25rem 0">sigil-protocol</div>
+              <div style="padding:0.25rem 0">vektor-terminal</div>
+              <div style="padding:0.25rem 0">openclaw</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-desc">Show/hide a section with a trigger. Simpler than accordion — just one section, any trigger.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Resizable Panels</h3><span class="tag">resizable</span></div>
+        <div class="card-demo">
+          <div style="display:flex;width:100%;max-width:280px;height:80px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+            <div style="flex:1;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:var(--text-dim)">Panel A</div>
+            <div style="width:3px;background:var(--border);cursor:col-resize"></div>
+            <div style="flex:1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:var(--text-dim)">Panel B</div>
+          </div>
+        </div>
+        <div class="card-desc">Side-by-side panels with a draggable divider. User controls the split. Like VS Code's layout.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ DATA ═══════ -->
+<section id="data">
+  <div class="container">
+    <h2>Data Entry Patterns</h2>
+    <p class="section-desc">Complex input compositions</p>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <div class="card-header"><h3>Form</h3><span class="tag">form</span></div>
+        <div class="card-demo" style="gap:0.5rem;align-items:flex-start;padding-left:1.5rem">
+          <div style="width:100%;max-width:240px">
+            <label style="font-size:0.75rem;color:var(--text-dim);display:block;margin-bottom:0.25rem">Email</label>
+            <input type="email" class="demo-input" placeholder="you@example.com" style="max-width:100%">
+          </div>
+          <div style="width:100%;max-width:240px">
+            <label style="font-size:0.75rem;color:var(--text-dim);display:block;margin-bottom:0.25rem">Password</label>
+            <input type="password" class="demo-input" placeholder="••••••••" style="max-width:100%">
+          </div>
+          <button class="demo-btn demo-btn-primary" style="margin-top:0.25rem;font-size:0.8rem">Sign in</button>
+        </div>
+        <div class="card-desc">Labeled inputs with a submit button. The fundamental data entry pattern. Includes validation.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Date Picker</h3><span class="tag">date-picker</span></div>
+        <div class="card-demo">
+          <input type="date" class="demo-input" style="color-scheme:dark">
+        </div>
+        <div class="card-desc">Calendar interface for selecting dates. Can be single date, range, or month picker.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>File Upload</h3><span class="tag">file-upload / dropzone</span></div>
+        <div class="card-demo">
+          <div style="width:100%;max-width:280px;border:2px dashed var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center;color:var(--text-dim);font-size:0.8rem;cursor:pointer">
+            <div style="font-size:1.5rem;margin-bottom:0.25rem">↑</div>
+            Drop files here or click to browse
+          </div>
+        </div>
+        <div class="card-desc">Drag-and-drop zone for file uploads. Shows preview after selection. Also called dropzone.</div>
+      </div>
+
+      <div class="component-card">
+        <div class="card-header"><h3>Toggle Group</h3><span class="tag">toggle-group</span></div>
+        <div class="card-demo">
+          <div style="display:flex;gap:0.25rem">
+            <button class="demo-btn-icon" style="background:var(--s5);color:var(--text-bright)">B</button>
+            <button class="demo-btn-icon"><i>I</i></button>
+            <button class="demo-btn-icon" style="text-decoration:underline">U</button>
+            <button class="demo-btn-icon" style="text-decoration:line-through">S</button>
+          </div>
+        </div>
+        <div class="card-desc">Group of toggleable buttons. Multiple can be active. Like a toolbar — bold, italic, underline.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    Vektor Component Gallery — Use these names in your prompts
+  </div>
+</footer>
+
+<script>
+// Click-to-copy: clicking any component card header copies the component name
+document.querySelectorAll('.card-header h3').forEach(h3 => {
+  h3.style.cursor = 'pointer';
+  h3.title = 'Click to copy name';
+  h3.addEventListener('click', () => {
+    const name = h3.textContent.trim();
+    navigator.clipboard.writeText(name).then(() => {
+      const orig = h3.textContent;
+      h3.textContent = '✓ Copied!';
+      h3.style.color = 'var(--accent)';
+      setTimeout(() => {
+        h3.textContent = orig;
+        h3.style.color = '';
+      }, 1000);
+    });
+  });
+});
+
+// Click-to-copy: clicking a tag copies it too
+document.querySelectorAll('.card-header .tag').forEach(tag => {
+  tag.style.cursor = 'pointer';
+  tag.title = 'Click to copy prompt term';
+  tag.addEventListener('click', () => {
+    const name = tag.textContent.trim();
+    navigator.clipboard.writeText(name).then(() => {
+      const orig = tag.textContent;
+      tag.textContent = '✓';
+      setTimeout(() => { tag.textContent = orig; }, 800);
+    });
+  });
+});
+</script>
+</body>
+</html>

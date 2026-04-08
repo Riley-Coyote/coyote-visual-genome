@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Evolution Plan — From Style Guide to World-Class System</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-void: #141414;
+  --bg-deep: #171717;
+  --bg-primary: #1a1a1a;
+  --bg-elevated: #1e1e1e;
+  --bg-surface: rgba(255, 255, 255, 0.03);
+  --bg-code: #161616;
+
+  --ink: rgba(255, 255, 255, 0.92);
+  --text-primary: rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.55);
+  --text-tertiary: rgba(255, 255, 255, 0.32);
+  --text-ghost: rgba(255, 255, 255, 0.14);
+
+  --border: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+
+  --green: #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.06);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.06);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.06);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-normal: 300ms;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-void);
+  color: rgba(255, 255, 255, 0.58);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+::selection { background: rgba(255, 255, 255, 0.15); color: var(--ink); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+
+.page { max-width: 820px; margin: 0 auto; padding: 80px 40px 120px; }
+
+/* ── Header ── */
+.page-header { margin-bottom: 72px; padding-bottom: 48px; border-bottom: 1px solid var(--border-subtle); }
+.page-label {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+}
+.page-title {
+  font-size: 32px; font-weight: 280;
+  letter-spacing: -0.02em;
+  color: var(--ink); line-height: 1.2;
+  margin-bottom: 16px;
+}
+.page-subtitle {
+  font-size: 16px; color: var(--text-secondary);
+  line-height: 1.6; max-width: 640px;
+}
+
+/* ── Phase blocks ── */
+.phase {
+  margin-bottom: 64px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.phase:last-child { border-bottom: none; }
+.phase-num {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: 8px;
+}
+.phase-title {
+  font-size: 22px; font-weight: 320;
+  letter-spacing: -0.01em;
+  color: var(--ink); line-height: 1.25;
+  margin-bottom: 8px;
+}
+.phase-sub {
+  font-size: 14px; color: var(--text-secondary);
+  line-height: 1.6; margin-bottom: 28px;
+  max-width: 600px;
+}
+
+/* ── Sections ── */
+.section { margin-bottom: 28px; }
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: 10px;
+}
+.prose {
+  font-size: 15px; line-height: 1.65;
+  color: rgba(255, 255, 255, 0.58);
+  margin-bottom: 14px;
+}
+.prose strong { color: var(--text-primary); font-weight: 500; }
+.prose code {
+  font-family: var(--font-mono); font-size: 12.5px;
+  background: var(--bg-surface); padding: 2px 6px;
+  border-radius: 4px; color: var(--text-secondary);
+}
+.prose em { font-style: italic; color: var(--text-secondary); }
+
+/* ── Token specimens ── */
+.token-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.token-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.token-value {
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 12px;
+}
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: 6px;
+}
+.card-title {
+  font-size: 15px; font-weight: 450;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.card-body {
+  font-size: 13.5px; line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ── Callout ── */
+.callout {
+  padding: 16px 20px;
+  border-left: 2px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 16px;
+}
+.callout p {
+  font-size: 13.5px; line-height: 1.6;
+  color: rgba(255, 255, 255, 0.58);
+}
+.callout strong { color: var(--text-primary); }
+.callout.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.callout.warn strong { color: var(--amber); }
+
+/* ── Code ── */
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 12.5px; line-height: 1.6;
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+  white-space: pre;
+  color: var(--text-secondary);
+}
+.code-block .cm { color: var(--text-ghost); }
+
+/* ── Comparison ── */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.compare-card {
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+.compare-card.before {
+  background: var(--red-soft);
+  border-color: rgba(248,113,113,0.10);
+}
+.compare-card.after {
+  background: var(--green-soft);
+  border-color: rgba(74,222,128,0.10);
+}
+.compare-label {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.compare-card.before .compare-label { color: var(--red); }
+.compare-card.after .compare-label { color: var(--green); }
+.compare-body {
+  font-size: 13px; line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* ── Deliverable list ── */
+.deliverable {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+}
+.deliverable-num {
+  font-family: var(--font-mono);
+  font-size: 18px; font-weight: 300;
+  color: var(--text-ghost);
+  line-height: 1; padding-top: 2px;
+}
+.deliverable-title {
+  font-size: 14.5px; font-weight: 450;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.deliverable-body {
+  font-size: 13.5px; line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ── Status badge ── */
+.status {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+.status.critical { background: var(--red-soft); color: var(--red); }
+.status.high { background: var(--amber-soft); color: var(--amber); }
+.status.normal { background: rgba(255,255,255,0.04); color: var(--text-tertiary); }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .page { padding: 40px 20px 80px; }
+  .page-title { font-size: 26px; }
+  .compare { grid-template-columns: 1fr; }
+  .token-row { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="page-header">
+    <div class="page-label">Evolution Plan</div>
+    <h1 class="page-title">From Style Guide to<br>World-Class Design System</h1>
+    <p class="page-subtitle">
+      A phased plan to transform the current collection of design references into a structurally rigorous, scalable system — one that can govern hundreds of components across multiple products without drifting.
+    </p>
+  </header>
+
+
+  <!-- ═══ DIAGNOSIS ═══ -->
+  <div class="phase">
+    <div class="phase-num">Diagnosis</div>
+    <h2 class="phase-title">Where We Are</h2>
+    <div class="phase-sub">
+      The aesthetic instincts are right. The structural foundations are incomplete.
+    </div>
+
+    <div class="section">
+      <div class="prose">
+        The ecosystem currently contains <strong>50+ HTML files</strong> across two directories with <strong>divergent token sets</strong>. The main design language guide defines motion tokens the masterclass doesn't have. The side panel mockup uses different opacity values. The recently updated masterclass has a third palette entirely. Three files claim to be the "master" reference. Agent identity colors exist in some files but not others.
+      </div>
+      <div class="prose">
+        What exists is a <strong>style guide</strong> — a beautiful collection of visual decisions documented with live specimens. What's missing is the <strong>system</strong> underneath: the structural rigor that makes those decisions scale, compose, and stay consistent as the surface area grows.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">The Gap</div>
+
+      <div class="compare">
+        <div class="compare-card before">
+          <div class="compare-label">What we have</div>
+          <div class="compare-body">
+            10-level text hierarchy (too many stops, perceptual overlap between adjacent levels). 13+ font sizes picked by eye. Spacing values that don't follow a grid. Motion tokens in some files but not others. No interactive state system. No accessibility framework. No density variants. No depth tokens. Color used decoratively in some places and functionally in others without explicit distinction.
+          </div>
+        </div>
+        <div class="compare-card after">
+          <div class="compare-label">What world-class looks like</div>
+          <div class="compare-body">
+            5-6 text levels with clear perceptual gaps. Ratio-based type scale. Spacing on a 4px grid. Motion tokenized everywhere. Interactive states defined once, applied everywhere. Accessibility tiers declared per token. Comfortable and compact density. Subtle shadows as optional depth. Color categorized explicitly as brand, semantic, or neutral.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 1 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 1 <span class="status critical">Critical Path</span></div>
+    <h2 class="phase-title">Token Architecture</h2>
+    <div class="phase-sub">
+      Everything else depends on this. A single canonical token definition that every file imports or mirrors. No more drift.
+    </div>
+
+    <div class="section">
+      <div class="section-label">1A — Consolidate Text Hierarchy</div>
+      <div class="prose">
+        Collapse the 10-level text stack to <strong>6 semantic levels</strong>, each with a clear role and enough perceptual distance that the choice is always obvious.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Proposed text hierarchy ── */</span>
+--ink:            rgba(255, 255, 255, 0.92)   <span class="cm">/* Titles, hero text. Rare. */</span>
+--text-primary:   rgba(255, 255, 255, 0.87)   <span class="cm">/* Headings, emphasis, interactive labels */</span>
+--text-secondary: rgba(255, 255, 255, 0.55)   <span class="cm">/* Body copy, descriptions */</span>
+--text-tertiary:  rgba(255, 255, 255, 0.32)   <span class="cm">/* Captions, metadata, timestamps */</span>
+--text-ghost:     rgba(255, 255, 255, 0.14)   <span class="cm">/* Decorative, structural (chapter nums, dividers) */</span>
+--text-invisible: rgba(255, 255, 255, 0.07)   <span class="cm">/* Watermarks, purely atmospheric */</span></div>
+      <div class="prose">
+        Six levels. Every level has a <strong>name that describes its role</strong>, not its visual property. The gap between adjacent levels is always perceptible at a glance. <code>--text-mid</code>, <code>--text-soft</code>, <code>--text-faint</code>, <code>--text-body</code>, and <code>--text-whisper</code> are retired.
+      </div>
+
+      <div class="callout">
+        <p><strong>Migration note:</strong> Every existing usage of the retired tokens maps to one of the six new ones. <code>--text-body</code> and <code>--text-mid</code> both become <code>--text-secondary</code>. <code>--text-soft</code> and <code>--text-tertiary</code> both become the new <code>--text-tertiary</code>. <code>--text-faint</code> becomes <code>--text-ghost</code>. <code>--text-whisper</code> becomes <code>--text-invisible</code>.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1B — Type Scale</div>
+      <div class="prose">
+        Replace the 13 ad-hoc font sizes with a <strong>ratio-based scale</strong>. Minor third (1.2) starting from a 14px base gives sizes that feel natural without half-pixel rounding.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Type scale — 1.2 ratio (minor third) ── */</span>
+--type-xs:    10px    <span class="cm">/* Mono labels, badges */</span>
+--type-sm:    12px    <span class="cm">/* Code, captions, metadata */</span>
+--type-base:  14px    <span class="cm">/* Body copy baseline */</span>
+--type-md:    17px    <span class="cm">/* Subheadings, lead text */</span>
+--type-lg:    20px    <span class="cm">/* Section titles */</span>
+--type-xl:    24px    <span class="cm">/* Chapter titles */</span>
+--type-2xl:   29px    <span class="cm">/* Page titles */</span>
+--type-3xl:   35px    <span class="cm">/* Hero, display */</span></div>
+      <div class="prose">
+        Eight sizes. Each step is perceptually distinct. No 13.5px or 14.5px. Every size earns its place in the scale. The scale can be overridden with a different ratio (1.25 for more dramatic hierarchy, 1.125 for tighter) by changing one variable.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1C — Spacing Scale</div>
+      <div class="prose">
+        Every margin, padding, and gap derives from a <strong>4px base grid</strong>. Named tokens replace magic numbers.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Spacing — 4px base ── */</span>
+--space-1:   4px     <span class="cm">/* Micro: inline padding, icon gap */</span>
+--space-2:   8px     <span class="cm">/* Tight: related elements */</span>
+--space-3:   12px    <span class="cm">/* Compact: label to content */</span>
+--space-4:   16px    <span class="cm">/* Default: component padding */</span>
+--space-5:   20px    <span class="cm">/* Comfortable: card padding */</span>
+--space-6:   24px    <span class="cm">/* Generous: section spacing */</span>
+--space-8:   32px    <span class="cm">/* Section breaks */</span>
+--space-10:  40px    <span class="cm">/* Major breaks */</span>
+--space-12:  48px    <span class="cm">/* Chapter breaks */</span>
+--space-16:  64px    <span class="cm">/* Phase/page breaks */</span>
+--space-20:  80px    <span class="cm">/* Page margins */</span></div>
+      <div class="prose">
+        The naming convention uses the multiplier: <code>--space-4</code> = 4 × 4px = 16px. This makes arithmetic instant. You never have to memorize that "md" means 16px — it's right in the name.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1D — Motion Tokens</div>
+      <div class="prose">
+        The main design language guide already defines <code>--ease-out</code>, <code>--ease-premium</code>, <code>--ease-spring</code>, <code>--ease-settle</code> and durations from <code>--dur-micro</code> (120ms) to <code>--dur-slow</code> (500ms). These are good. The gap is that they only exist in one file. <strong>Every file that defines motion must use these exact tokens.</strong>
+      </div>
+      <div class="prose">
+        One addition: <strong><code>--dur-breath</code></strong> — a dedicated token for the organic breathing animations that are central to the system's identity. This is the slow, biological timescale (2-5s) distinct from the fast UI durations.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Motion — canonical set ── */</span>
+--ease-out:      cubic-bezier(0.16, 1, 0.3, 1)       <span class="cm">/* General transitions */</span>
+--ease-premium:  cubic-bezier(0.22, 1, 0.36, 1)       <span class="cm">/* High-polish transitions */</span>
+--ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1)    <span class="cm">/* Bounce/spring effects */</span>
+--ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94) <span class="cm">/* Settling into rest */</span>
+
+--dur-micro:     120ms   <span class="cm">/* Hover states, toggles */</span>
+--dur-fast:      180ms   <span class="cm">/* Button press, focus ring */</span>
+--dur-normal:    300ms   <span class="cm">/* Panel transitions, fades */</span>
+--dur-settle:    320ms   <span class="cm">/* Elements finding their place */</span>
+--dur-slow:      500ms   <span class="cm">/* Major state changes */</span>
+--dur-breath:    3000ms  <span class="cm">/* Organic breathing baseline */</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1E — Color Classification</div>
+      <div class="prose">
+        The system currently treats all color as one undifferentiated category. This is the source of the decorative-vs-functional confusion. The fix: <strong>explicitly classify every color into one of three tiers.</strong>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Tier 1 — Neutral</div>
+        <div class="card-title">Monochromatic tones (white at varying opacity)</div>
+        <div class="card-body">
+          The default. Backgrounds, text, borders. Does 90% of the visual work. No hue — just lightness and opacity. This is where the "tonal spectrum as heaviest lifter" philosophy lives.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Tier 2 — Semantic</div>
+        <div class="card-title">Green, red, amber — meaning carriers</div>
+        <div class="card-body">
+          Used only when a color IS the information: pass/fail, warning/error, online/offline. Never decorative. Each semantic color has a full set: a vivid value for text/icons, a soft value for backgrounds, and a dim value for subtle tints.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Tier 3 — Brand / Identity</div>
+        <div class="card-title">Agent hues — Luca (warm), Vektor (cool), Anima (rose)</div>
+        <div class="card-body">
+          Used for agent identity only. These are NOT accents and NOT decorative. They appear when the system needs to communicate <em>which agent</em> — in the dot ring, in conversation attribution, in the breathing border. When there's only one agent visible, they can be absent entirely. The brand tier is optional — the system must be fully functional without it.
+        </div>
+      </div>
+
+      <div class="callout">
+        <p><strong>The rule:</strong> If you remove all Tier 3 color from a screen and it still communicates everything it needs to, the color usage is correct. If removing brand color breaks comprehension, something that should be Tier 1 or Tier 2 has been incorrectly assigned to Tier 3.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1F — Background Palette</div>
+      <div class="prose">
+        The new canonical palette. Neutral gray, not blue-black. Surfaces within a narrow tonal band. Flat by default — depth through elevation, not through dramatic contrast.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Background palette — neutral flat ── */</span>
+--bg-base:       #141414   <span class="cm">/* Page body, lowest surface */</span>
+--bg-raised:     #181818   <span class="cm">/* Cards, panels — one step up */</span>
+--bg-elevated:   #1c1c1c   <span class="cm">/* Popovers, dropdowns, modals */</span>
+--bg-overlay:    #202020   <span class="cm">/* Highest elevation (tooltips, toasts) */</span>
+--bg-inset:      #121212   <span class="cm">/* Recessed surfaces (code blocks, inputs) */</span>
+--bg-glass:      rgba(20, 20, 20, 0.85)  <span class="cm">/* Frosted glass overlays */</span></div>
+      <div class="prose">
+        Five solid surfaces plus one transparency. The total range from <code>#121212</code> to <code>#202020</code> is only 14 hex stops. Surfaces differentiate through <em>context</em> (what's inside them) as much as through color. This forces content to be the visual signal, not chrome.
+      </div>
+      <div class="prose">
+        Renamed from <code>--bg-void</code>/<code>--bg-deep</code>/<code>--bg-primary</code> to <strong>semantic names</strong> that describe elevation, not appearance. <code>--bg-raised</code> tells you where it lives in the stack. <code>--bg-primary</code> told you nothing.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1G — Depth Tokens (Shadow)</div>
+      <div class="prose">
+        Flat doesn't mean no shadows. It means shadows are <strong>structural, not decorative</strong>. Two levels are enough.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Depth — subtle structural shadows ── */</span>
+--shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.25),
+              0 1px 3px rgba(0, 0, 0, 0.15);
+
+--shadow-md:  0 2px 8px rgba(0, 0, 0, 0.30),
+              0 1px 3px rgba(0, 0, 0, 0.20);</div>
+      <div class="prose">
+        <code>--shadow-sm</code> for cards and raised surfaces. <code>--shadow-md</code> for popovers and modals. Both are barely visible — they add a sense of lift without drawing attention to themselves. On a dark background, shadows are felt more than seen.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1H — Font Weight Tokens</div>
+      <div class="prose">
+        The system uses variable font weights (280, 300, 320, 420, 450, 500) but they're not tokenized. When you pick a weight, you should be picking a <strong>role</strong>, not a number.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Font weights ── */</span>
+--weight-thin:     280   <span class="cm">/* Display/hero titles */</span>
+--weight-light:    320   <span class="cm">/* Page/chapter titles */</span>
+--weight-normal:   400   <span class="cm">/* Body copy */</span>
+--weight-medium:   450   <span class="cm">/* Card titles, emphasis */</span>
+--weight-semibold: 540   <span class="cm">/* Buttons, strong labels */</span>
+--weight-bold:     600   <span class="cm">/* Reserved — almost never used */</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">1I — Border Tokens (Simplified)</div>
+      <div class="prose">
+        Currently there are 6 border variables (<code>--border</code>, <code>--border-subtle</code>, <code>--border-dim</code>, <code>--border-strong</code>, <code>--border-focus</code>, plus card borders). Consolidate to 3.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Borders ── */</span>
+--border:        rgba(255, 255, 255, 0.06)   <span class="cm">/* Default: cards, dividers */</span>
+--border-subtle: rgba(255, 255, 255, 0.03)   <span class="cm">/* Barely there: section dividers */</span>
+--border-focus:  rgba(255, 255, 255, 0.16)   <span class="cm">/* Interactive: focus rings, hover */</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Deliverable</div>
+      <div class="prose">
+        A single <strong><code>tokens.css</code></strong> file (or a <code>&lt;style&gt;</code> block designated as canonical) containing every token defined above. This becomes the single source of truth. Every other file either imports it or copies it verbatim with a comment pointing to the source.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 2 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 2 <span class="status critical">Critical Path</span></div>
+    <h2 class="phase-title">Interactive State System</h2>
+    <div class="phase-sub">
+      Define hover, focus, active, and disabled once. Apply everywhere.
+    </div>
+
+    <div class="section">
+      <div class="section-label">The Problem</div>
+      <div class="prose">
+        Every component currently invents its own interaction patterns. One card brightens its border on hover. Another lightens its background. A third does both but at different opacities. A link changes color. Another link changes opacity. The result is subtle inconsistency — nothing is broken, but nothing feels unified either.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">The State Matrix</div>
+      <div class="prose">
+        Define a <strong>state matrix</strong> — a lookup table that maps each interactive state to a set of visual changes. Components pick which properties to animate, but the target values come from the matrix.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Interactive states ── */</span>
+
+<span class="cm">/* Hover: surface lightens, text brightens */</span>
+--state-hover-bg:      rgba(255, 255, 255, 0.04);
+--state-hover-border:  rgba(255, 255, 255, 0.10);
+--state-hover-text:    var(--text-primary);
+
+<span class="cm">/* Focus: ring appears, content unchanged */</span>
+--state-focus-ring:    0 0 0 2px var(--bg-base), 0 0 0 4px var(--border-focus);
+--state-focus-offset:  2px;
+
+<span class="cm">/* Active/pressed: surface darkens slightly */</span>
+--state-active-bg:     rgba(255, 255, 255, 0.02);
+--state-active-scale:  0.98;
+
+<span class="cm">/* Disabled: everything fades */</span>
+--state-disabled-opacity: 0.35;
+--state-disabled-cursor:  not-allowed;
+
+<span class="cm">/* Transitions for all interactive elements */</span>
+--state-transition: background var(--dur-micro) var(--ease-out),
+                    border-color var(--dur-micro) var(--ease-out),
+                    color var(--dur-micro) var(--ease-out),
+                    box-shadow var(--dur-fast) var(--ease-out),
+                    opacity var(--dur-fast) var(--ease-out),
+                    transform var(--dur-fast) var(--ease-spring);</div>
+      <div class="prose">
+        The system provides the <em>values</em>. Components decide which ones to use. A card might use <code>--state-hover-bg</code> and <code>--state-hover-border</code>. A text link might use only <code>--state-hover-text</code>. But the <em>how bright</em> and <em>how fast</em> are always consistent because they come from the same source.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Deliverable</div>
+      <div class="prose">
+        A <strong>live specimen page</strong> showing every state on every component type: cards, buttons, links, inputs, code blocks, toggles. Each specimen shows resting, hover, focus, active, and disabled side-by-side. The transitions should be visible — not just screenshots, but hoverable live elements.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 3 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 3 <span class="status high">High Priority</span></div>
+    <h2 class="phase-title">Accessibility Framework</h2>
+    <div class="phase-sub">
+      Every text level tagged as informational or decorative. Contrast ratios documented. No ambiguity about what's safe to use where.
+    </div>
+
+    <div class="section">
+      <div class="section-label">The Accessibility Tiers</div>
+      <div class="prose">
+        The new 6-level text hierarchy maps to three accessibility categories:
+      </div>
+      <div class="card">
+        <div class="card-label">Safe for all text</div>
+        <div class="card-title">--ink, --text-primary, --text-secondary</div>
+        <div class="card-body">
+          These meet WCAG AA (4.5:1) or AAA (7:1) on --bg-base. Any text that conveys meaning — body copy, labels, headings, interactive elements — must use one of these three.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Large text only (18px+ or 14px+ bold)</div>
+        <div class="card-title">--text-tertiary</div>
+        <div class="card-body">
+          Meets WCAG AA for large text (3:1) but not for body text. Safe for section labels, captions, timestamps at or above 14px bold / 18px regular.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Decorative only</div>
+        <div class="card-title">--text-ghost, --text-invisible</div>
+        <div class="card-body">
+          Fails all contrast requirements. Use only for elements that carry no information: chapter numbers as atmosphere, structural dividers, watermarks. If a screen reader should announce it, it can't use these levels.
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <p><strong>Non-negotiable:</strong> The system should ship a utility that validates text level usage at build time. If <code>--text-ghost</code> is applied to a <code>&lt;p&gt;</code> or <code>&lt;a&gt;</code>, that's a warning. If it's applied to a decorative <code>&lt;span&gt;</code> with <code>aria-hidden="true"</code>, it's fine. Automate the judgment.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Contrast Table</div>
+      <div class="prose">
+        The design system document should include a <strong>live contrast calculator</strong> for each text level against each background level, showing the computed ratio and a pass/fail badge. This isn't decorative documentation — it's a tool that prevents mistakes.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Keyboard & Focus</div>
+      <div class="prose">
+        Every interactive element must have a visible focus indicator using <code>--state-focus-ring</code>. The focus ring must be visible on all background levels. This is why the ring uses a double-box-shadow approach: the inner shadow matches the background (creating a gap), the outer shadow is the visible ring.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Deliverable</div>
+      <div class="prose">
+        Accessibility chapter in the design system doc with live contrast specimens, focus ring demonstrations, and a machine-readable mapping of token → tier → safe usage contexts.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 4 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 4 <span class="status high">High Priority</span></div>
+    <h2 class="phase-title">Layout System & Density Variants</h2>
+    <div class="phase-sub">
+      From article-shaped to interface-shaped. The system needs to govern panels, dashboards, and compact UI — not just long-form reading.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Layout Primitives</div>
+      <div class="prose">
+        Define four layout contexts, each with its own spatial rules:
+      </div>
+      <div class="card">
+        <div class="card-label">Context</div>
+        <div class="card-title">Article</div>
+        <div class="card-body">What we have now. Max-width 820px, generous margins, optimized for reading. Long-form docs, guides, the design system itself.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Context</div>
+        <div class="card-title">Panel</div>
+        <div class="card-body">The Sovereign Mind side panel. Constrained width (280-400px), compact spacing, dense information. The input field, feed, chat view.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Context</div>
+        <div class="card-title">Dashboard</div>
+        <div class="card-body">Multi-column grid layouts. Mission control, analytics, monitoring views. Cards arranged in responsive grids with consistent gutters.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Context</div>
+        <div class="card-title">Canvas</div>
+        <div class="card-body">Freeform spatial layouts. The intelligence layer, node-graph visualizations, spatial UIs. No fixed grid — positioned elements on an infinite surface.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Density Variants</div>
+      <div class="prose">
+        The same component should look right in both a spacious article and a tight side panel. Density variants modify the spacing scale without changing the visual identity.
+      </div>
+      <div class="code-block"><span class="cm">/* ── Density modifiers ── */</span>
+
+<span class="cm">/* Comfortable (default) — article, full-page layouts */</span>
+[data-density="comfortable"] {
+  --density-padding: var(--space-5);    <span class="cm">/* 20px */</span>
+  --density-gap: var(--space-4);        <span class="cm">/* 16px */</span>
+  --density-text: var(--type-base);     <span class="cm">/* 14px */</span>
+}
+
+<span class="cm">/* Compact — side panels, dense UIs */</span>
+[data-density="compact"] {
+  --density-padding: var(--space-3);    <span class="cm">/* 12px */</span>
+  --density-gap: var(--space-2);        <span class="cm">/* 8px */</span>
+  --density-text: var(--type-sm);       <span class="cm">/* 12px */</span>
+}</div>
+      <div class="prose">
+        Components reference <code>--density-padding</code> instead of a fixed value. The parent container sets the density, and everything inside adapts. No component-specific overrides needed.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Responsive Strategy</div>
+      <div class="prose">
+        Two additions: <strong>fluid typography</strong> (using <code>clamp()</code> so type scales smoothly between breakpoints instead of jumping) and <strong>container queries</strong> (so components respond to their container's width, not the viewport — critical for panel contexts that exist inside larger layouts).
+      </div>
+      <div class="code-block"><span class="cm">/* ── Fluid type example ── */</span>
+--type-xl: clamp(20px, 2.4vw, 24px);    <span class="cm">/* Scales between 20-24px */</span>
+--type-2xl: clamp(24px, 3vw, 29px);     <span class="cm">/* Scales between 24-29px */</span>
+--type-3xl: clamp(28px, 3.6vw, 35px);   <span class="cm">/* Scales between 28-35px */</span>
+
+<span class="cm">/* ── Container query for cards ── */</span>
+.card-container { container-type: inline-size; }
+
+@container (max-width: 320px) {
+  .card { padding: var(--space-3); }
+  .card-title { font-size: var(--type-sm); }
+}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Deliverable</div>
+      <div class="prose">
+        Layout specimens showing the same card component at comfortable and compact density, inside article vs panel vs dashboard contexts. A responsive demo that collapses gracefully. Grid utility classes or mixins for the dashboard context.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 5 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 5 <span class="status normal">Enhancement</span></div>
+    <h2 class="phase-title">Component Patterns</h2>
+    <div class="phase-sub">
+      Rebuild every existing component on the new tokens. Add the missing primitives.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Core Components</div>
+      <div class="prose">
+        Each component gets a specification: its token usage, its state matrix participation, its density behavior, and its accessibility requirements. Not a component library — a <strong>component contract</strong>.
+      </div>
+
+      <div class="deliverable">
+        <div class="deliverable-num">1</div>
+        <div>
+          <div class="deliverable-title">Card</div>
+          <div class="deliverable-body">Raised surface with optional header, body, and footer regions. Supports hover/focus states. Density-aware padding. Optional --shadow-sm.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">2</div>
+        <div>
+          <div class="deliverable-title">Input</div>
+          <div class="deliverable-body">Text input, textarea, and the Sovereign Mind chat input. Inset background. Focus ring from state matrix. Auto-grow behavior spec. Breathing glow spec (brand tier, optional).</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">3</div>
+        <div>
+          <div class="deliverable-title">Button</div>
+          <div class="deliverable-body">Primary (filled), secondary (outlined), ghost (text-only). Each with all interactive states. Loading state with dot animation. Disabled state.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">4</div>
+        <div>
+          <div class="deliverable-title">Code Block</div>
+          <div class="deliverable-body">Inset surface, mono font, optional syntax highlighting using semantic color tier. Copy button. Line numbers. Collapsible wrapper.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">5</div>
+        <div>
+          <div class="deliverable-title">Callout / Alert</div>
+          <div class="deliverable-body">Neutral (monochromatic border), warning (amber), error (red), success (green). Left-border accent from semantic tier only.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">6</div>
+        <div>
+          <div class="deliverable-title">Badge / Tag</div>
+          <div class="deliverable-body">Small inline indicators. Neutral, semantic, and brand variants. Used for status, categories, metadata.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">7</div>
+        <div>
+          <div class="deliverable-title">Tooltip / Popover</div>
+          <div class="deliverable-body">Overlay-elevation surface with --shadow-md. Arrow pointer. Accessible: triggered by focus and hover, dismissible with Escape.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">8</div>
+        <div>
+          <div class="deliverable-title">Dot Grid</div>
+          <div class="deliverable-body">The 3×3 signature animation element. Five variation specs (Random Twinkle, Drift Wave, Firefly, Murmur, Soft Spiral). Size variants for inline vs display contexts.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">9</div>
+        <div>
+          <div class="deliverable-title">Skeleton / Loading</div>
+          <div class="deliverable-body">Content placeholders during loading. Shimmer animation using motion tokens. Matches the shape of the content it's replacing.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">10</div>
+        <div>
+          <div class="deliverable-title">Feed Item</div>
+          <div class="deliverable-body">The Sovereign Mind observation feed pattern. Timestamp, source icon, content preview, platform indicator. Compact density by default.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 6 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 6 <span class="status normal">Enhancement</span></div>
+    <h2 class="phase-title">The Foundation Document</h2>
+    <div class="phase-sub">
+      A single, authoritative HTML file that IS the design system. Not documentation about the system — the system itself, alive and demonstrable.
+    </div>
+
+    <div class="section">
+      <div class="prose">
+        The current <code>luca-terminal-design-language.html</code> (4,849 lines, 17 chapters) becomes the starting point. It gets restructured to include everything above, with live specimens for every token, every state, every component. The chapters:
+      </div>
+
+      <div class="deliverable">
+        <div class="deliverable-num">1</div>
+        <div>
+          <div class="deliverable-title">Philosophy</div>
+          <div class="deliverable-body">Monochromatic by default. Color earned through function. Tonal spectrum as primary design driver. Flat surfaces, narrow band. The "remove all Tier 3 color" test.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">2</div>
+        <div>
+          <div class="deliverable-title">Color System</div>
+          <div class="deliverable-body">Three-tier classification with live swatches. Background palette with elevation specimens. Every color shows its tier badge.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">3</div>
+        <div>
+          <div class="deliverable-title">Typography</div>
+          <div class="deliverable-body">Type scale with live specimens at every size. Font weight tokens. Text hierarchy levels with role descriptions and accessibility tier.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">4</div>
+        <div>
+          <div class="deliverable-title">Spacing & Layout</div>
+          <div class="deliverable-body">Spacing scale visualization (boxes growing from 4px to 80px). Layout contexts. Density variants side-by-side. Grid system.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">5</div>
+        <div>
+          <div class="deliverable-title">Motion</div>
+          <div class="deliverable-body">Easing curves visualized (animated dots tracing each curve). Duration scale. The breathing system. Prime-number intervals. @property technique.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">6</div>
+        <div>
+          <div class="deliverable-title">Depth & Borders</div>
+          <div class="deliverable-body">Shadow tokens on live cards. Border tokens on live elements. Elevation stack visualization.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">7</div>
+        <div>
+          <div class="deliverable-title">Interactive States</div>
+          <div class="deliverable-body">State matrix visualization. Every state on every component type. Hoverable, focusable, live specimens.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">8</div>
+        <div>
+          <div class="deliverable-title">Accessibility</div>
+          <div class="deliverable-body">Contrast table. Text tier → safe usage mapping. Focus ring specimens. Screen reader guidance.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">9</div>
+        <div>
+          <div class="deliverable-title">Components</div>
+          <div class="deliverable-body">Every component from Phase 5, live and interactive. Each shows all states, both densities, and its token dependencies.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">10</div>
+        <div>
+          <div class="deliverable-title">Signature Animations</div>
+          <div class="deliverable-body">Breathing border glow. Dot grid variations. Shimmer text. Cursor states. Reasoning window. All the organic, identity-defining animations.</div>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliverable-num">11</div>
+        <div>
+          <div class="deliverable-title">Token Reference</div>
+          <div class="deliverable-body">Complete lookup table: every token, its value, its category, and a live swatch. Exportable. The single source of truth.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PHASE 7 ═══ -->
+  <div class="phase">
+    <div class="phase-num">Phase 7 <span class="status normal">Maintenance</span></div>
+    <h2 class="phase-title">Propagation & Migration</h2>
+    <div class="phase-sub">
+      Update every existing file to use the canonical tokens. Retire duplicates.
+    </div>
+
+    <div class="section">
+      <div class="section-label">File Consolidation</div>
+      <div class="prose">
+        The ecosystem has three files that claim to be the "master" design language. After Phase 6, there is exactly one: <strong><code>GLOBAL-DESIGN-DOCS/luca-terminal-design-language.html</code></strong>. All other copies become symlinks or are retired with a redirect comment.
+      </div>
+      <div class="prose">
+        Files to update with the new token set: the masterclass, the side panel mockup, the component gallery, the intelligence layer mockup, and any actively-used mockups. Historical reference mockups (the v1-v6 iterations, the polyphonic experiments) are archived as-is — they're valuable as a design history, not as living references.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Migration Checklist</div>
+      <div class="prose">
+        For each file that gets updated:
+      </div>
+      <div class="code-block"><span class="cm">/* Migration checklist per file */</span>
+
+1. Replace :root block with canonical tokens
+2. Map old text levels to new 6-level hierarchy
+3. Replace hardcoded font sizes with type scale tokens
+4. Replace hardcoded spacing with spacing tokens
+5. Replace hardcoded easings/durations with motion tokens
+6. Audit color usage: tag each as Tier 1/2/3
+7. Remove any decorative Tier 3 color (unless agent identity)
+8. Apply interactive state matrix to hoverable elements
+9. Add accessibility tier comments to text usage
+10. Verify on both comfortable and compact density</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Ongoing Governance</div>
+      <div class="prose">
+        Every new file starts from the canonical token set. The CLAUDE.md for any project that uses this design system includes a section pointing to the token source and listing the migration checklist. Claude Code sessions that create UI validate against the token set as part of their verification scripts.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ EXECUTION ═══ -->
+  <div class="phase">
+    <div class="phase-num">Execution</div>
+    <h2 class="phase-title">Build Order</h2>
+    <div class="phase-sub">
+      Phases 1-3 are the critical path. Everything after builds on them.
+    </div>
+
+    <div class="section">
+      <div class="code-block"><span class="cm">/* ── Dependency graph ── */</span>
+
+Phase 1: Token Architecture ──────────────────── FOUNDATION
+   ↓
+Phase 2: Interactive States ──── depends on: tokens, motion
+   ↓
+Phase 3: Accessibility ────────── depends on: text tokens, backgrounds
+   ↓
+Phase 4: Layout & Density ─────── depends on: spacing tokens, type scale
+   ↓
+Phase 5: Components ────────────── depends on: everything above
+   ↓
+Phase 6: Foundation Document ──── depends on: everything above (this IS the doc)
+   ↓
+Phase 7: Propagation ───────────── depends on: Phase 6 being complete</div>
+
+      <div class="prose">
+        <strong>Phases 1 + 2 + 3 can be partially parallelized</strong> — the token definitions (Phase 1) inform the others, but the interactive state system (Phase 2) and accessibility framework (Phase 3) can be designed conceptually while tokens are being finalized, then wired up once the values exist.
+      </div>
+      <div class="prose">
+        <strong>Phase 6 is continuous</strong> — the foundation document grows as each phase completes. Don't wait until Phase 5 is done to start writing. Each phase adds its chapter.
+      </div>
+      <div class="prose">
+        <strong>Phase 7 is a sweep, not a project.</strong> It can happen incrementally — update files as they're touched, not all at once.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Estimated Scope</div>
+      <div class="prose">
+        Phase 1 is the largest single effort — defining every token, getting the values right, and validating them against real UI. Phases 2-4 are medium. Phase 5 (components) is the most visible but is mostly applying the system that already exists by that point. Phase 6 is integration. Phase 7 is maintenance.
+      </div>
+      <div class="prose">
+        Total: this is a substantial body of work, comparable in effort to the original design language guide. The difference is that the guide documented what existed. This plan builds the infrastructure underneath it.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">What This Gets You</div>
+      <div class="prose">
+        A design system where every visual decision is traceable to a token. Where "what color should this text be?" has exactly one obvious answer. Where a new component built by Claude Code six months from now will look like it was always part of the system, because the system is specific enough to guide it and flexible enough not to constrain it. Where the aesthetic is rigorous, not just beautiful — and those two things reinforce each other.
+      </div>
+      <div class="prose">
+        That's what the best in the world look like. Not the most elaborate. The most <em>coherent</em>.
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

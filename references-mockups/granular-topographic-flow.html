@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Granular Topographic Flow</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #03060d; }
+        canvas { display: block; }
+        #info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #4c586c;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            pointer-events: none;
+            opacity: 0.85;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">SYSTEM :: GRANULAR_TOPO :: INITIALIZING</div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        const infoElement = document.getElementById('info');
+
+        const CONFIG = {
+            gridExtent: 18.0,
+            basePointSize: 1.75,
+            maxPixelRatio: 1.9,
+            particlesPerPixel: 0.085,
+            maxParticles: 360000,
+            minResolution: 220,
+            maxResolution: 640,
+            heightScale: 4.6,
+            speed: 0.12,
+            flowSpeed: 0.22,
+            advectionStrength: 0.36,
+            swirlStrength: 0.21,
+            mouseFlowBoost: 0.52,
+            mouseRadius: 2.6,
+            mouseHeightBoost: 0.95,
+            layerFrequencies: new THREE.Vector3(0.14, 0.32, 0.58),
+            layerWeights: new THREE.Vector3(1.25, 0.72, 0.36),
+            layerSpeeds: new THREE.Vector3(0.016, 0.04, 0.085),
+            detailFrequency: 1.35,
+            detailWeight: 0.2,
+            ridgeSharpness: 1.45,
+            baseBiasStrength: 0.58,
+            edgeFalloff: 0.52,
+            contourFrequency: 0.3,
+            contourStrength: 0.12,
+            fogStrength: 0.45,
+            flattenFactor: 0.6,
+            heightmapPath: 'assets/heightmaps/everest-height-8bit-rgb.png',
+            heightmapScale: 9.5,
+            heightmapMix: 0.85,
+            heightmapContrast: 1.1,
+            scatterStrength: 0.12,
+            performanceSamples: 45,
+            resolutionCooldown: 1.5,
+            colorLow: new THREE.Color('#0c1b2a'),
+            colorMid: new THREE.Color('#b9c4d2'),
+            colorHigh: new THREE.Color('#f4f7fb'),
+            highlightColor: new THREE.Color('#f9fbff'),
+            fogColor: new THREE.Color('#04060b')
+        };
+
+        const PERFORMANCE = {
+            targetDelta: 1 / 60,
+            degradeMultiplier: 1.12,
+            upgradeMultiplier: 0.9
+        };
+
+        const mouseState = {
+            ndc: new THREE.Vector2(),
+            world: new THREE.Vector3(9999, 0, 9999),
+            active: false
+        };
+
+        const raycaster = new THREE.Raycaster();
+        const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const planeIntersection = new THREE.Vector3();
+
+        function getPixelRatio() {
+            return Math.min(window.devicePixelRatio || 1, CONFIG.maxPixelRatio);
+        }
+
+        function clampResolution(value) {
+            return Math.max(CONFIG.minResolution, Math.min(CONFIG.maxResolution, value));
+        }
+
+        function computeResolutionFromPixels() {
+            const totalPixels = Math.max(1, window.innerWidth * window.innerHeight);
+            const minParticles = CONFIG.minResolution * CONFIG.minResolution;
+            const desiredParticles = Math.max(minParticles, Math.min(CONFIG.maxParticles, totalPixels * CONFIG.particlesPerPixel));
+            return clampResolution(Math.round(Math.sqrt(desiredParticles)));
+        }
+
+        function createGeometry(resolution) {
+            const geometry = new THREE.BufferGeometry();
+            const total = resolution * resolution;
+            const positions = new Float32Array(total * 3);
+            const gridUvs = new Float32Array(total * 2);
+            const scatter = new Float32Array(total * 2);
+
+            const divisor = Math.max(1, resolution - 1);
+            const span = CONFIG.gridExtent;
+            let ptr = 0;
+            let uvPtr = 0;
+            let scatterPtr = 0;
+
+            for (let x = 0; x < resolution; x++) {
+                const u = x / divisor;
+                const px = (u - 0.5) * span;
+
+                for (let z = 0; z < resolution; z++) {
+                    const v = z / divisor;
+                    const pz = (v - 0.5) * span;
+
+                    positions[ptr++] = px;
+                    positions[ptr++] = 0;
+                    positions[ptr++] = pz;
+
+                    gridUvs[uvPtr++] = u;
+                    gridUvs[uvPtr++] = v;
+
+                    scatter[scatterPtr++] = (Math.random() * 2 - 1);
+                    scatter[scatterPtr++] = (Math.random() * 2 - 1);
+                }
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('aGridUv', new THREE.Float32BufferAttribute(gridUvs, 2));
+            geometry.setAttribute('aScatter', new THREE.Float32BufferAttribute(scatter, 2));
+            geometry.computeBoundingSphere();
+            return geometry;
+        }
+
+        let currentResolution = computeResolutionFromPixels();
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#05070f');
+
+        let currentZoom = 0.9;
+        const baseFrustumSize = CONFIG.gridExtent * 1.05;
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000);
+        camera.position.set(18, 26, 18);
+        camera.lookAt(scene.position);
+
+        function applyCameraFrustum() {
+            const aspect = window.innerWidth / window.innerHeight;
+            const zoomed = baseFrustumSize / currentZoom;
+            camera.left = (-zoomed * aspect) / 2;
+            camera.right = (zoomed * aspect) / 2;
+            camera.top = zoomed / 2;
+            camera.bottom = -zoomed / 2;
+            camera.updateProjectionMatrix();
+        }
+        applyCameraFrustum();
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(getPixelRatio());
+        renderer.debug.checkShaderErrors = true;
+        renderer.domElement.style.cursor = 'crosshair';
+        document.body.appendChild(renderer.domElement);
+
+        const vertexShader = `
+            uniform float uTime;
+            uniform float uHeight;
+            uniform float uPointSize;
+            uniform float uGridSpacing;
+            uniform float uGridExtent;
+            uniform vec3 uLayerFrequencies;
+            uniform vec3 uLayerWeights;
+            uniform vec3 uLayerSpeeds;
+            uniform float uDetailFrequency;
+            uniform float uDetailWeight;
+            uniform float uRidgeSharpness;
+            uniform float uBaseBiasStrength;
+            uniform float uEdgeFalloff;
+            uniform float uAdvectionStrength;
+            uniform float uSwirlStrength;
+            uniform float uFlowSpeed;
+            uniform float uMouseRadius;
+            uniform float uMouseHeightBoost;
+            uniform float uMouseFlowBoost;
+            uniform float uFlatten;
+            uniform float uScatterStrength;
+            uniform sampler2D uHeightmap;
+            uniform float uHeightmapScale;
+            uniform float uHeightmapMix;
+            uniform float uHeightmapReady;
+            uniform float uHeightmapContrast;
+            uniform vec2 uMouseWorld;
+            uniform float uMouseActive;
+            uniform float uContourFrequency;
+            uniform float uContourStrength;
+
+            attribute vec2 aGridUv;
+            attribute vec2 aScatter;
+
+            varying float vElevation;
+            varying vec3 vNormal;
+            varying float vSlope;
+            varying float vHeightFactor;
+            varying float vFogFactor;
+            varying float vContour;
+
+            const float PI = 3.14159265;
+
+            vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+            vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+            vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+            vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+            float snoise(vec3 v) {
+                const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+                const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+                vec3 i  = floor(v + dot(v, C.yyy));
+                vec3 x0 = v - i + dot(i, C.xxx);
+
+                vec3 g = step(x0.yzx, x0.xyz);
+                vec3 l = 1.0 - g;
+                vec3 i1 = min(g.xyz, l.zxy);
+                vec3 i2 = max(g.xyz, l.zxy);
+
+                vec3 x1 = x0 - i1 + C.xxx;
+                vec3 x2 = x0 - i2 + C.yyy;
+                vec3 x3 = x0 - D.yyy;
+
+                i = mod289(i);
+                vec4 p = permute( permute( permute(
+                        i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+                        + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))
+                        + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+
+                float n_ = 0.142857142857;
+                vec3  ns = n_ * D.wyz - D.xzx;
+
+                vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+
+                vec4 x_ = floor(j * ns.z);
+                vec4 y_ = floor(j - 7.0 * x_ );
+
+                vec4 x = x_ *ns.x + ns.yyyy;
+                vec4 y = y_*ns.x + ns.yyyy;
+                vec4 h = 1.0 - abs(x) - abs(y);
+
+                vec4 b0 = vec4( x.xy, y.xy );
+                vec4 b1 = vec4( x.zw, y.zw );
+
+                vec4 s0 = floor(b0)*2.0 + 1.0;
+                vec4 s1 = floor(b1)*2.0 + 1.0;
+                vec4 sh = -step(h, vec4(0.0));
+
+                vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+                vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+
+                vec3 p0 = vec3(a0.xy,h.x);
+                vec3 p1 = vec3(a0.zw,h.y);
+                vec3 p2 = vec3(a1.xy,h.z);
+                vec3 p3 = vec3(a1.zw,h.w);
+
+                vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+                p0 *= norm.x;
+                p1 *= norm.y;
+                p2 *= norm.z;
+                p3 *= norm.w;
+
+                vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+                m = m * m;
+                return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1),
+                                            dot(p2,x2), dot(p3,x3) ) );
+            }
+
+            float ridge(float n) {
+                float r = 1.0 - abs(n);
+                return pow(max(r, 0.0), uRidgeSharpness);
+            }
+
+            float macroBias(vec2 uv) {
+                vec2 centered = uv * 2.0 - 1.0;
+                float ridgeBands = smoothstep(0.0, 1.0, 1.0 - pow(abs(centered.x), 1.35));
+                float radial = smoothstep(1.18, 0.0, length(centered));
+                float valley = 1.0 - smoothstep(0.0, 0.85, abs(centered.y));
+                float bias = (ridgeBands * 0.55 + radial * 0.45 + valley * 0.35) * uBaseBiasStrength;
+                float edgeMask = smoothstep(0.0, uEdgeFalloff, min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y)));
+                return bias * edgeMask;
+            }
+
+            float layerHeight(vec2 xz, float frequency, float speed) {
+                vec3 samplePos = vec3(xz.x * frequency, uTime * speed, xz.y * frequency);
+                return ridge(snoise(samplePos));
+            }
+
+            float heightFromMap(vec2 uv) {
+                if (uHeightmapReady < 0.5) return 0.0;
+                float hmSample = texture2D(uHeightmap, uv).r;
+                hmSample = pow(hmSample, uHeightmapContrast);
+                return hmSample * uHeightmapScale;
+            }
+
+            float terrain(vec2 xz, vec2 uv) {
+                float h = 0.0;
+                h += layerHeight(xz, uLayerFrequencies.x, uLayerSpeeds.x) * uLayerWeights.x;
+                h += layerHeight(xz, uLayerFrequencies.y, uLayerSpeeds.y) * uLayerWeights.y;
+                h += layerHeight(xz, uLayerFrequencies.z, uLayerSpeeds.z) * uLayerWeights.z;
+
+                vec3 detailSample = vec3(xz.x * uDetailFrequency, uTime * 0.3, xz.y * uDetailFrequency);
+                h += snoise(detailSample) * uDetailWeight;
+
+                h += macroBias(uv);
+                float normalized = tanh(h * 0.5) / tanh(0.5);
+                h = mix(h, normalized, uFlatten);
+
+                float noiseHeight = h * uHeight;
+                vec2 hmUv = vec2(uv.x, 1.0 - uv.y);
+                vec2 hmCentered = hmUv * 2.0 - 1.0;
+                hmCentered.y *= 0.82;
+                hmUv = hmCentered * 0.5 + 0.5;
+                hmUv = clamp(hmUv, 0.0, 1.0);
+                float heightSample = heightFromMap(hmUv);
+                float mixFactor = uHeightmapMix * uHeightmapReady;
+                float combined = mix(noiseHeight, heightSample, mixFactor);
+
+                float breathing = sin(uTime * 0.08) * 0.25;
+                return combined + breathing;
+            }
+
+            void main() {
+                vec3 pos = position;
+                vec2 uv = aGridUv;
+                vec2 scatterOffset = aScatter * uScatterStrength;
+                pos.xz += scatterOffset;
+                vec2 worldXZ = pos.xz;
+
+                float baseHeight = terrain(worldXZ, uv);
+
+                float offset = max(uGridSpacing, 0.001);
+                vec2 uvOffsetX = clamp(uv + vec2(offset / uGridExtent, 0.0), 0.0, 1.0);
+                vec2 uvOffsetZ = clamp(uv + vec2(0.0, offset / uGridExtent), 0.0, 1.0);
+                float neighborX = terrain(worldXZ + vec2(offset, 0.0), uvOffsetX);
+                float neighborZ = terrain(worldXZ + vec2(0.0, offset), uvOffsetZ);
+
+                vec2 gradient = vec2((neighborX - baseHeight) / offset, (neighborZ - baseHeight) / offset);
+                float slope = length(gradient);
+
+                vec2 downhill = normalize(vec2(-gradient.x, -gradient.y) + vec2(0.0001));
+                vec2 swirl = vec2(-downhill.y, downhill.x);
+
+                float flowPhase = uTime * uFlowSpeed + dot(uv, vec2(2.6, -3.4)) * PI;
+                vec2 flow = downhill * (uAdvectionStrength * slope) + swirl * (uSwirlStrength * sin(flowPhase));
+
+                vec2 mouseDelta = worldXZ - uMouseWorld;
+                float mouseDistSq = dot(mouseDelta, mouseDelta);
+                float mouseRadiusSq = uMouseRadius * uMouseRadius + 1e-5;
+                float mouseFalloff = exp(-mouseDistSq / mouseRadiusSq) * uMouseActive;
+
+                baseHeight += mouseFalloff * uMouseHeightBoost * uHeight;
+                flow += swirl * mouseFalloff * uMouseFlowBoost;
+
+                pos.xz += flow * offset;
+                pos.y = baseHeight;
+
+                float contour = abs(fract((baseHeight * 0.5 + uTime * 0.01) * uContourFrequency) - 0.5);
+                vContour = pow(1.0 - contour, 4.0) * uContourStrength;
+
+                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                vec3 normal = normalize(vec3(-gradient.x, 1.0, -gradient.y));
+
+                float distanceFalloff = 12.0 / max(1.0, -mvPosition.z);
+                float heightFactor = clamp((baseHeight + uHeight * 0.6) / (uHeight * 1.4), 0.0, 1.0);
+                float density = mix(1.2, 2.4, heightFactor);
+                gl_PointSize = uPointSize * distanceFalloff * density;
+
+                vElevation = baseHeight;
+                vNormal = normal;
+                vSlope = slope;
+                vHeightFactor = heightFactor;
+                vFogFactor = clamp((-mvPosition.z - 3.0) / 28.0, 0.0, 1.0);
+
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const fragmentShader = `
+            uniform vec3 uColorLow;
+            uniform vec3 uColorMid;
+            uniform vec3 uColorHigh;
+            uniform vec3 uHighlightColor;
+            uniform vec3 uFogColor;
+            uniform float uFogStrength;
+
+            varying float vElevation;
+            varying vec3 vNormal;
+            varying float vSlope;
+            varying float vHeightFactor;
+            varying float vFogFactor;
+            varying float vContour;
+
+            void main() {
+                float r = distance(gl_PointCoord, vec2(0.5));
+                if (r > 0.5) discard;
+
+                float softDisc = smoothstep(0.5, 0.0, r);
+
+                vec3 n = normalize(vNormal);
+                vec3 lightDir = normalize(vec3(0.5, 1.0, 0.35));
+                float diff = max(dot(n, lightDir), 0.0);
+                float rim = pow(1.0 - max(dot(n, vec3(0.0, 1.0, 0.0)), 0.0), 2.5);
+
+                vec3 base = mix(uColorLow, uColorMid, smoothstep(0.0, 0.55, vHeightFactor));
+                base = mix(base, uColorHigh, smoothstep(0.45, 1.0, vHeightFactor));
+                base += rim * uHighlightColor * 0.12;
+                base += vec3(0.95, 0.97, 1.0) * vContour;
+
+                float slopeHighlight = smoothstep(0.15, 1.3, vSlope);
+                base = mix(base, uHighlightColor, slopeHighlight * 0.08);
+
+                vec3 lit = base * (0.6 + diff * 0.8);
+                vec3 fogged = mix(lit, uFogColor, vFogFactor * uFogStrength);
+
+                float alpha = softDisc * (0.85 + 0.4 * vHeightFactor);
+                gl_FragColor = vec4(fogged, alpha);
+            }
+        `;
+
+        const uniforms = {
+            uTime: { value: 0 },
+            uHeight: { value: CONFIG.heightScale },
+            uPointSize: { value: 1 },
+            uGridSpacing: { value: CONFIG.gridExtent / Math.max(1, currentResolution - 1) },
+            uGridExtent: { value: CONFIG.gridExtent },
+            uLayerFrequencies: { value: CONFIG.layerFrequencies.clone() },
+            uLayerWeights: { value: CONFIG.layerWeights.clone() },
+            uLayerSpeeds: { value: CONFIG.layerSpeeds.clone() },
+            uDetailFrequency: { value: CONFIG.detailFrequency },
+            uDetailWeight: { value: CONFIG.detailWeight },
+            uRidgeSharpness: { value: CONFIG.ridgeSharpness },
+            uBaseBiasStrength: { value: CONFIG.baseBiasStrength },
+            uEdgeFalloff: { value: CONFIG.edgeFalloff },
+            uAdvectionStrength: { value: CONFIG.advectionStrength },
+            uSwirlStrength: { value: CONFIG.swirlStrength },
+            uFlowSpeed: { value: CONFIG.flowSpeed },
+            uMouseRadius: { value: CONFIG.mouseRadius },
+            uMouseHeightBoost: { value: CONFIG.mouseHeightBoost },
+            uMouseFlowBoost: { value: CONFIG.mouseFlowBoost },
+            uScatterStrength: { value: CONFIG.scatterStrength },
+            uFlatten: { value: CONFIG.flattenFactor },
+            uMouseWorld: { value: new THREE.Vector2(9999, 9999) },
+            uMouseActive: { value: 0 },
+            uContourFrequency: { value: CONFIG.contourFrequency },
+            uContourStrength: { value: CONFIG.contourStrength },
+            uColorLow: { value: CONFIG.colorLow },
+            uColorMid: { value: CONFIG.colorMid },
+            uColorHigh: { value: CONFIG.colorHigh },
+            uHighlightColor: { value: CONFIG.highlightColor },
+            uFogColor: { value: CONFIG.fogColor },
+            uFogStrength: { value: CONFIG.fogStrength },
+            uHeightmap: { value: null },
+            uHeightmapScale: { value: CONFIG.heightmapScale },
+            uHeightmapMix: { value: CONFIG.heightmapMix },
+            uHeightmapReady: { value: 0 },
+            uHeightmapContrast: { value: CONFIG.heightmapContrast }
+        };
+
+        const textureLoader = new THREE.TextureLoader();
+        if (CONFIG.heightmapPath) {
+            const heightmapTexture = textureLoader.load(CONFIG.heightmapPath, () => {
+                uniforms.uHeightmapReady.value = 1;
+            });
+            heightmapTexture.wrapS = THREE.ClampToEdgeWrapping;
+            heightmapTexture.wrapT = THREE.ClampToEdgeWrapping;
+            heightmapTexture.minFilter = THREE.LinearFilter;
+            heightmapTexture.magFilter = THREE.LinearFilter;
+            heightmapTexture.generateMipmaps = false;
+            heightmapTexture.colorSpace = THREE.LinearSRGBColorSpace;
+            uniforms.uHeightmap.value = heightmapTexture;
+        }
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms,
+            transparent: true,
+            depthWrite: false
+        });
+
+        const particleSystem = new THREE.Points(createGeometry(currentResolution), material);
+        particleSystem.frustumCulled = false;
+        scene.add(particleSystem);
+
+        updateGridUniforms();
+        updatePointSize();
+
+        if (infoElement) {
+            infoElement.textContent = 'SYSTEM :: GRANULAR_TOPO :: MOVE CURSOR TO SCULPT PEAKS';
+        }
+
+        renderer.domElement.addEventListener('pointermove', handlePointerMove, { passive: true });
+        renderer.domElement.addEventListener('pointerleave', handlePointerLeave);
+        renderer.domElement.addEventListener('wheel', handleWheel, { passive: false });
+
+        function pointerToNDC(event) {
+            const width = renderer.domElement.clientWidth || window.innerWidth;
+            const height = renderer.domElement.clientHeight || window.innerHeight;
+            const offsetX = (typeof event.offsetX === 'number') ? event.offsetX : (event.clientX - renderer.domElement.getBoundingClientRect().left);
+            const offsetY = (typeof event.offsetY === 'number') ? event.offsetY : (event.clientY - renderer.domElement.getBoundingClientRect().top);
+            mouseState.ndc.x = (offsetX / width) * 2 - 1;
+            mouseState.ndc.y = -(offsetY / height) * 2 + 1;
+        }
+
+        function handlePointerMove(event) {
+            pointerToNDC(event);
+            raycaster.setFromCamera(mouseState.ndc, camera);
+            if (raycaster.ray.intersectPlane(groundPlane, planeIntersection)) {
+                mouseState.world.copy(planeIntersection);
+                mouseState.active = true;
+            }
+        }
+
+        function handlePointerLeave() {
+            mouseState.active = false;
+            mouseState.world.set(9999, 0, 9999);
+        }
+
+        function handleWheel(event) {
+            event.preventDefault();
+            const delta = event.deltaY * 0.0015;
+            currentZoom = THREE.MathUtils.clamp(currentZoom - delta, 0.55, 2.5);
+            applyCameraFrustum();
+        }
+
+        const clock = new THREE.Clock();
+        let elapsedTime = 0;
+        let performanceAccumulator = 0;
+        let performanceSampleCount = 0;
+        let lastResolutionAdjustment = 0;
+        let fpsEstimate = 60;
+        let infoTimer = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            elapsedTime += delta;
+
+            uniforms.uTime.value += delta * CONFIG.speed;
+
+            uniforms.uMouseActive.value = mouseState.active ? 1 : 0;
+            if (mouseState.active) {
+                uniforms.uMouseWorld.value.set(mouseState.world.x, mouseState.world.z);
+            }
+
+            evaluatePerformance(delta, elapsedTime);
+
+            fpsEstimate = THREE.MathUtils.lerp(fpsEstimate, 1 / Math.max(delta, 1e-4), 0.08);
+            infoTimer += delta;
+            if (infoElement && infoTimer > 0.3) {
+                infoTimer = 0;
+                infoElement.textContent = `SYSTEM :: GRANULAR_TOPO :: ${currentResolution}² @ ${Math.round(fpsEstimate)} FPS :: MOVE CURSOR TO COAX PEAKS`;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', handleResize);
+
+        function handleResize() {
+            applyCameraFrustum();
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(getPixelRatio());
+
+            const targetResolution = computeResolutionFromPixels();
+            if (targetResolution !== currentResolution) {
+                rebuildParticles(targetResolution);
+            } else {
+                updatePointSize();
+            }
+        }
+
+        function evaluatePerformance(delta, elapsed) {
+            performanceAccumulator += delta;
+            performanceSampleCount++;
+
+            if (performanceSampleCount < CONFIG.performanceSamples) return;
+
+            const average = performanceAccumulator / performanceSampleCount;
+            performanceAccumulator = 0;
+            performanceSampleCount = 0;
+
+            if (elapsed - lastResolutionAdjustment < CONFIG.resolutionCooldown) return;
+
+            if (average > PERFORMANCE.targetDelta * PERFORMANCE.degradeMultiplier && currentResolution > CONFIG.minResolution) {
+                rebuildParticles(Math.floor(currentResolution * 0.9));
+                lastResolutionAdjustment = elapsed;
+            } else if (average < PERFORMANCE.targetDelta * PERFORMANCE.upgradeMultiplier && currentResolution < CONFIG.maxResolution) {
+                rebuildParticles(Math.ceil(currentResolution * 1.05));
+                lastResolutionAdjustment = elapsed;
+            }
+        }
+
+        function rebuildParticles(targetResolution) {
+            const resolution = clampResolution(targetResolution);
+            if (resolution === currentResolution) return;
+
+            const newGeometry = createGeometry(resolution);
+            particleSystem.geometry.dispose();
+            particleSystem.geometry = newGeometry;
+            currentResolution = resolution;
+
+            updateGridUniforms();
+            updatePointSize();
+        }
+
+        function updateGridUniforms() {
+            uniforms.uGridSpacing.value = CONFIG.gridExtent / Math.max(1, currentResolution - 1);
+            uniforms.uPointSize.value = CONFIG.basePointSize * getPixelRatio();
+        }
+
+        function updatePointSize() {
+            uniforms.uPointSize.value = CONFIG.basePointSize * getPixelRatio();
+        }
+    </script>
+</body>
+</html>

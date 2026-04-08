@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Border Glow Options — A vs C</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'SF Pro Display', -apple-system, sans-serif;
+  background: #0e0e10;
+  color: rgba(244,243,240,0.88);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 40px 120px;
+  gap: 100px;
+}
+
+.section-label {
+  font-family: 'SF Mono', 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  color: rgba(244,243,240,0.22);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  align-self: flex-start;
+  max-width: 780px;
+  width: 100%;
+}
+.section-desc {
+  font-size: 13px;
+  color: rgba(244,243,240,0.42);
+  margin-bottom: 32px;
+  line-height: 1.5;
+  max-width: 780px;
+  width: 100%;
+}
+
+/* ═══════════════════════════════════════
+   SHARED INPUT STYLES
+   ═══════════════════════════════════════ */
+.input-demo {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  background: #141416;
+  border: 1px solid rgba(220,219,216,0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.input-inner {
+  padding: 16px 20px;
+  font-size: 14.5px;
+  font-weight: 370;
+  color: rgba(244,243,240,0.18);
+  font-family: 'SF Pro Display', -apple-system, sans-serif;
+}
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 8px 20px;
+  border-top: 1px solid rgba(220,219,216,0.045);
+}
+.input-footer-left {
+  font-size: 11px;
+  color: rgba(244,243,240,0.18);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.input-footer-right {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.input-footer-right svg { width: 14px; height: 14px; color: rgba(244,243,240,0.18); }
+
+/* ═══════════════════════════════════════
+   OPTION A: STATIONARY BREATHING POOLS
+   6 large overlapping pools, opacity-only
+   ═══════════════════════════════════════ */
+
+@property --pa1 { syntax: '<number>'; initial-value: 0.20; inherits: false; }
+@property --pa2 { syntax: '<number>'; initial-value: 0.08; inherits: false; }
+@property --pa3 { syntax: '<number>'; initial-value: 0.15; inherits: false; }
+@property --pa4 { syntax: '<number>'; initial-value: 0.10; inherits: false; }
+@property --pa5 { syntax: '<number>'; initial-value: 0.18; inherits: false; }
+@property --pa6 { syntax: '<number>'; initial-value: 0.06; inherits: false; }
+
+.option-a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background:
+    radial-gradient(ellipse 55% 160% at 12% 0%,   rgba(220,218,214, var(--pa1)) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 160% at 50% 0%,   rgba(220,218,214, var(--pa2)) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 160% at 88% 0%,   rgba(220,218,214, var(--pa3)) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 160% at 85% 100%, rgba(220,218,214, var(--pa4)) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 160% at 48% 100%, rgba(220,218,214, var(--pa5)) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 160% at 15% 100%, rgba(220,218,214, var(--pa6)) 0%, transparent 65%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+  animation:
+    pool-a1 5s   ease-in-out infinite,
+    pool-a2 7s   ease-in-out infinite,
+    pool-a3 9s   ease-in-out infinite,
+    pool-a4 11s  ease-in-out infinite,
+    pool-a5 13s  ease-in-out infinite,
+    pool-a6 8s   ease-in-out infinite;
+}
+
+@keyframes pool-a1 { 0%,100% { --pa1: 0.08; } 50% { --pa1: 0.40; } }
+@keyframes pool-a2 { 0%,100% { --pa2: 0.30; } 50% { --pa2: 0.06; } }
+@keyframes pool-a3 { 0%,100% { --pa3: 0.06; } 50% { --pa3: 0.36; } }
+@keyframes pool-a4 { 0%,100% { --pa4: 0.28; } 50% { --pa4: 0.05; } }
+@keyframes pool-a5 { 0%,100% { --pa5: 0.06; } 50% { --pa5: 0.34; } }
+@keyframes pool-a6 { 0%,100% { --pa6: 0.24; } 50% { --pa6: 0.04; } }
+
+/* ═══════════════════════════════════════
+   OPTION C: NOISE-LIKE SHIMMER
+   8 fixed points at prime-number intervals
+   ═══════════════════════════════════════ */
+
+@property --pc1 { syntax: '<number>'; initial-value: 0.15; inherits: false; }
+@property --pc2 { syntax: '<number>'; initial-value: 0.08; inherits: false; }
+@property --pc3 { syntax: '<number>'; initial-value: 0.20; inherits: false; }
+@property --pc4 { syntax: '<number>'; initial-value: 0.05; inherits: false; }
+@property --pc5 { syntax: '<number>'; initial-value: 0.18; inherits: false; }
+@property --pc6 { syntax: '<number>'; initial-value: 0.10; inherits: false; }
+@property --pc7 { syntax: '<number>'; initial-value: 0.12; inherits: false; }
+@property --pc8 { syntax: '<number>'; initial-value: 0.06; inherits: false; }
+
+.option-c::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background:
+    radial-gradient(ellipse 45% 180% at 5% 0%,    rgba(220,218,214, var(--pc1)) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 180% at 28% 0%,   rgba(220,218,214, var(--pc2)) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 180% at 55% 0%,   rgba(220,218,214, var(--pc3)) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 180% at 82% 0%,   rgba(220,218,214, var(--pc4)) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 180% at 95% 100%, rgba(220,218,214, var(--pc5)) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 180% at 68% 100%, rgba(220,218,214, var(--pc6)) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 180% at 40% 100%, rgba(220,218,214, var(--pc7)) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 180% at 15% 100%, rgba(220,218,214, var(--pc8)) 0%, transparent 60%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+  animation:
+    shimmer-c1 3s   ease-in-out infinite,
+    shimmer-c2 5s   ease-in-out infinite,
+    shimmer-c3 7s   ease-in-out infinite,
+    shimmer-c4 11s  ease-in-out infinite,
+    shimmer-c5 13s  ease-in-out infinite,
+    shimmer-c6 17s  ease-in-out infinite,
+    shimmer-c7 19s  ease-in-out infinite,
+    shimmer-c8 23s  ease-in-out infinite;
+}
+
+/* Prime-number intervals — pattern never visibly repeats */
+@keyframes shimmer-c1 { 0%,100% { --pc1: 0.05; } 50% { --pc1: 0.38; } }
+@keyframes shimmer-c2 { 0%,100% { --pc2: 0.32; } 50% { --pc2: 0.04; } }
+@keyframes shimmer-c3 { 0%,100% { --pc3: 0.06; } 50% { --pc3: 0.35; } }
+@keyframes shimmer-c4 { 0%,100% { --pc4: 0.30; } 50% { --pc4: 0.05; } }
+@keyframes shimmer-c5 { 0%,100% { --pc5: 0.04; } 50% { --pc5: 0.34; } }
+@keyframes shimmer-c6 { 0%,100% { --pc6: 0.28; } 50% { --pc6: 0.04; } }
+@keyframes shimmer-c7 { 0%,100% { --pc7: 0.05; } 50% { --pc7: 0.30; } }
+@keyframes shimmer-c8 { 0%,100% { --pc8: 0.26; } 50% { --pc8: 0.03; } }
+</style>
+</head>
+<body>
+
+<div class="section-label">Option A — Stationary Breathing Pools</div>
+<div class="section-desc">6 fixed glow points around the border. Nothing moves — only opacity breathes. Each pool pulses at a different slow rhythm (5s, 7s, 9s, 11s, 13s, 8s). The eye perceives warmth shifting around the border without any directional motion.</div>
+
+<div class="input-demo option-a">
+  <div class="input-inner">Write something...</div>
+  <div class="input-footer">
+    <div class="input-footer-left">
+      <span>luca</span>
+      <span style="color:rgba(244,243,240,0.10);font-size:10px;">shift + enter for newline</span>
+    </div>
+    <div class="input-footer-right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="section-label" style="margin-top:40px;">Option C — Noise-Like Shimmer</div>
+<div class="section-desc">8 large overlapping glow pools at prime-number intervals (3s, 5s, 7s, 11s, 13s, 17s, 19s, 23s). The pools are wide enough to merge into each other, creating a continuous luminous substance that shifts organically. Because the rhythms never sync, the pattern never repeats. Brighter, more alive — like bioluminescence flowing along the border.</div>
+
+<div class="input-demo option-c">
+  <div class="input-inner">Write something...</div>
+  <div class="input-footer">
+    <div class="input-footer-left">
+      <span>luca</span>
+      <span style="color:rgba(244,243,240,0.10);font-size:10px;">shift + enter for newline</span>
+    </div>
+    <div class="input-footer-right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

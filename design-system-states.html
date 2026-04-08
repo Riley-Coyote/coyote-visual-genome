@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — Interactive States</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-overlay:    #202020;
+  --bg-inset:      #111111;
+  --bg-glass:      rgba(20, 20, 20, 0.85);
+
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --text-invisible: rgba(255, 255, 255, 0.07);
+
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-2xl:  29px;
+  --type-3xl:  35px;
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-normal:   400;
+  --weight-medium:   450;
+  --weight-semibold: 540;
+  --weight-bold:     620;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --dur-micro:   120ms;
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --dur-settle:  320ms;
+  --dur-slow:    500ms;
+  --dur-breath:  3000ms;
+
+  --border:        rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.20);
+
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255, 255, 255, 0.16);
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+  --state-disabled-opacity: 0.35;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   PAGE STYLES
+   ═══════════════════════════════════════════════════════════════════ */
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+  font-size: var(--type-base);
+}
+
+::selection { background: rgba(255, 255, 255, 0.15); color: var(--ink); }
+::-webkit-scrollbar { width: var(--space-1); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.06); border-radius: var(--space-1); }
+
+.page { max-width: 860px; margin: 0 auto; padding: var(--space-20) var(--space-10); }
+
+/* ── Header ── */
+.page-header {
+  margin-bottom: var(--space-16);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.page-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-4);
+}
+.page-title {
+  font-size: var(--type-3xl);
+  font-weight: var(--weight-thin);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: var(--space-4);
+}
+.page-subtitle {
+  font-size: var(--type-md);
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 640px;
+}
+
+/* ── Chapter ── */
+.chapter {
+  margin-bottom: var(--space-16);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.chapter:last-child { border-bottom: none; }
+.ch-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-2);
+}
+.ch-title {
+  font-size: var(--type-xl);
+  font-weight: var(--weight-light);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: var(--space-2);
+}
+.ch-sub {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--space-8);
+  max-width: 600px;
+}
+
+.section { margin-bottom: var(--space-8); }
+.section-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+}
+.prose {
+  font-size: var(--type-base);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}
+.prose strong { color: var(--text-primary); font-weight: var(--weight-medium); }
+.prose code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2px var(--space-2);
+  border-radius: var(--space-1);
+  color: var(--text-secondary);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATE TOKEN REFERENCE
+   ═══════════════════════════════════════════════════════════════════ */
+
+.token-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.token-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.token-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+.token-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-3);
+}
+.token-swatch {
+  height: var(--space-8);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   SPECIMEN TABLE
+   ═══════════════════════════════════════════════════════════════════ */
+
+.specimen-table {
+  width: 100%;
+  margin-bottom: var(--space-10);
+}
+.specimen-header {
+  display: grid;
+  grid-template-columns: 120px repeat(5, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.specimen-header-cell {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+}
+.specimen-row {
+  display: grid;
+  grid-template-columns: 120px repeat(5, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.specimen-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.specimen-row-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  align-self: start;
+  padding-top: var(--space-3);
+}
+.specimen-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-12);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   CANONICAL TRANSITION
+   ═══════════════════════════════════════════════════════════════════ */
+
+.transition-all {
+  transition:
+    background var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: CARD
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-card {
+  width: 100%;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  cursor: pointer;
+  outline: none;
+}
+.s-card-title {
+  font-size: var(--type-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+.s-card-desc {
+  font-size: var(--type-sm);
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.s-card.interactive:hover,
+.s-card.force-hover {
+  background: var(--state-hover-bg);
+  border-color: var(--state-hover-border);
+}
+.s-card.interactive:focus-visible,
+.s-card.force-focus {
+  box-shadow: var(--state-focus-ring);
+}
+.s-card.interactive:active,
+.s-card.force-active {
+  background: var(--state-active-bg);
+  transform: scale(var(--state-active-scale));
+}
+.s-card.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: BUTTON (FILLED)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-btn-filled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-10);
+  padding: 0 var(--space-5);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+
+.s-btn-filled.interactive:hover,
+.s-btn-filled.force-hover {
+  background: var(--bg-elevated);
+  border-color: var(--state-hover-border);
+}
+.s-btn-filled.interactive:focus-visible,
+.s-btn-filled.force-focus {
+  box-shadow: var(--state-focus-ring);
+}
+.s-btn-filled.interactive:active,
+.s-btn-filled.force-active {
+  background: var(--bg-raised);
+  transform: scale(var(--state-active-scale));
+}
+.s-btn-filled.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: BUTTON (GHOST)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-10);
+  padding: 0 var(--space-5);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+
+.s-btn-ghost.interactive:hover,
+.s-btn-ghost.force-hover {
+  background: var(--state-hover-bg);
+  color: var(--state-hover-text);
+}
+.s-btn-ghost.interactive:focus-visible,
+.s-btn-ghost.force-focus {
+  box-shadow: var(--state-focus-ring);
+}
+.s-btn-ghost.interactive:active,
+.s-btn-ghost.force-active {
+  background: var(--state-active-bg);
+}
+.s-btn-ghost.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: TEXT LINK
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-link {
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  border-radius: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+}
+
+.s-link.interactive:hover,
+.s-link.force-hover {
+  color: var(--text-primary);
+}
+.s-link.interactive:focus-visible,
+.s-link.force-focus {
+  text-decoration: underline;
+  box-shadow: var(--state-focus-ring);
+}
+.s-link.interactive:active,
+.s-link.force-active {
+  color: var(--text-tertiary);
+}
+.s-link.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: INPUT FIELD
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-input {
+  width: 100%;
+  height: var(--space-10);
+  padding: 0 var(--space-3);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  outline: none;
+}
+.s-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.s-input.interactive:hover,
+.s-input.force-hover {
+  border-color: var(--state-hover-border);
+}
+.s-input.interactive:focus,
+.s-input.interactive:focus-visible,
+.s-input.force-focus {
+  border-color: var(--border-focus);
+  box-shadow: var(--state-focus-ring);
+}
+.s-input.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: TOGGLE / SWITCH
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-toggle {
+  position: relative;
+  width: var(--space-10);
+  height: var(--space-5);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+}
+.s-toggle-thumb {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--space-1);
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--text-tertiary);
+  border-radius: var(--radius-full);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background var(--dur-micro) var(--ease-out);
+  pointer-events: none;
+}
+
+.s-toggle.interactive:hover,
+.s-toggle.force-hover {
+  background: var(--bg-raised);
+}
+.s-toggle.interactive:focus-visible,
+.s-toggle.force-focus {
+  box-shadow: var(--state-focus-ring);
+}
+.s-toggle.on .s-toggle-thumb {
+  transform: translateX(var(--space-5));
+  background: var(--text-primary);
+}
+.s-toggle.interactive:active .s-toggle-thumb,
+.s-toggle.force-active .s-toggle-thumb {
+  transform: translateX(var(--space-5));
+  background: var(--text-primary);
+}
+.s-toggle.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: LIST ITEM
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-list-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  cursor: pointer;
+  outline: none;
+  gap: var(--space-3);
+}
+.s-list-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--text-ghost);
+  flex-shrink: 0;
+}
+
+.s-list-item.interactive:hover,
+.s-list-item.force-hover {
+  background: var(--state-hover-bg);
+}
+.s-list-item.interactive:focus-visible,
+.s-list-item.force-focus {
+  box-shadow: var(--state-focus-ring);
+}
+.s-list-item.interactive:active,
+.s-list-item.force-active {
+  background: var(--state-active-bg);
+}
+.s-list-item.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT: ICON BUTTON
+   ═══════════════════════════════════════════════════════════════════ */
+
+.s-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  cursor: pointer;
+  outline: none;
+}
+.s-icon-btn svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.s-icon-btn.interactive:hover,
+.s-icon-btn.force-hover {
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
+}
+.s-icon-btn.interactive:focus-visible,
+.s-icon-btn.force-focus {
+  box-shadow: var(--state-focus-ring);
+}
+.s-icon-btn.interactive:active,
+.s-icon-btn.force-active {
+  transform: scale(0.95);
+}
+.s-icon-btn.disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   CODE BLOCK
+   ═══════════════════════════════════════════════════════════════════ */
+
+.code-block {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  overflow-x: auto;
+  margin-bottom: var(--space-6);
+}
+.code-block code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  white-space: pre;
+}
+.code-block .code-prop {
+  color: var(--text-tertiary);
+}
+.code-block .code-val {
+  color: var(--text-primary);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   PROSE LIST
+   ═══════════════════════════════════════════════════════════════════ */
+
+.prose-list {
+  list-style: none;
+  margin-bottom: var(--space-6);
+}
+.prose-list li {
+  font-size: var(--type-base);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  padding-left: var(--space-6);
+  position: relative;
+  margin-bottom: var(--space-3);
+}
+.prose-list li::before {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--text-ghost);
+}
+.prose-list li strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+.prose-list li code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2px var(--space-2);
+  border-radius: var(--space-1);
+  color: var(--text-secondary);
+}
+
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ═══════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════ -->
+  <header class="page-header">
+    <div class="page-label">Phase 2 &mdash; Design System</div>
+    <h1 class="page-title">Interactive States</h1>
+    <p class="page-subtitle">A complete state matrix mapping every interactive component through its five canonical states &mdash; resting, hover, focus, active, and disabled &mdash; with live specimens you can touch.</p>
+  </header>
+
+
+  <!-- ═══════════════════════════════════════════════
+       CHAPTER 1: STATE TOKEN REFERENCE
+       ═══════════════════════════════════════════════ -->
+  <section class="chapter">
+    <div class="ch-num">01</div>
+    <h2 class="ch-title">State Tokens</h2>
+    <p class="ch-sub">Seven tokens define the entire state system. Components choose which properties to animate, but the values are always drawn from this shared set.</p>
+
+    <div class="token-grid">
+
+      <div class="token-card">
+        <div class="token-name">--state-hover-bg</div>
+        <div class="token-value">rgba(255, 255, 255, 0.04)</div>
+        <div class="token-swatch" style="background: var(--state-hover-bg)"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-name">--state-hover-border</div>
+        <div class="token-value">rgba(255, 255, 255, 0.10)</div>
+        <div class="token-swatch" style="background: var(--state-hover-border)"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-name">--state-hover-text</div>
+        <div class="token-value">rgba(255, 255, 255, 0.87)</div>
+        <div class="token-swatch" style="background: var(--state-hover-text)"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-name">--state-focus-ring</div>
+        <div class="token-value">double-shadow (2px + 4px)</div>
+        <div class="token-swatch" style="box-shadow: var(--state-focus-ring)"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-name">--state-active-bg</div>
+        <div class="token-value">rgba(255, 255, 255, 0.02)</div>
+        <div class="token-swatch" style="background: var(--state-active-bg)"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-name">--state-active-scale</div>
+        <div class="token-value">0.98</div>
+        <div class="token-swatch" style="background: var(--bg-raised); transform: scale(0.98); transform-origin: center"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-name">--state-disabled-opacity</div>
+        <div class="token-value">0.35</div>
+        <div class="token-swatch" style="background: var(--text-primary); opacity: 0.35"></div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       CHAPTER 2: COMPONENT SPECIMENS
+       ═══════════════════════════════════════════════ -->
+  <section class="chapter">
+    <div class="ch-num">02</div>
+    <h2 class="ch-title">Component Specimens</h2>
+    <p class="ch-sub">Every interactive component rendered in five states. The first specimen in each row is fully interactive &mdash; hover it, tab to it, click it.</p>
+
+    <!-- Column Headers -->
+    <div class="specimen-header">
+      <div class="specimen-header-cell"></div>
+      <div class="specimen-header-cell">Resting</div>
+      <div class="specimen-header-cell">Hover</div>
+      <div class="specimen-header-cell">Focus</div>
+      <div class="specimen-header-cell">Active</div>
+      <div class="specimen-header-cell">Disabled</div>
+    </div>
+
+    <!-- ── Card ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Card</div>
+      <div class="specimen-cell">
+        <div class="s-card interactive transition-all" tabindex="0" role="button">
+          <div class="s-card-title">Card title</div>
+          <div class="s-card-desc">Interactive</div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-card force-hover">
+          <div class="s-card-title">Card title</div>
+          <div class="s-card-desc">Hover</div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-card force-focus">
+          <div class="s-card-title">Card title</div>
+          <div class="s-card-desc">Focus</div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-card force-active" style="transform: scale(var(--state-active-scale))">
+          <div class="s-card-title">Card title</div>
+          <div class="s-card-desc">Active</div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-card disabled" aria-disabled="true">
+          <div class="s-card-title">Card title</div>
+          <div class="s-card-desc">Disabled</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Button (Filled) ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Button Filled</div>
+      <div class="specimen-cell">
+        <button class="s-btn-filled interactive transition-all" type="button">Button</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-filled force-hover" type="button" tabindex="-1">Button</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-filled force-focus" type="button" tabindex="-1">Button</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-filled force-active" type="button" tabindex="-1" style="transform: scale(var(--state-active-scale))">Button</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-filled disabled" type="button" disabled>Button</button>
+      </div>
+    </div>
+
+    <!-- ── Button (Ghost) ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Button Ghost</div>
+      <div class="specimen-cell">
+        <button class="s-btn-ghost interactive transition-all" type="button">Ghost</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-ghost force-hover" type="button" tabindex="-1">Ghost</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-ghost force-focus" type="button" tabindex="-1">Ghost</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-ghost force-active" type="button" tabindex="-1">Ghost</button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-btn-ghost disabled" type="button" disabled>Ghost</button>
+      </div>
+    </div>
+
+    <!-- ── Text Link ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Text Link</div>
+      <div class="specimen-cell">
+        <a class="s-link interactive transition-all" href="#" tabindex="0" onclick="return false">Link text</a>
+      </div>
+      <div class="specimen-cell">
+        <a class="s-link force-hover" tabindex="-1">Link text</a>
+      </div>
+      <div class="specimen-cell">
+        <a class="s-link force-focus" tabindex="-1">Link text</a>
+      </div>
+      <div class="specimen-cell">
+        <a class="s-link force-active" tabindex="-1">Link text</a>
+      </div>
+      <div class="specimen-cell">
+        <a class="s-link disabled" aria-disabled="true" tabindex="-1">Link text</a>
+      </div>
+    </div>
+
+    <!-- ── Input Field ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Input Field</div>
+      <div class="specimen-cell">
+        <input class="s-input interactive transition-all" type="text" placeholder="Type here..." />
+      </div>
+      <div class="specimen-cell">
+        <input class="s-input force-hover" type="text" placeholder="Hover" tabindex="-1" />
+      </div>
+      <div class="specimen-cell">
+        <input class="s-input force-focus" type="text" placeholder="Focus" tabindex="-1" />
+      </div>
+      <div class="specimen-cell">
+        <input class="s-input" type="text" placeholder="N/A" tabindex="-1" readonly style="opacity: 0.5" />
+      </div>
+      <div class="specimen-cell">
+        <input class="s-input disabled" type="text" placeholder="Disabled" disabled />
+      </div>
+    </div>
+
+    <!-- ── Toggle / Switch ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Toggle</div>
+      <div class="specimen-cell">
+        <div class="s-toggle interactive transition-all" tabindex="0" role="switch" aria-checked="false">
+          <div class="s-toggle-thumb"></div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-toggle force-hover">
+          <div class="s-toggle-thumb"></div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-toggle force-focus">
+          <div class="s-toggle-thumb"></div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-toggle force-active on">
+          <div class="s-toggle-thumb"></div>
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-toggle disabled">
+          <div class="s-toggle-thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── List Item ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">List Item</div>
+      <div class="specimen-cell">
+        <div class="s-list-item interactive transition-all" tabindex="0" role="button">
+          <span class="s-list-dot"></span> List item
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-list-item force-hover">
+          <span class="s-list-dot"></span> List item
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-list-item force-focus">
+          <span class="s-list-dot"></span> List item
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-list-item force-active">
+          <span class="s-list-dot"></span> List item
+        </div>
+      </div>
+      <div class="specimen-cell">
+        <div class="s-list-item disabled" aria-disabled="true">
+          <span class="s-list-dot"></span> List item
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Icon Button ── -->
+    <div class="specimen-row">
+      <div class="specimen-row-label">Icon Button</div>
+      <div class="specimen-cell">
+        <button class="s-icon-btn interactive transition-all" type="button" aria-label="Settings">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3" />
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M6.34 13.66l-1.41 1.41m0-10.14 1.41 1.41m7.32 7.32 1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-icon-btn force-hover" type="button" tabindex="-1" aria-label="Settings">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3" />
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M6.34 13.66l-1.41 1.41m0-10.14 1.41 1.41m7.32 7.32 1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-icon-btn force-focus" type="button" tabindex="-1" aria-label="Settings">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3" />
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M6.34 13.66l-1.41 1.41m0-10.14 1.41 1.41m7.32 7.32 1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-icon-btn force-active" type="button" tabindex="-1" aria-label="Settings" style="transform: scale(0.95)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3" />
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M6.34 13.66l-1.41 1.41m0-10.14 1.41 1.41m7.32 7.32 1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+      <div class="specimen-cell">
+        <button class="s-icon-btn disabled" type="button" disabled aria-label="Settings">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3" />
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M6.34 13.66l-1.41 1.41m0-10.14 1.41 1.41m7.32 7.32 1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       CHAPTER 3: TRANSITION SPECIFICATION
+       ═══════════════════════════════════════════════ -->
+  <section class="chapter">
+    <div class="ch-num">03</div>
+    <h2 class="ch-title">Transition Specification</h2>
+    <p class="ch-sub">The canonical transition shorthand applied to all interactive elements. Visual property changes use <code>--dur-micro</code>, spatial changes use <code>--dur-fast</code>.</p>
+
+    <div class="code-block"><code><span class="code-prop">transition:</span>
+  <span class="code-val">background</span>  <span class="code-prop">var(--dur-micro)</span> <span class="code-val">var(--ease-out)</span>,
+  <span class="code-val">border-color</span> <span class="code-prop">var(--dur-micro)</span> <span class="code-val">var(--ease-out)</span>,
+  <span class="code-val">color</span>        <span class="code-prop">var(--dur-micro)</span> <span class="code-val">var(--ease-out)</span>,
+  <span class="code-val">box-shadow</span>   <span class="code-prop">var(--dur-fast)</span>  <span class="code-val">var(--ease-out)</span>,
+  <span class="code-val">opacity</span>      <span class="code-prop">var(--dur-fast)</span>  <span class="code-val">var(--ease-out)</span>,
+  <span class="code-val">transform</span>    <span class="code-prop">var(--dur-fast)</span>  <span class="code-val">var(--ease-spring)</span>;</code></div>
+
+    <div class="section">
+      <div class="section-label">Timing rationale</div>
+      <p class="prose"><strong>120ms</strong> for background, border, and color changes &mdash; fast enough to feel instant but smooth enough to register as intentional. <strong>180ms</strong> for box-shadow, opacity, and transform &mdash; spatial changes need slightly more time to feel natural. Transform uses <code>--ease-spring</code> for a subtle elastic feel on press.</p>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       CHAPTER 4: STATE COMPOSITION RULES
+       ═══════════════════════════════════════════════ -->
+  <section class="chapter">
+    <div class="ch-num">04</div>
+    <h2 class="ch-title">State Composition Rules</h2>
+    <p class="ch-sub">How states layer, override, and coexist when multiple conditions are true simultaneously.</p>
+
+    <div class="section">
+      <div class="section-label">Composition behavior</div>
+      <ul class="prose-list">
+        <li><strong>Hover + Focus coexist.</strong> When a user hovers over a focused element, both the hover background and the focus ring are visible simultaneously. Neither cancels the other.</li>
+        <li><strong>Active overrides Hover visually.</strong> The active state background (<code>--state-active-bg</code>) replaces the hover background, and the scale transform takes effect. The focus ring, if present, remains visible.</li>
+        <li><strong>Disabled overrides everything.</strong> A disabled element shows <code>opacity: 0.35</code> and <code>cursor: not-allowed</code>. No hover, focus, or active states fire. Use <code>pointer-events: none</code> to enforce this.</li>
+        <li><strong>Focus ring uses the double-shadow approach.</strong> The inner shadow (2px, matching <code>--bg-base</code>) creates a gap between the element and the outer ring (4px, using the focus color). This ensures the ring is visible regardless of the element's background.</li>
+        <li><strong>Visual changes at <code>--dur-micro</code>, spatial changes at <code>--dur-fast</code>.</strong> Background, border-color, and color transitions use 120ms. Box-shadow, opacity, and transform use 180ms. Transform additionally uses <code>--ease-spring</code> for elastic feel.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Priority cascade</div>
+      <p class="prose">When multiple states are active, the visual result follows this priority order, from lowest to highest: <strong>Resting</strong> &rarr; <strong>Hover</strong> &rarr; <strong>Focus</strong> (additive, not overriding) &rarr; <strong>Active</strong> &rarr; <strong>Disabled</strong>. In practice, this means CSS selectors should be ordered: base styles, then <code>:hover</code>, then <code>:focus-visible</code>, then <code>:active</code>, then <code>[disabled]</code> / <code>[aria-disabled]</code>.</p>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     JAVASCRIPT — Toggle interaction
+     ═══════════════════════════════════════════════════════════════════ -->
+<script>
+document.querySelectorAll('.s-toggle.interactive').forEach(function(toggle) {
+  toggle.addEventListener('click', function() {
+    var isOn = this.classList.toggle('on')
+    this.setAttribute('aria-checked', isOn ? 'true' : 'false')
+  })
+
+  toggle.addEventListener('keydown', function(e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault()
+      var isOn = this.classList.toggle('on')
+      this.setAttribute('aria-checked', isOn ? 'true' : 'false')
+    }
+  })
+})
+</script>
+
+</body>
+</html>

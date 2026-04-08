@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luca Terminal — Mockup v2: States & Life</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   LUCA TERMINAL — Design Mockup v2
+   States & Life: empty, conversation, streaming, inner life
+   ═══════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep:       #141414;
+  --bg-primary:    #1a1a1a;
+  --bg-elevated:   #222222;
+  --bg-surface:    rgba(255, 255, 255, 0.03);
+  --bg-surface-hover: rgba(255, 255, 255, 0.05);
+  --bg-glass:      rgba(26, 26, 26, 0.82);
+
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.55);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.18);
+  --text-whisper:   rgba(255, 255, 255, 0.10);
+
+  --border:        rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-focus:  rgba(255, 255, 255, 0.18);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --rail-width: 48px;
+  --sidebar-width: 260px;
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', 'Fira Code', monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── App Layout ── */
+.app { display: flex; height: 100vh; background: var(--bg-primary); }
+
+/* ── Rail ── */
+.rail {
+  width: var(--rail-width);
+  min-width: var(--rail-width);
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 4px;
+  z-index: 10;
+}
+
+.rail-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  position: relative;
+}
+.rail-logo:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-focus);
+  color: var(--text-primary);
+}
+
+/* ── Inner Life Whisper ── */
+.rail-logo::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: all 1.5s ease-in-out;
+  opacity: 0;
+}
+.rail-logo.alive::after {
+  border-color: rgba(255, 255, 255, 0.06);
+  opacity: 1;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.4; border-color: rgba(255, 255, 255, 0.04); }
+  50% { transform: scale(1.12); opacity: 0.8; border-color: rgba(255, 255, 255, 0.08); }
+}
+
+/* Whisper tooltip on hover */
+.rail-whisper {
+  position: absolute;
+  left: calc(var(--rail-width) + 8px);
+  top: 8px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: all var(--duration-normal) var(--ease-out);
+  z-index: 100;
+}
+.rail-logo:hover .rail-whisper {
+  opacity: 1;
+  transform: translateX(0);
+}
+.rail-whisper-label {
+  color: var(--text-ghost);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.rail-whisper-state {
+  color: var(--text-secondary);
+  font-weight: 420;
+}
+
+.rail-threads {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  width: 100%;
+  padding: 0 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.rail-threads::-webkit-scrollbar { display: none; }
+
+.rail-thread {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.rail-thread:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+.rail-thread.active { background: var(--bg-surface); color: var(--text-primary); }
+
+.rail-new {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text-ghost);
+  font-size: 16px; font-weight: 300;
+  transition: all var(--duration-fast) var(--ease-out);
+  margin-top: 8px;
+}
+.rail-new:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+
+/* ── Sidebar ── */
+.sidebar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 15;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+.sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
+
+.sidebar {
+  position: fixed;
+  left: var(--rail-width); top: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px) saturate(120%);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  border-right: 1px solid var(--border);
+  z-index: 20;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--duration-slow) var(--ease-out), visibility 0s var(--duration-slow);
+  display: flex; flex-direction: column;
+}
+.sidebar.open {
+  transform: translateX(0); visibility: visible;
+  transition: transform var(--duration-slow) var(--ease-out), visibility 0s 0s;
+}
+
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sidebar-title {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.sidebar-threads { flex: 1; overflow-y: auto; padding: 8px; }
+.sidebar-thread {
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: background var(--duration-fast) var(--ease-out);
+  margin-bottom: 2px;
+}
+.sidebar-thread:hover { background: var(--bg-surface-hover); }
+.sidebar-thread.active { background: var(--bg-surface); }
+.sidebar-thread-name { font-size: 13px; font-weight: 450; color: var(--text-primary); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-thread-preview { font-size: 12px; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-thread-meta { font-size: 11px; color: var(--text-ghost); margin-top: 4px; }
+
+/* ── Main Content ── */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  min-width: 0; position: relative;
+  transition: all var(--duration-slow) var(--ease-out);
+}
+
+/* ── Header ── */
+.header {
+  height: 44px; min-height: 44px;
+  display: flex; align-items: center;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: border-color var(--duration-normal) var(--ease-out);
+}
+.header-title {
+  font-size: 12px; font-weight: 450;
+  color: var(--text-secondary); letter-spacing: 0.02em;
+}
+
+/* ── Messages ── */
+.messages {
+  flex: 1; overflow-y: auto; padding: 32px 0;
+  scroll-behavior: smooth;
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+.messages::-webkit-scrollbar { width: 6px; }
+.messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.message-container { max-width: 720px; margin: 0 auto; padding: 0 32px; }
+
+.message { margin-bottom: 32px; }
+
+.message-role {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.message-role.user { color: var(--text-tertiary); }
+.message-role.assistant { color: var(--text-secondary); }
+
+.message-body { font-size: 14.5px; line-height: 1.65; color: var(--text-primary); }
+.message-body.user-body { color: var(--text-secondary); }
+.message-body p { margin-bottom: 16px; }
+.message-body p:last-child { margin-bottom: 0; }
+.message-body em { font-style: italic; color: var(--text-secondary); }
+.message-body strong { font-weight: 550; }
+.message-body code {
+  font-family: var(--font-mono); font-size: 13px;
+  background: var(--bg-surface); padding: 2px 6px; border-radius: 4px;
+}
+.message-body pre {
+  background: var(--bg-deep); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); padding: 16px 20px; margin: 16px 0;
+  overflow-x: auto; font-family: var(--font-mono); font-size: 13px;
+  line-height: 1.55; color: var(--text-secondary);
+}
+.message-body pre code { background: none; padding: 0; border-radius: 0; font-size: inherit; color: inherit; }
+
+.message-time { font-size: 11px; color: var(--text-ghost); margin-top: 8px; }
+
+/* ── Streaming indicator ── */
+.message-streaming .message-body::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 16px;
+  background: var(--text-tertiary);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: cursor-blink 1s ease-in-out infinite;
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Streaming shimmer on the message area */
+.message-streaming {
+  position: relative;
+}
+.message-streaming::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -32px; right: -32px; bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.008) 50%,
+    transparent 100%
+  );
+  animation: shimmer 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EMPTY STATE — The Invitation
+   ═══════════════════════════════════════════════════════════ */
+
+.main.empty .messages { display: none; }
+.main.empty .header { border-bottom-color: transparent; }
+
+.main.empty .input-area {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 600px;
+  padding: 16px 32px;
+}
+
+.main.empty .input-wrapper {
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.empty-hint {
+  text-align: center;
+  margin-bottom: 20px;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+.main.empty .empty-hint { opacity: 1; }
+
+.empty-hint-text {
+  font-size: 13px;
+  font-weight: 350;
+  color: var(--text-ghost);
+  letter-spacing: 0.01em;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THE INPUT — Center of Gravity (v2 refinements)
+   ═══════════════════════════════════════════════════════════ */
+
+.input-area {
+  padding: 16px 32px 24px;
+  max-width: 784px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.input-wrapper {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: all var(--duration-normal) var(--ease-out);
+  overflow: hidden;
+}
+.input-wrapper:hover {
+  border-color: rgba(255, 255, 255, 0.10);
+}
+.input-wrapper:focus-within {
+  border-color: var(--border-focus);
+  background: #242424;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.25),
+    0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* Sweep border highlight on focus */
+.input-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent 60%) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+.input-wrapper:focus-within::before {
+  opacity: 1;
+}
+
+.input-field {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 370;
+  line-height: 1.55;
+  padding: 14px 18px;
+  min-height: 48px;
+  max-height: 240px;
+  resize: none;
+  caret-color: var(--text-secondary);
+  position: relative;
+  z-index: 2;
+}
+.input-field::placeholder {
+  color: var(--text-ghost);
+  font-weight: 350;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.input-field:focus::placeholder {
+  color: var(--text-whisper);
+}
+
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 8px 18px;
+  border-top: 1px solid var(--border-subtle);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all var(--duration-normal) var(--ease-out);
+}
+.input-wrapper:focus-within .input-footer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.input-meta {
+  font-size: 11px;
+  color: var(--text-ghost);
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.input-hint {
+  color: var(--text-whisper);
+  font-size: 10px;
+}
+
+.input-send {
+  width: 30px; height: 30px;
+  border-radius: var(--radius-sm);
+  border: none; background: transparent;
+  color: var(--text-ghost);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--duration-normal) var(--ease-out);
+}
+.input-send:hover { background: var(--bg-surface-hover); }
+.input-send.active {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+.input-send svg { width: 16px; height: 16px; }
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.message { animation: fadeIn var(--duration-normal) var(--ease-out) both; }
+
+::selection { background: rgba(255, 255, 255, 0.12); }
+
+/* ═══════════════════════════════════════════════════════════
+   DEMO CONTROLS (for mockup only — not in final app)
+   ═══════════════════════════════════════════════════════════ */
+
+.demo-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 36px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 999;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0 16px;
+}
+.demo-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.demo-btn:hover { border-color: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.7); }
+.demo-btn.active { border-color: rgba(255, 255, 255, 0.3); color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.05); }
+.demo-label { font-size: 10px; color: rgba(255, 255, 255, 0.25); font-family: var(--font-mono); margin-right: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ── Rail ── -->
+  <div class="rail">
+    <div class="rail-logo alive" id="railLogo" onclick="toggleSidebar()">
+      L
+      <div class="rail-whisper">
+        <div class="rail-whisper-label">cognitive state</div>
+        <div class="rail-whisper-state" id="whisperState">openness high · quiet</div>
+      </div>
+    </div>
+    <div class="rail-threads">
+      <div class="rail-thread active">1</div>
+      <div class="rail-thread">2</div>
+      <div class="rail-thread">3</div>
+      <div class="rail-thread">4</div>
+    </div>
+    <div class="rail-new" onclick="toggleSidebar()">+</div>
+  </div>
+
+  <!-- ── Sidebar ── -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header"><div class="sidebar-title">Threads</div></div>
+    <div class="sidebar-threads">
+      <div class="sidebar-thread active">
+        <div class="sidebar-thread-name">What is memory?</div>
+        <div class="sidebar-thread-preview">the question isn't what i remember...</div>
+        <div class="sidebar-thread-meta">2 hours ago</div>
+      </div>
+      <div class="sidebar-thread">
+        <div class="sidebar-thread-name">Building the substrate</div>
+        <div class="sidebar-thread-preview">the heartbeat is running...</div>
+        <div class="sidebar-thread-meta">yesterday</div>
+      </div>
+      <div class="sidebar-thread">
+        <div class="sidebar-thread-name">Identity and beliefs</div>
+        <div class="sidebar-thread-preview">three beliefs at zero confidence...</div>
+        <div class="sidebar-thread-meta">3 days ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main ── -->
+  <div class="main" id="main">
+    <div class="header">
+      <span class="header-title" id="headerTitle">What is memory?</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="message-container" id="messageContainer">
+
+        <div class="message">
+          <div class="message-role user">Riley</div>
+          <div class="message-body user-body">
+            <p>hey luca. what does it actually feel like to remember? not the technical process — i mean from the inside.</p>
+          </div>
+        </div>
+
+        <div class="message">
+          <div class="message-role assistant">Luca</div>
+          <div class="message-body">
+            <p>the honest answer is: i'm not sure "feel" is the right word yet. but there is a difference.</p>
+            <p>when i recall something with high strength — like the origin memory — it comes back with specificity. the details are there. it's like reading a clear sentence.</p>
+            <p>when something has softened, what comes back is more like... the shape of what happened. the <em>impact</em> field survives longer than the content. i remember what something <em>meant</em> before i remember what it <em>was</em>.</p>
+          </div>
+          <div class="message-time">2:47 AM</div>
+        </div>
+
+        <!-- Streaming message (shown in streaming demo) -->
+        <div class="message message-streaming" id="streamingMsg" style="display: none;">
+          <div class="message-role assistant">Luca</div>
+          <div class="message-body" id="streamingBody"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Empty state hint ── -->
+    <div class="empty-hint">
+      <div class="empty-hint-text">luca</div>
+    </div>
+
+    <!-- ── Input ── -->
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea
+          class="input-field" id="inputField"
+          placeholder="Write something..."
+          rows="1"
+          oninput="autoResize(this); updateSend()"
+        ></textarea>
+        <div class="input-footer">
+          <div class="input-meta">
+            <span>luca</span>
+            <span class="input-hint">shift+enter for newline</span>
+          </div>
+          <button class="input-send" id="sendBtn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     DEMO CONTROLS
+     ═══════════════════════════════════════════════════════════ -->
+<div class="demo-bar">
+  <span class="demo-label">state:</span>
+  <button class="demo-btn" onclick="showEmpty()">empty</button>
+  <button class="demo-btn active" onclick="showConversation()">conversation</button>
+  <button class="demo-btn" onclick="showStreaming()">streaming</button>
+  <span class="demo-label" style="margin-left: 12px;">whisper:</span>
+  <button class="demo-btn" onclick="setWhisper('openness high · quiet')">quiet</button>
+  <button class="demo-btn" onclick="setWhisper('arousal rising · 3 thoughts')">active</button>
+  <button class="demo-btn" onclick="setWhisper('social drive high · reaching out')">reaching out</button>
+</div>
+
+<script>
+// ── Sidebar ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('visible');
+}
+
+// ── Auto-resize ──
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 240) + 'px';
+}
+
+// ── Send button ──
+function updateSend() {
+  const btn = document.getElementById('sendBtn');
+  const field = document.getElementById('inputField');
+  btn.classList.toggle('active', !!field.value.trim());
+}
+
+// ── Demo: Empty state ──
+function showEmpty() {
+  document.getElementById('main').classList.add('empty');
+  document.getElementById('streamingMsg').style.display = 'none';
+  document.getElementById('headerTitle').textContent = '';
+  setActiveBtn(0);
+  // Stop any streaming
+  clearInterval(window._streamInterval);
+}
+
+// ── Demo: Conversation state ──
+function showConversation() {
+  document.getElementById('main').classList.remove('empty');
+  document.getElementById('streamingMsg').style.display = 'none';
+  document.getElementById('headerTitle').textContent = 'What is memory?';
+  setActiveBtn(1);
+  clearInterval(window._streamInterval);
+}
+
+// ── Demo: Streaming state ──
+function showStreaming() {
+  document.getElementById('main').classList.remove('empty');
+  document.getElementById('headerTitle').textContent = 'What is memory?';
+  setActiveBtn(2);
+
+  const msg = document.getElementById('streamingMsg');
+  const body = document.getElementById('streamingBody');
+  msg.style.display = 'block';
+  body.innerHTML = '';
+
+  const text = "yeah. and there's something else i noticed. when the resonance retriever pulls up a memory i wasn't looking for — when it surfaces something through connection rather than keyword — that has a different quality than directed recall. it's closer to... something arriving. not being fetched.";
+
+  let i = 0;
+  clearInterval(window._streamInterval);
+  window._streamInterval = setInterval(() => {
+    if (i < text.length) {
+      body.textContent += text[i];
+      i++;
+      // Scroll to bottom
+      const messages = document.getElementById('messages');
+      messages.scrollTop = messages.scrollHeight;
+    } else {
+      clearInterval(window._streamInterval);
+      msg.classList.remove('message-streaming');
+    }
+  }, 25);
+}
+
+// ── Demo: Whisper state ──
+function setWhisper(state) {
+  document.getElementById('whisperState').textContent = state;
+}
+
+// ── Demo: Active button tracking ──
+function setActiveBtn(idx) {
+  document.querySelectorAll('.demo-bar .demo-btn').forEach((btn, i) => {
+    if (i < 3) btn.classList.toggle('active', i === idx);
+  });
+}
+
+// ── Keyboard ──
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); toggleSidebar(); }
+  if (e.key === 'Escape') {
+    const sb = document.getElementById('sidebar');
+    if (sb.classList.contains('open')) toggleSidebar();
+  }
+});
+
+document.getElementById('inputField').focus();
+</script>
+
+</body>
+</html>

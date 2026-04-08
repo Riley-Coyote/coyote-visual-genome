@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en" data-density="comfortable">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Components — Design System</title>
+<style>
+:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-overlay:    #202020;
+  --bg-inset:      #111111;
+  --bg-glass:      rgba(20, 20, 20, 0.85);
+
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --text-invisible: rgba(255, 255, 255, 0.07);
+
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-2xl:  29px;
+  --type-3xl:  35px;
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-normal:   400;
+  --weight-medium:   450;
+  --weight-semibold: 540;
+  --weight-bold:     620;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --dur-micro:   120ms;
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --dur-settle:  320ms;
+  --dur-slow:    500ms;
+  --dur-breath:  3000ms;
+
+  --border:        rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.20);
+
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255, 255, 255, 0.16);
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+  --state-disabled-opacity: 0.35;
+}
+
+[data-density="comfortable"] {
+  --density-padding: var(--space-5);
+  --density-gap: var(--space-4);
+  --density-text: var(--type-base);
+  --density-label: var(--type-xs);
+  --density-radius: var(--radius-md);
+}
+[data-density="compact"] {
+  --density-padding: var(--space-3);
+  --density-gap: var(--space-2);
+  --density-text: var(--type-sm);
+  --density-label: 9px;
+  --density-radius: var(--radius-sm);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+
+html {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  padding: var(--space-16) var(--space-6) var(--space-20);
+}
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.page-header {
+  margin-bottom: var(--space-16);
+}
+
+.page-header h1 {
+  font-size: var(--type-3xl);
+  font-weight: var(--weight-thin);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-3);
+}
+
+.page-header .subtitle {
+  font-size: var(--type-md);
+  color: var(--text-secondary);
+  font-weight: var(--weight-light);
+}
+
+/* TOC */
+.toc {
+  margin-bottom: var(--space-16);
+  padding: var(--space-5);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.toc-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-3);
+}
+
+.toc-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-1) var(--space-8);
+}
+
+.toc-list a {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: var(--space-1) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.toc-list a:hover { color: var(--text-primary) }
+
+.toc-list .toc-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-width: 20px;
+}
+
+/* Chapter */
+.chapter {
+  margin-bottom: var(--space-20);
+}
+
+.chapter-header {
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-2);
+}
+
+.chapter-title {
+  font-size: var(--type-2xl);
+  font-weight: var(--weight-light);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+/* Spec Card */
+.spec-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+
+.spec-card-title {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-4);
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.spec-item-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-1);
+}
+
+.spec-item-value {
+  font-size: var(--type-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Specimen */
+.specimen {
+  margin-bottom: var(--space-6);
+}
+
+.specimen-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-3);
+}
+
+.specimen-area {
+  padding: var(--space-6);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* Density Toggle */
+.density-toggle {
+  position: fixed;
+  top: var(--space-5);
+  right: var(--space-5);
+  z-index: 1000;
+  display: flex;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: var(--space-1);
+  gap: var(--space-1);
+}
+
+.density-btn {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  background: none;
+  border: none;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.density-btn:hover { color: var(--text-secondary) }
+
+.density-btn.active {
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+}
+
+/* =============================
+   1. CARD
+   ============================= */
+
+.ds-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  padding: var(--density-padding);
+  border-radius: var(--density-radius);
+  transition: background var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-micro) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+  outline: none;
+}
+
+.ds-card:hover {
+  background: var(--bg-elevated);
+  border-color: var(--state-hover-border);
+}
+
+.ds-card:focus-visible {
+  box-shadow: var(--state-focus-ring);
+}
+
+.ds-card:active {
+  background: var(--state-active-bg);
+  transform: scale(var(--state-active-scale));
+}
+
+.ds-card.disabled {
+  opacity: var(--state-disabled-opacity);
+  pointer-events: none;
+}
+
+.ds-card.with-shadow {
+  box-shadow: var(--shadow-sm);
+}
+
+.ds-card-header {
+  padding-bottom: var(--density-gap);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--density-gap);
+}
+
+.ds-card-header-label {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ds-card-body {
+  font-size: var(--density-text);
+  color: var(--text-secondary);
+}
+
+.ds-card-footer {
+  padding-top: var(--density-gap);
+  border-top: 1px solid var(--border-subtle);
+  margin-top: var(--density-gap);
+  font-size: var(--density-label);
+  font-family: var(--font-mono);
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* =============================
+   2. INPUT
+   ============================= */
+
+.ds-input {
+  width: 100%;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.ds-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.ds-input:hover {
+  border-color: var(--state-hover-border);
+}
+
+.ds-input:focus {
+  border-color: var(--border-focus);
+  box-shadow: var(--state-focus-ring);
+}
+
+.ds-input:disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.ds-input.luca-glow:focus {
+  border-color: var(--agent-luca);
+  box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--agent-luca-glow);
+}
+
+.ds-textarea {
+  resize: none;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+/* =============================
+   3. BUTTON
+   ============================= */
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--type-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  outline: none;
+  border: 1px solid transparent;
+  transition: all var(--dur-fast) var(--ease-out);
+  min-height: 34px;
+  position: relative;
+}
+
+.ds-btn:active {
+  transform: scale(var(--state-active-scale));
+}
+
+.ds-btn:focus-visible {
+  box-shadow: var(--state-focus-ring);
+}
+
+.ds-btn:disabled, .ds-btn.disabled {
+  opacity: var(--state-disabled-opacity);
+  pointer-events: none;
+}
+
+/* Primary */
+.ds-btn-primary {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.ds-btn-primary:hover {
+  background: var(--bg-overlay);
+}
+
+/* Secondary */
+.ds-btn-secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.ds-btn-secondary:hover {
+  border-color: var(--state-hover-border);
+  color: var(--state-hover-text);
+}
+
+/* Ghost */
+.ds-btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.ds-btn-ghost:hover {
+  background: var(--state-hover-bg);
+  color: var(--state-hover-text);
+}
+
+/* Loading */
+.ds-btn-loading .btn-text { visibility: hidden }
+
+.ds-btn-loading .btn-dots {
+  position: absolute;
+  display: flex;
+  gap: 3px;
+}
+
+.ds-btn-loading .btn-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: btnDot calc(var(--dur-breath) / 3) var(--ease-settle) infinite;
+}
+
+.ds-btn-loading .btn-dots span:nth-child(2) { animation-delay: 150ms }
+.ds-btn-loading .btn-dots span:nth-child(3) { animation-delay: 300ms }
+
+@keyframes btnDot {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8) }
+  40% { opacity: 1; transform: scale(1.1) }
+}
+
+/* =============================
+   4. CODE BLOCK
+   ============================= */
+
+.ds-code-block {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--density-radius);
+  padding: var(--space-4) var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-primary);
+  overflow-x: auto;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.ds-code-block .kw { color: var(--blue) }
+.ds-code-block .str { color: var(--green) }
+.ds-code-block .num { color: var(--amber) }
+.ds-code-block .fn { color: var(--purple) }
+.ds-code-block .cmt { color: var(--text-ghost) }
+
+.ds-code-block .line-num {
+  display: inline-block;
+  width: 28px;
+  color: var(--text-ghost);
+  user-select: none;
+  text-align: right;
+  margin-right: var(--space-4);
+}
+
+details.ds-code-details summary {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  padding: var(--space-2) 0;
+  outline: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+details.ds-code-details summary::before {
+  content: '\25B6';
+  font-size: 8px;
+  transition: transform var(--dur-fast) var(--ease-out);
+  display: inline-block;
+}
+
+details.ds-code-details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+details.ds-code-details summary::-webkit-details-marker { display: none }
+
+/* =============================
+   5. CALLOUT / ALERT
+   ============================= */
+
+.ds-callout {
+  border-left: 2px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--density-text);
+  color: var(--text-secondary);
+}
+
+.ds-callout strong { color: var(--text-primary); font-weight: var(--weight-medium) }
+
+.ds-callout-warning {
+  border-left-color: var(--amber);
+  background: var(--amber-dim);
+}
+.ds-callout-warning strong { color: var(--amber) }
+
+.ds-callout-error {
+  border-left-color: var(--red);
+  background: var(--red-dim);
+}
+.ds-callout-error strong { color: var(--red) }
+
+.ds-callout-success {
+  border-left-color: var(--green);
+  background: var(--green-dim);
+}
+.ds-callout-success strong { color: var(--green) }
+
+/* =============================
+   6. BADGE / TAG
+   ============================= */
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-tertiary);
+  line-height: 1.3;
+}
+
+.ds-badge-green  { background: var(--green-soft);  color: var(--green) }
+.ds-badge-red    { background: var(--red-soft);    color: var(--red) }
+.ds-badge-amber  { background: var(--amber-soft);  color: var(--amber) }
+.ds-badge-blue   { background: var(--blue-soft);   color: var(--blue) }
+.ds-badge-luca   { background: var(--agent-luca-dim); color: var(--agent-luca) }
+
+/* =============================
+   7. TOOLTIP
+   ============================= */
+
+.tooltip-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.ds-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--bg-overlay);
+  color: var(--text-secondary);
+  font-size: var(--type-sm);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+  z-index: 100;
+}
+
+.ds-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--bg-overlay);
+}
+
+.tooltip-wrap:hover .ds-tooltip,
+.tooltip-wrap:focus-within .ds-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =============================
+   8. DOT GRID
+   ============================= */
+
+.dot-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+}
+
+.dot-grid-inline {
+  gap: 2px;
+}
+.dot-grid-inline .dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.dot-grid-display {
+  gap: 3px;
+}
+.dot-grid-display .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Twinkle */
+.dot-grid-twinkle .dot { animation: twinkle 3s var(--ease-settle) infinite }
+
+/* Drift Wave */
+.dot-grid-drift .dot { animation: driftWave 4s var(--ease-settle) infinite }
+
+/* Firefly */
+.dot-grid-firefly .dot { animation: firefly 5s var(--ease-settle) infinite }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.14 }
+  50% { opacity: 0.7 }
+}
+
+@keyframes driftWave {
+  0%, 100% { opacity: 0.10; transform: scale(0.8) }
+  50% { opacity: 0.65; transform: scale(1.15) }
+}
+
+@keyframes firefly {
+  0%, 85%, 100% { opacity: 0.08 }
+  90% { opacity: 0.8 }
+}
+
+/* =============================
+   9. SKELETON / LOADING
+   ============================= */
+
+.ds-skeleton {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.ds-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 40%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.03) 60%,
+    transparent 100%
+  );
+  animation: shimmer var(--dur-breath) ease infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%) }
+  100% { transform: translateX(100%) }
+}
+
+.ds-skeleton-text {
+  height: 14px;
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.ds-skeleton-text:last-child {
+  width: 60%;
+  margin-bottom: 0;
+}
+
+.ds-skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ds-skeleton-card {
+  height: 120px;
+  border-radius: var(--density-radius);
+}
+
+/* =============================
+   10. FEED ITEM
+   ============================= */
+
+.ds-feed-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  outline: none;
+  position: relative;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.ds-feed-item:hover {
+  background: var(--state-hover-bg);
+}
+
+.ds-feed-item:focus-visible {
+  box-shadow: var(--state-focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.ds-feed-item-dot {
+  padding-top: 3px;
+}
+
+.ds-feed-item-content {
+  min-width: 0;
+}
+
+.ds-feed-item-preview {
+  font-size: var(--density-text);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ds-feed-item-source {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: var(--space-1);
+}
+
+.ds-feed-item-time {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.ds-feed-item-dwell {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 1px;
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+/* Utility */
+.flex-row { display: flex; align-items: center; gap: var(--space-3) }
+.flex-col { display: flex; flex-direction: column; gap: var(--space-3) }
+.flex-wrap { flex-wrap: wrap }
+.gap-2 { gap: var(--space-2) }
+.gap-4 { gap: var(--space-4) }
+.mt-4 { margin-top: var(--space-4) }
+.mt-6 { margin-top: var(--space-6) }
+.mb-2 { margin-bottom: var(--space-2) }
+.w-full { width: 100% }
+</style>
+</head>
+<body>
+
+<div class="density-toggle" role="radiogroup" aria-label="Density">
+  <button class="density-btn active" data-density-set="comfortable" aria-checked="true" role="radio">Comfortable</button>
+  <button class="density-btn" data-density-set="compact" aria-checked="false" role="radio">Compact</button>
+</div>
+
+<div class="page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1>Components</h1>
+    <p class="subtitle">Ten core building blocks with spec cards, live specimens, and interactive states.</p>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">Contents</div>
+    <ol class="toc-list">
+      <li><a href="#card"><span class="toc-num">01</span> Card</a></li>
+      <li><a href="#input"><span class="toc-num">02</span> Input</a></li>
+      <li><a href="#button"><span class="toc-num">03</span> Button</a></li>
+      <li><a href="#code-block"><span class="toc-num">04</span> Code Block</a></li>
+      <li><a href="#callout"><span class="toc-num">05</span> Callout</a></li>
+      <li><a href="#badge"><span class="toc-num">06</span> Badge / Tag</a></li>
+      <li><a href="#tooltip"><span class="toc-num">07</span> Tooltip</a></li>
+      <li><a href="#dot-grid"><span class="toc-num">08</span> Dot Grid</a></li>
+      <li><a href="#skeleton"><span class="toc-num">09</span> Skeleton</a></li>
+      <li><a href="#feed-item"><span class="toc-num">10</span> Feed Item</a></li>
+    </ol>
+  </nav>
+
+
+  <!-- ===================== 1. CARD ===================== -->
+  <section class="chapter" id="card">
+    <div class="chapter-header">
+      <div class="chapter-num">01</div>
+      <h2 class="chapter-title">Card</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--bg-raised, --border, --density-padding, --density-radius, --shadow-sm</div>
+        </div>
+        <div>
+          <div class="spec-item-label">States</div>
+          <div class="spec-item-value">Hover, Focus, Active, Disabled</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Padding and radius scale with density tokens</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">Focusable via tab, visible focus ring, disabled state respected</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-col gap-4">
+          <div class="ds-card" tabindex="0">
+            <div class="ds-card-header"><span class="ds-card-header-label">Header region</span></div>
+            <div class="ds-card-body">Card body with default state. Hover, focus (tab), or click me.</div>
+            <div class="ds-card-footer">Footer region</div>
+          </div>
+          <div class="ds-card with-shadow" tabindex="0">
+            <div class="ds-card-body">Card with optional shadow elevation. All three regions are optional.</div>
+          </div>
+          <div class="ds-card disabled" tabindex="-1" aria-disabled="true">
+            <div class="ds-card-body">Disabled card state. Pointer events are suppressed.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="flex-col gap-2">
+          <div class="ds-card" tabindex="0">
+            <div class="ds-card-header"><span class="ds-card-header-label">Header</span></div>
+            <div class="ds-card-body">Compact card with tighter padding and smaller radius.</div>
+            <div class="ds-card-footer">Footer</div>
+          </div>
+          <div class="ds-card with-shadow" tabindex="0">
+            <div class="ds-card-body">Compact shadow card.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 2. INPUT ===================== -->
+  <section class="chapter" id="input">
+    <div class="chapter-header">
+      <div class="chapter-num">02</div>
+      <h2 class="chapter-title">Input</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--bg-inset, --border, --border-focus, --density-text, --density-radius</div>
+        </div>
+        <div>
+          <div class="spec-item-label">States</div>
+          <div class="spec-item-value">Resting, Hover, Focused, Disabled</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Font size and border-radius scale with density</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">Labels via aria-label, focus ring, disabled cursor</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density &mdash; monochromatic</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-col gap-4">
+          <input type="text" class="ds-input" placeholder="Default input — hover or focus me" aria-label="Default input">
+          <input type="text" class="ds-input" value="Input with value" aria-label="Input with value">
+          <textarea class="ds-input ds-textarea" placeholder="Auto-growing textarea — type to expand" aria-label="Auto-growing textarea" rows="1"></textarea>
+          <input type="text" class="ds-input" disabled placeholder="Disabled input" aria-label="Disabled input">
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density &mdash; luca breathing glow</div>
+      <div class="specimen-area" data-density="comfortable">
+        <input type="text" class="ds-input luca-glow" placeholder="Focus me for Tier 3 luca glow" aria-label="Luca glow input">
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="flex-col gap-2">
+          <input type="text" class="ds-input" placeholder="Compact input" aria-label="Compact input">
+          <textarea class="ds-input ds-textarea" placeholder="Compact auto-grow textarea" aria-label="Compact textarea" rows="1"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 3. BUTTON ===================== -->
+  <section class="chapter" id="button">
+    <div class="chapter-header">
+      <div class="chapter-num">03</div>
+      <h2 class="chapter-title">Button</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--bg-elevated, --border, --radius-sm, --type-sm, --weight-medium, --state-*</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Variants</div>
+          <div class="spec-item-value">Primary, Secondary, Ghost</div>
+        </div>
+        <div>
+          <div class="spec-item-label">States</div>
+          <div class="spec-item-value">Hover, Focus, Active (scale 0.98), Disabled, Loading</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">Native button element, focus ring, aria-disabled, loading aria-busy</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density &mdash; all variants</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-col gap-4">
+          <div class="flex-row flex-wrap gap-4">
+            <button class="ds-btn ds-btn-primary">Primary</button>
+            <button class="ds-btn ds-btn-secondary">Secondary</button>
+            <button class="ds-btn ds-btn-ghost">Ghost</button>
+          </div>
+          <div class="flex-row flex-wrap gap-4">
+            <button class="ds-btn ds-btn-primary" disabled>Disabled</button>
+            <button class="ds-btn ds-btn-secondary" disabled>Disabled</button>
+            <button class="ds-btn ds-btn-ghost" disabled>Disabled</button>
+          </div>
+          <div class="flex-row flex-wrap gap-4">
+            <button class="ds-btn ds-btn-primary ds-btn-loading" aria-busy="true">
+              <span class="btn-text">Loading</span>
+              <span class="btn-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <button class="ds-btn ds-btn-secondary ds-btn-loading" aria-busy="true">
+              <span class="btn-text">Loading</span>
+              <span class="btn-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <button class="ds-btn ds-btn-ghost ds-btn-loading" aria-busy="true">
+              <span class="btn-text">Loading</span>
+              <span class="btn-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="flex-row flex-wrap gap-2">
+          <button class="ds-btn ds-btn-primary">Primary</button>
+          <button class="ds-btn ds-btn-secondary">Secondary</button>
+          <button class="ds-btn ds-btn-ghost">Ghost</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 4. CODE BLOCK ===================== -->
+  <section class="chapter" id="code-block">
+    <div class="chapter-header">
+      <div class="chapter-num">04</div>
+      <h2 class="chapter-title">Code Block</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--bg-inset, --border-subtle, --font-mono, --type-sm</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Syntax colors</div>
+          <div class="spec-item-value">Keywords --blue, Strings --green, Numbers --amber, Functions --purple, Comments --text-ghost (Tier 2)</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Border-radius scales with density</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">Pre-formatted text, line numbers user-select none</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density &mdash; with line numbers</div>
+      <div class="specimen-area" data-density="comfortable">
+        <pre class="ds-code-block"><span class="line-num"> 1</span><span class="kw">const</span> <span class="fn">createToken</span> = (<span class="fn">name</span>, <span class="fn">value</span>) => ({
+<span class="line-num"> 2</span>  name,
+<span class="line-num"> 3</span>  value,
+<span class="line-num"> 4</span>  scale: <span class="num">1.618</span>,
+<span class="line-num"> 5</span>  <span class="cmt">// golden ratio progression</span>
+<span class="line-num"> 6</span>  label: <span class="str">`--${name}`</span>,
+<span class="line-num"> 7</span>})</pre>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Collapsible variant</div>
+      <div class="specimen-area" data-density="comfortable">
+        <details class="ds-code-details">
+          <summary>View configuration</summary>
+          <pre class="ds-code-block mt-4"><span class="kw">export</span> <span class="kw">const</span> config = {
+  theme: <span class="str">"dark"</span>,
+  density: <span class="str">"comfortable"</span>,
+  tokens: <span class="num">42</span>,
+  <span class="cmt">// all values from design system</span>
+}</pre>
+        </details>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <pre class="ds-code-block"><span class="kw">import</span> { <span class="fn">render</span> } <span class="kw">from</span> <span class="str">'./core'</span>
+<span class="fn">render</span>(<span class="str">'#app'</span>, { debug: <span class="num">false</span> })</pre>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 5. CALLOUT ===================== -->
+  <section class="chapter" id="callout">
+    <div class="chapter-header">
+      <div class="chapter-num">05</div>
+      <h2 class="chapter-title">Callout / Alert</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--radius-sm, --space-4, --space-5, --[color]-dim, --[color]</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Variants</div>
+          <div class="spec-item-value">Neutral, Warning (amber), Error (red), Success (green)</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Font size scales with --density-text</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">role="alert" for warning/error, semantic strong elements</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density &mdash; all variants</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-col gap-4">
+          <div class="ds-callout">
+            <strong>Neutral.</strong> Informational callout using only monochromatic values. No semantic color applied.
+          </div>
+          <div class="ds-callout ds-callout-warning" role="alert">
+            <strong>Warning.</strong> This action may have unintended side effects. Review before proceeding.
+          </div>
+          <div class="ds-callout ds-callout-error" role="alert">
+            <strong>Error.</strong> Token validation failed. Check your configuration and try again.
+          </div>
+          <div class="ds-callout ds-callout-success">
+            <strong>Success.</strong> All components rendered and passed visual regression tests.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="flex-col gap-2">
+          <div class="ds-callout"><strong>Neutral.</strong> Compact informational callout.</div>
+          <div class="ds-callout ds-callout-warning" role="alert"><strong>Warning.</strong> Compact warning callout.</div>
+          <div class="ds-callout ds-callout-error" role="alert"><strong>Error.</strong> Compact error callout.</div>
+          <div class="ds-callout ds-callout-success"><strong>Success.</strong> Compact success callout.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 6. BADGE ===================== -->
+  <section class="chapter" id="badge">
+    <div class="chapter-header">
+      <div class="chapter-num">06</div>
+      <h2 class="chapter-title">Badge / Tag</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--type-xs, --font-mono, --space-1, --space-2, --radius-sm, --[color]-soft</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Variants</div>
+          <div class="spec-item-value">Neutral, Green, Red, Amber, Blue (Tier 2), Luca (Tier 3)</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Size is fixed at --type-xs; spacing invariant</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">Semantic text content, sufficient contrast ratios</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-row flex-wrap gap-2">
+          <span class="ds-badge">Neutral</span>
+          <span class="ds-badge ds-badge-green">Online</span>
+          <span class="ds-badge ds-badge-red">Critical</span>
+          <span class="ds-badge ds-badge-amber">Pending</span>
+          <span class="ds-badge ds-badge-blue">Info</span>
+          <span class="ds-badge ds-badge-luca">Luca</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="flex-row flex-wrap gap-2">
+          <span class="ds-badge">Neutral</span>
+          <span class="ds-badge ds-badge-green">Online</span>
+          <span class="ds-badge ds-badge-red">Critical</span>
+          <span class="ds-badge ds-badge-amber">Pending</span>
+          <span class="ds-badge ds-badge-blue">Info</span>
+          <span class="ds-badge ds-badge-luca">Luca</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 7. TOOLTIP ===================== -->
+  <section class="chapter" id="tooltip">
+    <div class="chapter-header">
+      <div class="chapter-num">07</div>
+      <h2 class="chapter-title">Tooltip</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--bg-overlay, --shadow-md, --radius-sm, --type-sm, --dur-fast, --ease-out</div>
+        </div>
+        <div>
+          <div class="spec-item-label">States</div>
+          <div class="spec-item-value">Hidden (default), Visible (hover/focus of trigger)</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Fixed sizing; does not scale with density</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">role="tooltip", aria-describedby on trigger, keyboard accessible</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-row flex-wrap gap-4" style="padding-top: var(--space-10)">
+          <span class="tooltip-wrap">
+            <button class="ds-btn ds-btn-secondary" aria-describedby="tip-1" tabindex="0">Hover me</button>
+            <span class="ds-tooltip" id="tip-1" role="tooltip">Tooltip with contextual info</span>
+          </span>
+          <span class="tooltip-wrap">
+            <button class="ds-btn ds-btn-ghost" aria-describedby="tip-2" tabindex="0">Focus me</button>
+            <span class="ds-tooltip" id="tip-2" role="tooltip">Keyboard accessible tooltip</span>
+          </span>
+          <span class="tooltip-wrap">
+            <span class="ds-badge" tabindex="0" aria-describedby="tip-3">Status</span>
+            <span class="ds-tooltip" id="tip-3" role="tooltip">Tooltip on a badge element</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="flex-row gap-2" style="padding-top: var(--space-10)">
+          <span class="tooltip-wrap">
+            <button class="ds-btn ds-btn-primary" aria-describedby="tip-4" tabindex="0">Compact hover</button>
+            <span class="ds-tooltip" id="tip-4" role="tooltip">Works at compact density</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 8. DOT GRID ===================== -->
+  <section class="chapter" id="dot-grid">
+    <div class="chapter-header">
+      <div class="chapter-num">08</div>
+      <h2 class="chapter-title">Dot Grid</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Sizes</div>
+          <div class="spec-item-value">Inline: 3.5px dots, 2px gap (~14.5px). Display: 5px dots, 3px gap</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Variations</div>
+          <div class="spec-item-value">Random Twinkle, Drift Wave, Firefly</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Color tier</div>
+          <div class="spec-item-value">Tier 1 monochromatic: rgba(255,255,255,*)</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">aria-hidden="true" on all instances</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Inline size &mdash; all variations</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-col gap-4">
+          <div class="flex-row gap-4" style="align-items: center">
+            <div class="dot-grid dot-grid-inline dot-grid-twinkle" aria-hidden="true" id="dg-twinkle-inline"></div>
+            <span style="font-size: var(--type-base); color: var(--text-secondary)">Random Twinkle — inline beside text</span>
+          </div>
+          <div class="flex-row gap-4" style="align-items: center">
+            <div class="dot-grid dot-grid-inline dot-grid-drift" aria-hidden="true" id="dg-drift-inline"></div>
+            <span style="font-size: var(--type-base); color: var(--text-secondary)">Drift Wave — diagonal sweep</span>
+          </div>
+          <div class="flex-row gap-4" style="align-items: center">
+            <div class="dot-grid dot-grid-inline dot-grid-firefly" aria-hidden="true" id="dg-firefly-inline"></div>
+            <span style="font-size: var(--type-base); color: var(--text-secondary)">Firefly — long pauses, brief flares</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Display size &mdash; all variations</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="flex-row flex-wrap" style="gap: var(--space-12)">
+          <div style="text-align: center">
+            <div class="dot-grid dot-grid-display dot-grid-twinkle" aria-hidden="true" id="dg-twinkle-display" style="margin: 0 auto var(--space-3)"></div>
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em">Twinkle</span>
+          </div>
+          <div style="text-align: center">
+            <div class="dot-grid dot-grid-display dot-grid-drift" aria-hidden="true" id="dg-drift-display" style="margin: 0 auto var(--space-3)"></div>
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em">Drift</span>
+          </div>
+          <div style="text-align: center">
+            <div class="dot-grid dot-grid-display dot-grid-firefly" aria-hidden="true" id="dg-firefly-display" style="margin: 0 auto var(--space-3)"></div>
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em">Firefly</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 9. SKELETON ===================== -->
+  <section class="chapter" id="skeleton">
+    <div class="chapter-header">
+      <div class="chapter-num">09</div>
+      <h2 class="chapter-title">Skeleton / Loading</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--radius-sm, --dur-breath, rgba(255,255,255,0.04) base</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Variants</div>
+          <div class="spec-item-value">Text line, Card, Avatar (circle), Paragraph (3 lines)</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Card variant border-radius scales with density</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">aria-hidden="true" on skeletons, aria-busy="true" on parent</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density &mdash; all variants</div>
+      <div class="specimen-area" data-density="comfortable" aria-busy="true">
+        <div class="flex-col gap-4">
+          <div style="display: flex; gap: var(--space-3); align-items: center">
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em; min-width: 60px">Avatar</span>
+            <div class="ds-skeleton ds-skeleton-avatar" aria-hidden="true"></div>
+          </div>
+          <div style="display: flex; gap: var(--space-3); align-items: start">
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em; min-width: 60px; padding-top: 2px">Text</span>
+            <div style="flex: 1">
+              <div class="ds-skeleton ds-skeleton-text" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: var(--space-3); align-items: start">
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em; min-width: 60px; padding-top: 2px">Para</span>
+            <div style="flex: 1">
+              <div class="ds-skeleton ds-skeleton-text" aria-hidden="true"></div>
+              <div class="ds-skeleton ds-skeleton-text" aria-hidden="true"></div>
+              <div class="ds-skeleton ds-skeleton-text" aria-hidden="true" style="width: 45%"></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: var(--space-3); align-items: start">
+            <span style="font-family: var(--font-mono); font-size: var(--type-xs); color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.06em; min-width: 60px; padding-top: 2px">Card</span>
+            <div style="flex: 1">
+              <div class="ds-skeleton ds-skeleton-card" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density</div>
+      <div class="specimen-area" data-density="compact" aria-busy="true">
+        <div class="flex-row gap-2" style="align-items: center">
+          <div class="ds-skeleton ds-skeleton-avatar" aria-hidden="true" style="width: 32px; height: 32px"></div>
+          <div style="flex: 1">
+            <div class="ds-skeleton ds-skeleton-text" aria-hidden="true"></div>
+            <div class="ds-skeleton ds-skeleton-text" aria-hidden="true" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== 10. FEED ITEM ===================== -->
+  <section class="chapter" id="feed-item">
+    <div class="chapter-header">
+      <div class="chapter-num">10</div>
+      <h2 class="chapter-title">Feed Item</h2>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">Specification</div>
+      <div class="spec-grid">
+        <div>
+          <div class="spec-item-label">Tokens</div>
+          <div class="spec-item-value">--border-subtle, --state-hover-bg, --density-text, --type-xs, --font-mono</div>
+        </div>
+        <div>
+          <div class="spec-item-label">States</div>
+          <div class="spec-item-value">Hover (bg), Focus (ring), Active, Dwell indicator</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Density</div>
+          <div class="spec-item-value">Defaults to compact; padding and text scale with density</div>
+        </div>
+        <div>
+          <div class="spec-item-label">Accessibility</div>
+          <div class="spec-item-value">Focusable, keyboard navigable, dot-grid aria-hidden</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Compact density (default)</div>
+      <div class="specimen-area" data-density="compact">
+        <div class="ds-feed-item" tabindex="0" data-dwell="72">
+          <div class="ds-feed-item-dot">
+            <div class="dot-grid dot-grid-inline dot-grid-twinkle" aria-hidden="true" id="fi-dg-1"></div>
+          </div>
+          <div class="ds-feed-item-content">
+            <div class="ds-feed-item-preview">Token scale updated to golden ratio progression across all spacing values. Verified consistency in layout grid.</div>
+            <div class="ds-feed-item-source">Design system</div>
+          </div>
+          <div class="ds-feed-item-time">2m ago</div>
+          <div class="ds-feed-item-dwell" style="width: 72%" aria-hidden="true"></div>
+        </div>
+
+        <div class="ds-feed-item" tabindex="0" data-dwell="45">
+          <div class="ds-feed-item-dot">
+            <div class="dot-grid dot-grid-inline dot-grid-drift" aria-hidden="true" id="fi-dg-2"></div>
+          </div>
+          <div class="ds-feed-item-content">
+            <div class="ds-feed-item-preview">Accessibility audit complete. All interactive components pass WCAG 2.1 AA focus indicators.</div>
+            <div class="ds-feed-item-source">Audit log</div>
+          </div>
+          <div class="ds-feed-item-time">14m ago</div>
+          <div class="ds-feed-item-dwell" style="width: 45%" aria-hidden="true"></div>
+        </div>
+
+        <div class="ds-feed-item" tabindex="0" data-dwell="20">
+          <div class="ds-feed-item-dot">
+            <div class="dot-grid dot-grid-inline dot-grid-firefly" aria-hidden="true" id="fi-dg-3"></div>
+          </div>
+          <div class="ds-feed-item-content">
+            <div class="ds-feed-item-preview">New skeleton shimmer animation refined. Duration set to breath timing for organic feel.</div>
+            <div class="ds-feed-item-source">Motion</div>
+          </div>
+          <div class="ds-feed-item-time">1h ago</div>
+          <div class="ds-feed-item-dwell" style="width: 20%" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Comfortable density</div>
+      <div class="specimen-area" data-density="comfortable">
+        <div class="ds-feed-item" tabindex="0" data-dwell="60">
+          <div class="ds-feed-item-dot">
+            <div class="dot-grid dot-grid-inline dot-grid-twinkle" aria-hidden="true" id="fi-dg-4"></div>
+          </div>
+          <div class="ds-feed-item-content">
+            <div class="ds-feed-item-preview">Component library rendered with all ten core building blocks at comfortable density. Visual regression baseline captured.</div>
+            <div class="ds-feed-item-source">Render pipeline</div>
+          </div>
+          <div class="ds-feed-item-time">Just now</div>
+          <div class="ds-feed-item-dwell" style="width: 60%" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* === No semicolons in JS === */
+
+/* Density toggle */
+const densityBtns = document.querySelectorAll('[data-density-set]')
+densityBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const d = btn.getAttribute('data-density-set')
+    document.documentElement.setAttribute('data-density', d)
+    densityBtns.forEach(b => {
+      b.classList.remove('active')
+      b.setAttribute('aria-checked', 'false')
+    })
+    btn.classList.add('active')
+    btn.setAttribute('aria-checked', 'true')
+  })
+})
+
+/* Auto-grow textarea */
+document.querySelectorAll('.ds-textarea').forEach(ta => {
+  const resize = () => {
+    ta.style.height = 'auto'
+    ta.style.height = ta.scrollHeight + 'px'
+  }
+  ta.addEventListener('input', resize)
+  resize()
+})
+
+/* Dot grid population */
+const populateDotGrid = (el, count) => {
+  if (!el) return
+  Array.from({ length: count }).forEach(() => {
+    const dot = document.createElement('span')
+    dot.className = 'dot'
+    el.appendChild(dot)
+  })
+}
+
+/* Twinkle: unique prime-ish durations */
+const twinkleDurations = [2300, 2900, 3700, 1900, 3100, 2700, 4100, 2100, 3300]
+const twinkleDelays = [0, 400, 800, 200, 600, 1000, 100, 500, 900]
+
+const applyTwinkle = (el) => {
+  if (!el) return
+  el.querySelectorAll('.dot').forEach((dot, i) => {
+    dot.style.animationDuration = twinkleDurations[i] + 'ms'
+    dot.style.animationDelay = twinkleDelays[i] + 'ms'
+  })
+}
+
+/* Drift: diagonal sweep */
+const driftDurations = [2600, 2800, 3000, 2900, 3100, 3300, 3200, 3400, 3600]
+const driftDelays = [0, 150, 300, 200, 350, 500, 400, 550, 700]
+
+const applyDrift = (el) => {
+  if (!el) return
+  el.querySelectorAll('.dot').forEach((dot, i) => {
+    dot.style.animationDuration = driftDurations[i] + 'ms'
+    dot.style.animationDelay = driftDelays[i] + 'ms'
+  })
+}
+
+/* Firefly: long pauses, brief flares */
+const fireflyDurations = [4200, 5100, 3800, 4700, 5500, 3500, 4900, 3200, 5800]
+const fireflyDelays = [0, 1200, 600, 1800, 300, 2400, 900, 2100, 1500]
+
+const applyFirefly = (el) => {
+  if (!el) return
+  el.querySelectorAll('.dot').forEach((dot, i) => {
+    dot.style.animationDuration = fireflyDurations[i] + 'ms'
+    dot.style.animationDelay = fireflyDelays[i] + 'ms'
+  })
+}
+
+/* Build all dot grids */
+const allDotGrids = document.querySelectorAll('.dot-grid')
+allDotGrids.forEach(grid => {
+  populateDotGrid(grid, 9)
+})
+
+/* Apply per-variation timing */
+document.querySelectorAll('.dot-grid-twinkle').forEach(applyTwinkle)
+document.querySelectorAll('.dot-grid-drift').forEach(applyDrift)
+document.querySelectorAll('.dot-grid-firefly').forEach(applyFirefly)
+
+/* Smooth scroll for TOC links */
+document.querySelectorAll('.toc-list a').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault()
+    const target = document.querySelector(link.getAttribute('href'))
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  })
+})
+</script>
+
+</body>
+</html>

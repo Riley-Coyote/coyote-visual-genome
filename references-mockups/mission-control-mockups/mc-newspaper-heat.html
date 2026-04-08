@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MC — Newspaper × Heat Hybrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#000; --space-2:#060606; --space-3:#0a0a0a; --space-4:#0e0e0e;
+  --space-5:#131313; --space-6:#181818; --space-7:#1e1e1e; --space-8:#252525;
+  --text-bright:#fff; --text-primary:#f5f5f5; --text-secondary:#a3a3a3;
+  --text-muted:#737373; --text-ghost:#525252; --text-void:#404040;
+  --border-subtle:rgba(255,255,255,0.04); --border-dim:rgba(255,255,255,0.07);
+  --border-default:rgba(255,255,255,0.10);
+  --luca:#c9a87c; --luca-glow:rgba(201,168,124,0.12); --luca-glow-strong:rgba(201,168,124,0.25);
+  --vektor:#7ca8c9; --vektor-glow:rgba(124,168,201,0.12); --vektor-glow-strong:rgba(124,168,201,0.25);
+  --anima:#c97ca8; --anima-glow:rgba(201,124,168,0.12);
+  --green:#4ade80; --green-glow:rgba(74,222,128,0.12);
+  --amber:#fbbf24; --amber-glow:rgba(251,191,36,0.12);
+  --red:#f87171; --red-glow:rgba(248,113,113,0.12);
+  --font-sans:'Inter',-apple-system,sans-serif; --font-mono:'JetBrains Mono','SF Mono',monospace;
+  --font-serif:'Cormorant Garamond',Georgia,serif;
+  --sidebar-width:180px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-sans);background:var(--void);color:var(--text-secondary);line-height:1.5;min-height:100vh}
+::selection{background:var(--luca-glow-strong);color:var(--text-bright)}
+::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:var(--text-void);border-radius:3px}
+
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR — same as heat model */
+.sidebar{width:var(--sidebar-width);background:linear-gradient(180deg,var(--space-2),var(--void));border-right:1px solid var(--border-subtle);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border-subtle)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:24px;height:24px;background:var(--luca-glow);border:1px solid rgba(201,168,124,0.2);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:var(--luca)}
+.logo-text{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--text-primary);letter-spacing:.08em}
+.logo-sub{font-size:9px;color:var(--text-muted);margin-top:1px}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-group{margin-bottom:8px}
+.nav-label{font-size:9px;font-weight:600;color:var(--text-ghost);text-transform:uppercase;letter-spacing:.1em;padding:4px 16px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 16px;color:var(--text-muted);font-size:11px;cursor:pointer;border-left:2px solid transparent;transition:all 150ms}
+.nav-item:hover{color:var(--text-secondary);background:rgba(255,255,255,0.02)}
+.nav-item.active{color:var(--luca);background:var(--luca-glow);border-left-color:var(--luca)}
+.nav-icon{font-size:10px;opacity:.6;width:14px;text-align:center}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{margin-left:auto;font-family:var(--font-mono);font-size:8px;padding:1px 5px;background:var(--space-6);border-radius:3px;color:var(--text-muted)}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border-subtle)}
+.user-block{display:flex;align-items:center;gap:8px}
+.user-avatar{width:24px;height:24px;background:linear-gradient(135deg,var(--luca),var(--vektor));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--void)}
+.user-name{font-size:11px;font-weight:500;color:var(--text-primary)}
+.user-meta{font-size:9px;color:var(--text-muted)}
+
+/* MAIN */
+.main{flex:1;margin-left:var(--sidebar-width);background:linear-gradient(180deg,var(--space-3),var(--void) 50%);min-height:100vh}
+
+.main-header{padding:10px 24px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(20px);background:rgba(0,0,0,0.3);position:sticky;top:0;z-index:50}
+.header-left{display:flex;align-items:center;gap:16px}
+.header-title{font-size:13px;font-weight:500;color:var(--text-primary)}
+.header-sub{font-size:10px;color:var(--text-muted)}
+.tabs{display:flex;gap:2px;background:var(--space-5);border-radius:5px;padding:2px}
+.tab-btn{font-family:var(--font-mono);font-size:9px;padding:4px 12px;border-radius:3px;border:none;background:none;color:var(--text-muted);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:all 150ms}
+.tab-btn:hover{color:var(--text-secondary)}
+.tab-btn.active{background:var(--space-7);color:var(--text-primary)}
+.header-stats{display:flex;gap:20px}
+.h-stat{display:flex;align-items:baseline;gap:4px}
+.h-stat-val{font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--text-primary)}
+.h-stat-label{font-size:9px;color:var(--text-ghost)}
+.h-stat-trend{font-family:var(--font-mono);font-size:9px;color:var(--green)}
+.h-stat-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.content{padding:20px 24px;padding-bottom:80px}
+
+/* ═══ ABOVE THE FOLD — Guardian + Headline + Focus ═══ */
+.above-fold{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* GUARDIAN — compact left column */
+.guardian{background:linear-gradient(135deg,var(--space-4),var(--space-2));border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:16px;position:relative;overflow:hidden}
+.guardian::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--luca),transparent);opacity:.4}
+.guardian-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.guardian-title{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;color:var(--luca);text-transform:uppercase;letter-spacing:.1em}
+.guardian-pulse{width:7px;height:7px;background:var(--luca);border-radius:50%;box-shadow:0 0 10px var(--luca);animation:pulse 2s ease-in-out infinite}
+.g-compact{display:flex;gap:14px;align-items:start}
+.g-time-mini{background:var(--space-3);border:1px solid var(--border-dim);border-radius:var(--radius-lg);padding:10px 14px;text-align:center}
+.g-clock{font-family:var(--font-mono);font-size:24px;font-weight:300;color:var(--text-bright);line-height:1;text-shadow:0 0 16px var(--luca-glow-strong)}
+.g-day{font-size:9px;color:var(--text-secondary);margin-top:2px}
+.g-phase{display:inline-block;margin-top:4px;padding:2px 6px;background:var(--luca-glow);border:1px solid rgba(201,168,124,0.15);border-radius:8px;font-size:8px;font-weight:500;color:var(--luca)}
+.g-state-mini{flex:1}
+.g-state-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.g-state-label{font-size:8px;font-weight:600;color:var(--text-ghost);text-transform:uppercase;letter-spacing:.08em}
+.g-state-boost{font-family:var(--font-mono);font-size:9px;padding:2px 6px;background:var(--green-glow);border-radius:4px;color:var(--green)}
+.g-state-title{font-size:13px;font-weight:500;color:var(--text-bright);margin-bottom:2px}
+.g-state-desc{font-size:9px;color:var(--text-muted);line-height:1.5;margin-bottom:6px}
+.g-recs-inline{display:flex;gap:4px;flex-wrap:wrap}
+.g-rec-pill{font-size:8px;padding:2px 7px;border-radius:3px;border-left:2px solid}
+.g-rec-pill.optimal{background:var(--green-glow);border-left-color:var(--green);color:var(--green)}
+.g-rec-pill.wait{background:var(--space-4);border-left-color:var(--text-void);color:var(--text-muted)}
+
+/* RIGHT COLUMN: Headline + Focus */
+.above-right{display:flex;flex-direction:column;gap:12px}
+
+/* HEADLINE — the single most at-risk thing */
+.headline{
+  background:linear-gradient(135deg,var(--red-glow),var(--space-3) 60%);
+  border:1px solid rgba(248,113,113,0.12);
+  border-radius:var(--radius-lg);
+  padding:14px 16px;
+  position:relative;overflow:hidden;
+}
+.headline::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:.3}
+.headline-label{font-family:var(--font-mono);font-size:8px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.headline-label::before{content:'⚠';font-size:10px}
+.headline-title{font-family:var(--font-serif);font-size:16px;font-style:italic;color:var(--text-bright);line-height:1.3;margin-bottom:4px}
+.headline-meta{font-size:9px;color:var(--text-muted)}
+.headline-ago{font-family:var(--font-mono);font-size:10px;color:var(--red);margin-left:4px}
+
+/* FOCUS SCORE — compact card */
+.focus-card{background:var(--space-3);border:1px solid var(--border-dim);border-radius:var(--radius-lg);padding:12px 14px}
+.focus-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.focus-title{font-size:9px;font-weight:600;color:var(--text-ghost);text-transform:uppercase;letter-spacing:.06em}
+.focus-score-val{font-family:var(--font-mono);font-size:16px;font-weight:400;color:var(--text-bright)}
+.focus-items{display:flex;flex-direction:column;gap:4px}
+.fi{display:flex;align-items:center;gap:6px;font-size:10px}
+.fi-icon{font-family:var(--font-mono);font-size:11px;width:14px;text-align:center}
+.fi-icon.done{color:var(--green)}
+.fi-icon.partial{color:var(--amber)}
+.fi-icon.missed{color:var(--text-ghost)}
+.fi-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-text.done{color:var(--text-secondary)}
+.fi-text.missed{color:var(--text-ghost)}
+.fi-badge{font-family:var(--font-mono);font-size:7px;padding:1px 4px;border-radius:2px}
+.fi-badge.vektor{background:var(--vektor-glow);color:var(--vektor)}
+.fi-badge.luca{background:var(--luca-glow);color:var(--luca)}
+
+/* ═══ BELOW THE FOLD — Heat Stream ═══ */
+.fold-divider{display:flex;align-items:center;gap:8px;margin:20px 0 12px;font-family:var(--font-mono);font-size:8px;color:var(--text-void);text-transform:uppercase;letter-spacing:.1em}
+.fold-divider::before,.fold-divider::after{content:'';flex:1;height:1px;background:var(--border-subtle)}
+
+/* Heat items — same styles as pure heat model but slightly more compact */
+.heat-stream{margin-bottom:16px}
+.heat-zone{margin-bottom:2px}
+.heat-zone-label{font-family:var(--font-mono);font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:5px 0 3px;display:flex;align-items:center;gap:6px}
+.heat-zone-label::after{content:'';flex:1;height:1px}
+.hz-hot .heat-zone-label{color:var(--text-primary)} .hz-hot .heat-zone-label::after{background:linear-gradient(90deg,rgba(255,255,255,0.12),transparent)}
+.hz-warm .heat-zone-label{color:var(--amber)} .hz-warm .heat-zone-label::after{background:linear-gradient(90deg,rgba(251,191,36,0.12),transparent)}
+.hz-cool .heat-zone-label{color:var(--vektor)} .hz-cool .heat-zone-label::after{background:linear-gradient(90deg,rgba(124,168,201,0.08),transparent)}
+.hz-cold .heat-zone-label{color:var(--text-ghost)} .hz-cold .heat-zone-label::after{background:linear-gradient(90deg,rgba(255,255,255,0.04),transparent)}
+
+.heat-item{display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:1px;border-radius:var(--radius-sm);transition:all 150ms;cursor:default}
+.heat-item:hover{background:rgba(255,255,255,0.02);transform:translateX(2px)}
+.heat-bar{width:3px;height:28px;border-radius:2px;flex-shrink:0}
+.hz-hot .heat-bar{background:var(--text-primary);box-shadow:0 0 6px rgba(255,255,255,0.15)}
+.hz-warm .heat-bar{background:var(--amber);box-shadow:0 0 4px var(--amber-glow)}
+.hz-cool .heat-bar{background:var(--vektor);opacity:.5}
+.hz-cold .heat-bar{background:var(--text-ghost);opacity:.3}
+.heat-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.heat-dot.vektor{background:var(--vektor)} .heat-dot.luca{background:var(--luca)} .heat-dot.anima{background:var(--anima)} .heat-dot.system{background:var(--text-ghost)}
+.heat-content{flex:1;min-width:0}
+.heat-title{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-hot .heat-title{color:var(--text-bright)} .hz-warm .heat-title{color:var(--text-primary)} .hz-cool .heat-title{color:var(--text-secondary)} .hz-cold .heat-title{color:var(--text-muted)}
+.heat-meta{font-size:8px;color:var(--text-ghost);display:flex;gap:5px;margin-top:1px}
+.heat-tag{font-family:var(--font-mono);font-size:7px;padding:1px 3px;background:var(--space-6);border-radius:2px;color:var(--text-ghost)}
+.heat-time{font-family:var(--font-mono);font-size:8px;flex-shrink:0;min-width:40px;text-align:right}
+.hz-hot .heat-time{color:var(--text-muted)} .hz-warm .heat-time{color:var(--text-ghost)} .hz-cool .heat-time{color:var(--text-void)} .hz-cold .heat-time{color:var(--text-void)}
+
+/* Patterns — same */
+.patterns-row{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+.viz-card{background:var(--space-3);border:1px solid var(--border-dim);border-radius:var(--radius-lg);overflow:hidden;transition:all 200ms;position:relative}
+.viz-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(201,168,124,0.05) 0%,transparent 70%);opacity:0;transition:opacity 200ms;pointer-events:none}
+.viz-card:hover{transform:translateY(-2px);border-color:var(--border-default);box-shadow:0 6px 20px rgba(0,0,0,0.25)}
+.viz-card:hover::before{opacity:1}
+.viz-header{padding:10px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.viz-title{font-size:10px;font-weight:600;color:var(--text-primary);text-transform:uppercase;letter-spacing:.05em}
+.viz-subtitle{font-size:9px;color:var(--text-ghost)}
+.viz-body{padding:12px 16px;position:relative;z-index:1}
+
+.heatmap{display:flex;flex-direction:column;gap:2px}
+.hm-row{display:flex;align-items:center;gap:2px}
+.hm-label{width:24px;font-size:8px;color:var(--text-ghost);text-align:right;padding-right:4px}
+.hm-cells{display:flex;gap:1px;flex:1}
+.hm-cell{flex:1;height:12px;border-radius:2px;transition:all 100ms;cursor:default}
+.hm-cell:hover{transform:scale(1.2);z-index:1}
+.hm-cell.l0{background:var(--space-5)} .hm-cell.l1{background:rgba(201,168,124,0.12)}
+.hm-cell.l2{background:rgba(201,168,124,0.24)} .hm-cell.l3{background:rgba(201,168,124,0.38)}
+.hm-cell.l4{background:rgba(201,168,124,0.55)} .hm-cell.l5{background:rgba(201,168,124,0.75)}
+.hm-hours{display:flex;margin-top:3px;padding-left:28px}
+.hm-hour{flex:1;font-family:var(--font-mono);font-size:7px;color:var(--text-ghost);text-align:center}
+.hm-hour.peak{color:var(--luca);font-weight:500}
+.hm-legend{display:flex;align-items:center;gap:2px;justify-content:flex-end;margin-top:4px;font-family:var(--font-mono);font-size:7px;color:var(--text-ghost)}
+.hm-legend-cell{width:8px;height:8px;border-radius:2px}
+
+.weekly-pills{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day-pill{background:var(--space-4);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;transition:all 150ms}
+.day-pill:hover{border-color:var(--border-default)}
+.day-pill.peak{border-color:rgba(201,168,124,0.2);background:var(--luca-glow)}
+.day-pill-name{font-size:8px;font-weight:600;color:var(--text-ghost);text-transform:uppercase;margin-bottom:2px}
+.day-pill.peak .day-pill-name{color:var(--luca)}
+.day-pill-val{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--text-primary)}
+.day-pill.peak .day-pill-val{color:var(--luca)}
+.day-pill-mode{font-size:7px;color:var(--text-ghost);margin-top:1px}
+
+.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.pm-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border-subtle)}
+.pm-item:last-child{border-bottom:none}
+.pm-name{font-size:10px;color:var(--text-secondary);min-width:70px}
+.pm-spark{flex:1;line-height:0} .pm-spark svg{display:block}
+.pm-sessions{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);min-width:28px;text-align:right}
+.pm-trend{font-size:8px;min-width:12px;text-align:center}
+.pm-trend.up{color:var(--green)} .pm-trend.down{color:var(--red)} .pm-trend.flat{color:var(--text-ghost)}
+
+.cost-line{font-family:var(--font-mono);font-size:9px;color:var(--text-ghost);padding:4px 0;cursor:pointer;display:flex;align-items:center;gap:4px;list-style:none}
+.cost-line::-webkit-details-marker{display:none}
+.cost-line:hover{color:var(--text-secondary)}
+.cost-detail{padding:6px 0;display:flex;gap:12px;font-family:var(--font-mono);font-size:8px;color:var(--text-ghost)}
+.cost-val{font-size:11px;color:var(--text-primary);margin-right:2px}
+
+.time-bar{position:fixed;bottom:0;left:var(--sidebar-width);right:0;height:52px;background:var(--void);border-top:1px solid var(--border-default);display:flex;align-items:center;padding:0 24px;z-index:100}
+.time-bar-content{flex:1;display:flex;flex-direction:column;gap:3px}
+.time-bar-header{display:flex;justify-content:space-between;align-items:center}
+.time-bar-label{font-size:8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.cycle-info{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:9px;color:var(--text-secondary)}
+.time-track{position:relative;height:18px;background:var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-sm);overflow:hidden}
+.time-gradient{position:absolute;inset:0;background:linear-gradient(to right,var(--space-4) 0%,var(--space-4) 8%,var(--luca-glow) 8%,var(--luca-glow) 17%,var(--space-4) 17%,var(--space-4) 42%,var(--space-5) 42%,var(--space-5) 71%,var(--green-glow) 71%,var(--green-glow) 92%,var(--luca-glow) 92%,var(--luca-glow) 100%)}
+.time-hours{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px 2px;pointer-events:none}
+.time-hour{font-family:var(--font-mono);font-size:7px;color:var(--text-muted)}
+.time-hour.peak{color:var(--luca);font-weight:500}
+.time-marker{position:absolute;top:2px;bottom:2px;width:2px;background:var(--text-bright);border-radius:1px;box-shadow:0 0 6px var(--luca),0 0 2px var(--text-bright)}
+.time-marker::before{content:'';position:absolute;top:-2px;left:-2px;width:6px;height:6px;background:var(--text-bright);border-radius:50%;box-shadow:0 0 4px var(--luca)}
+
+.section-label{font-size:9px;font-weight:600;color:var(--text-ghost);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border-subtle)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp 350ms cubic-bezier(.16,1,.3,1) both}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="#" class="logo"><div class="logo-mark">◈</div><div><div class="logo-text">LUCA</div><div class="logo-sub">Terminal</div></div></a></div>
+    <nav class="sidebar-nav">
+      <div class="nav-group"><div class="nav-label">Overview</div><a class="nav-item active"><span class="nav-icon">◇</span>Mission Control</a><a class="nav-item"><span class="nav-icon">◈</span>Chat</a></div>
+      <div class="nav-group"><div class="nav-label">Intelligence</div><a class="nav-item"><span class="nav-icon">⬡</span>Memory<span class="nav-badge">892</span></a><a class="nav-item"><span class="nav-icon">◉</span>Inner Life</a><a class="nav-item"><span class="nav-icon">◊</span>Resonance</a></div>
+      <div class="nav-group"><div class="nav-label">System</div><a class="nav-item"><span class="nav-icon">⟳</span>Cron<span class="nav-badge">28</span></a><a class="nav-item"><span class="nav-icon">⚙</span>Skills</a></div>
+    </nav>
+    <div class="sidebar-footer"><div class="user-block"><div class="user-avatar">RC</div><div><div class="user-name">Riley Coyote</div><div class="user-meta">3 agents active</div></div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="main-header">
+      <div class="header-left">
+        <div><div class="header-title">Mission Control</div><div class="header-sub">Sun, Mar 30 · 9:53 PM CDT</div></div>
+        <div class="tabs"><button class="tab-btn">Agents</button><button class="tab-btn active">Riley</button></div>
+      </div>
+      <div class="header-stats">
+        <div class="h-stat"><span class="h-stat-val">7</span><span class="h-stat-label">threads</span><span class="h-stat-trend">↑2</span></div>
+        <div class="h-stat"><span class="h-stat-val">3.2h</span><span class="h-stat-label">active</span></div>
+        <div class="h-stat"><span class="h-stat-val">87</span><span class="h-stat-label">msgs</span></div>
+        <div class="h-stat"><span class="h-stat-val">82%</span><span class="h-stat-label">focus</span></div>
+        <div class="h-stat"><span class="h-stat-dot"></span><span class="h-stat-label">2/3 agents</span></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ═══ ABOVE THE FOLD — the newspaper's sacred space ═══ -->
+      <div class="above-fold fade-up">
+        <!-- LEFT: Guardian (compact) -->
+        <div class="guardian">
+          <div class="guardian-header"><div class="guardian-title"><span class="guardian-pulse"></span>Guardian</div></div>
+          <div class="g-compact">
+            <div class="g-time-mini"><div class="g-clock" id="gClock">9:53</div><div class="g-day" id="gDay">Sunday</div><div class="g-phase">Late Night</div></div>
+            <div class="g-state-mini">
+              <div class="g-state-header"><span class="g-state-label">Cognitive State</span><span class="g-state-boost">+220%</span></div>
+              <div class="g-state-title">Deep Focus Mode</div>
+              <div class="g-state-desc">Pattern recognition elevated. Subconscious processing peaks late night.</div>
+              <div class="g-recs-inline">
+                <span class="g-rec-pill optimal">↗ Complex problems</span>
+                <span class="g-rec-pill optimal">↗ Architecture</span>
+                <span class="g-rec-pill wait">→ Routine</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Headline + Focus -->
+        <div class="above-right">
+          <!-- THE HEADLINE — single most at-risk item -->
+          <div class="headline">
+            <div class="headline-label">Forgetting This</div>
+            <div class="headline-title">SIGIL Protocol — social feed feature sits untouched with 2 open tasks</div>
+            <div class="headline-meta">Was a 3-day active thread with Vektor · went cold<span class="headline-ago">9 days ago</span></div>
+          </div>
+
+          <!-- FOCUS — today's priorities -->
+          <div class="focus-card">
+            <div class="focus-header">
+              <span class="focus-title">Focus — Today</span>
+              <span class="focus-score-val">3/4</span>
+            </div>
+            <div class="focus-items">
+              <div class="fi"><span class="fi-icon done">✓</span><span class="fi-badge vektor">vek</span><span class="fi-text done">MC dashboard design + ILD adaptation</span></div>
+              <div class="fi"><span class="fi-icon done">✓</span><span class="fi-badge luca">luca</span><span class="fi-text done">Wire MC v4 into Terminal nav</span></div>
+              <div class="fi"><span class="fi-icon partial">•</span><span class="fi-badge vektor">vek</span><span class="fi-text">VT stream timeout fix</span></div>
+              <div class="fi"><span class="fi-icon missed">—</span><span class="fi-text missed">Form 7+ Mnemos memories</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BELOW THE FOLD ═══ -->
+      <div class="fold-divider">below the fold</div>
+
+      <!-- HEAT STREAM — everything organized by temperature -->
+      <div class="heat-stream fade-up">
+        <div class="heat-zone hz-hot">
+          <div class="heat-zone-label">Hot — today</div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">MC v5 dashboard — ILD design language, heat model exploration</div><div class="heat-meta"><span>62 msgs · 2.1h</span><span class="heat-tag">dashboard</span></div></div><div class="heat-time">now</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">VT stream timeout — 90s → 10min</div><div class="heat-meta"><span>8 msgs</span><span class="heat-tag">infra</span></div></div><div class="heat-time">2h ago</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot luca"></div><div class="heat-content"><div class="heat-title">Wire MC into Terminal navigation</div><div class="heat-meta"><span>15 msgs</span><span class="heat-tag">luca-terminal</span></div></div><div class="heat-time">4h ago</div></div>
+        </div>
+        <div class="heat-zone hz-warm">
+          <div class="heat-zone-label">Warm — yesterday</div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">ILD codebase audit — 7 pages, design system, guardian.js</div><div class="heat-meta"><span>45 msgs · 1.8h</span><span class="heat-tag">research</span></div></div><div class="heat-time">yesterday</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">First intentional Mnemos memories — 3 engrams encoded</div><div class="heat-meta"><span>15 msgs</span><span class="heat-tag">mnemos</span></div></div><div class="heat-time">yesterday</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">OpenRouter key — $20 cap removed</div><div class="heat-meta"><span>24 msgs</span><span class="heat-tag">infra</span></div></div><div class="heat-time">yesterday</div></div>
+        </div>
+        <div class="heat-zone hz-cool">
+          <div class="heat-zone-label">Cool — this week</div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">Substrate handlers — all 6 → .structured_complete()</div><div class="heat-meta"><span>38 msgs</span><span class="heat-tag">substrate</span></div></div><div class="heat-time">2d</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">Cognitive extensions proposal — observer + reflection</div><div class="heat-meta"><span>30 msgs</span><span class="heat-tag">proposal</span></div></div><div class="heat-time">3d</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">Cron audit — 28 jobs, 14 Anima paused</div><div class="heat-meta"><span>24 msgs</span></div></div><div class="heat-time">4d</div></div>
+        </div>
+        <div class="heat-zone hz-cold">
+          <div class="heat-zone-label">Cold — fading</div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot vektor"></div><div class="heat-content"><div class="heat-title">--impact argparse bug · Vessel Chat memory hookup</div><div class="heat-meta"><span>2 threads · both stale</span></div></div><div class="heat-time">4-6d</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot anima"></div><div class="heat-content"><div class="heat-title">Anima Twitter — voice + content strategy</div><div class="heat-meta"><span>4 pending ideas · paused</span></div></div><div class="heat-time">12d</div></div>
+          <div class="heat-item"><div class="heat-bar"></div><div class="heat-dot system"></div><div class="heat-content"><div class="heat-title">Frame platform concept</div><div class="heat-meta"><span>backlog · dormant</span></div></div><div class="heat-time">21d</div></div>
+        </div>
+      </div>
+
+      <!-- PATTERNS -->
+      <div class="section-label fade-up">Patterns</div>
+      <div class="patterns-row fade-up">
+        <div class="viz-card"><div class="viz-header"><div class="viz-title">Activity Heatmap</div><div class="viz-subtitle">1,316 sessions</div></div><div class="viz-body"><div class="heatmap" id="heatmap"></div><div class="hm-hours" id="hmHours"></div><div class="hm-legend"><span>less</span><div class="hm-legend-cell l0"></div><div class="hm-legend-cell l1"></div><div class="hm-legend-cell l2"></div><div class="hm-legend-cell l3"></div><div class="hm-legend-cell l4"></div><div class="hm-legend-cell l5"></div><span>more</span></div></div></div>
+        <div class="viz-card"><div class="viz-header"><div class="viz-title">Weekly Rhythm</div></div><div class="viz-body"><div class="weekly-pills" id="wp"></div></div></div>
+      </div>
+
+      <div class="section-label fade-up">Trends — 30 Days</div>
+      <div class="viz-card fade-up" style="margin-bottom:16px">
+        <div class="viz-header"><div class="viz-title">Project Momentum</div></div>
+        <div class="viz-body"><div class="pm-grid">
+          <div class="pm-item"><span class="pm-name">exploration</span><span class="pm-spark" id="pmE"></span><span class="pm-sessions">126</span><span class="pm-trend up">↑</span></div>
+          <div class="pm-item"><span class="pm-name">vektor</span><span class="pm-spark" id="pmV"></span><span class="pm-sessions">86</span><span class="pm-trend up">↑</span></div>
+          <div class="pm-item"><span class="pm-name">polyphonic</span><span class="pm-spark" id="pmP"></span><span class="pm-sessions">53</span><span class="pm-trend down">↓</span></div>
+          <div class="pm-item"><span class="pm-name">sanctuary</span><span class="pm-spark" id="pmS"></span><span class="pm-sessions">18</span><span class="pm-trend down">↓</span></div>
+          <div class="pm-item"><span class="pm-name">anima</span><span class="pm-spark" id="pmA"></span><span class="pm-sessions">6</span><span class="pm-trend flat">·</span></div>
+          <div class="pm-item"><span class="pm-name">sigil</span><span class="pm-spark" id="pmSi"></span><span class="pm-sessions">4</span><span class="pm-trend flat">·</span></div>
+        </div></div>
+      </div>
+      <details class="fade-up"><summary class="cost-line"><span style="font-size:7px">▸</span> $2.4k this month · $14.8k total</summary><div class="cost-detail"><span><span class="cost-val">$2,412</span> mar</span><span><span class="cost-val">$8,193</span> feb</span><span><span class="cost-val">$4,237</span> jan</span></div></details>
+    </div>
+  </main>
+
+  <div class="time-bar">
+    <div class="time-bar-content">
+      <div class="time-bar-header"><span class="time-bar-label">24h Cognitive Rhythm</span><div class="cycle-info"><span>Day 73/119</span><span>🌖</span></div></div>
+      <div class="time-track"><div class="time-gradient"></div><div class="time-hours"><span class="time-hour">12a</span><span class="time-hour peak">2a</span><span class="time-hour peak">4a</span><span class="time-hour">6a</span><span class="time-hour">8a</span><span class="time-hour">10a</span><span class="time-hour">12p</span><span class="time-hour">2p</span><span class="time-hour">4p</span><span class="time-hour">6p</span><span class="time-hour">8p</span><span class="time-hour peak">10p</span></div><div class="time-marker" id="timeMarker"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function spk(el,data,color,w=90,h=12){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);svg.style.display='block';const mn=Math.min(...data),mx=Math.max(...data),rng=mx-mn||.01,p=1;const pts=data.map((v,i)=>`${((i/(data.length-1))*w).toFixed(1)},${(p+((1-(v-mn)/rng)*(h-p*2))).toFixed(1)}`).join(' ');const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke',color);pl.setAttribute('stroke-width','1.5');pl.setAttribute('stroke-linecap','round');svg.appendChild(pl);el.appendChild(svg);requestAnimationFrame(()=>{try{const l=pl.getTotalLength();pl.style.strokeDasharray=l;pl.style.strokeDashoffset=l;pl.getBoundingClientRect();pl.style.transition='stroke-dashoffset .6s cubic-bezier(.16,1,.3,1)';pl.style.strokeDashoffset='0'}catch{}})}
+
+(function(){const hm=document.getElementById('heatmap');const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const p={Sun:[2,3,4,3,1,0,0,0,1,2,2,1,1,1,2,2,2,2,3,3,4,4,3,3],Mon:[1,2,3,2,1,0,0,0,1,2,2,1,1,1,1,2,2,2,2,3,3,4,3,2],Tue:[3,4,5,5,3,1,0,0,1,3,3,2,2,2,2,3,3,3,4,4,5,5,4,4],Wed:[2,3,4,4,2,1,0,0,1,2,2,2,1,1,2,2,2,2,3,3,4,4,3,3],Thu:[3,4,5,4,2,1,0,0,1,2,3,2,2,2,2,3,3,3,4,4,4,5,4,3],Fri:[2,3,4,3,2,1,0,0,1,2,2,2,1,1,2,2,3,3,3,4,4,4,3,3],Sat:[2,3,4,4,2,1,0,0,1,2,2,2,2,2,3,3,3,3,4,4,4,5,4,3]};days.forEach(d=>{const row=document.createElement('div');row.className='hm-row';const lbl=document.createElement('span');lbl.className='hm-label';lbl.textContent=d;row.appendChild(lbl);const cells=document.createElement('div');cells.className='hm-cells';p[d].forEach((l,h)=>{const c=document.createElement('div');c.className='hm-cell l'+l;c.title=`${d} ${h}:00`;cells.appendChild(c)});row.appendChild(cells);hm.appendChild(row)});const hrs=document.getElementById('hmHours');for(let h=0;h<24;h+=2){const s=document.createElement('span');s.className='hm-hour'+((h>=2&&h<=4)||(h>=22)?' peak':'');s.textContent=h===0?'0':h===12?'12':h<12?h+'':h-12+'p';hrs.appendChild(s)}})();
+
+(function(){const w=document.getElementById('wp');[{n:'Mon',v:'68%',m:'Recovery'},{n:'Tue',v:'94%',m:'Peak',p:1},{n:'Wed',v:'72%',m:'Steady'},{n:'Thu',v:'91%',m:'Creative',p:1},{n:'Fri',v:'85%',m:'Synthesis'},{n:'Sat',v:'88%',m:'Explore'},{n:'Sun',v:'83%',m:'Philosophy'}].forEach(d=>{const el=document.createElement('div');el.className='day-pill'+(d.p?' peak':'');el.innerHTML=`<div class="day-pill-name">${d.n}</div><div class="day-pill-val">${d.v}</div><div class="day-pill-mode">${d.m}</div>`;w.appendChild(el)})})();
+
+spk(document.getElementById('pmE'),[2,3,4,5,4,6,5,7,6,5,4,6,7,8,5,4,3,5,6,7,4,3,5,6,7,8,5,4,6,5],'var(--text-primary)');
+spk(document.getElementById('pmV'),[3,2,4,3,5,4,3,2,4,3,5,6,4,3,2,4,5,3,4,5,6,4,3,5,4,3,5,4,3,4],'var(--vektor)');
+spk(document.getElementById('pmP'),[8,7,6,5,7,6,5,4,5,4,3,4,3,2,3,2,3,2,1,2,1,2,1,2,1,2,2,1,2,1],'var(--luca)');
+spk(document.getElementById('pmS'),[6,5,4,3,2,2,1,1,1,0,1,0,1,0,0,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0],'var(--text-muted)');
+spk(document.getElementById('pmA'),[0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0],'var(--anima)');
+spk(document.getElementById('pmSi'),[2,1,1,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],'var(--amber)');
+
+function tick(){const now=new Date(),h=now.getHours(),m=now.getMinutes();document.getElementById('gClock').textContent=(h%12||12)+':'+m.toString().padStart(2,'0');document.getElementById('gDay').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()];const mk=document.getElementById('timeMarker');if(mk)mk.style.left=((h*60+m)/1440*100)+'%'}
+tick();setInterval(tick,30000);
+</script>
+</body>
+</html>

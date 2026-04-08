@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — Accessibility</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-overlay:    #202020;
+  --bg-inset:      #111111;
+  --bg-glass:      rgba(20, 20, 20, 0.85);
+
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --text-invisible: rgba(255, 255, 255, 0.07);
+
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-2xl:  29px;
+  --type-3xl:  35px;
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-normal:   400;
+  --weight-medium:   450;
+  --weight-semibold: 540;
+  --weight-bold:     620;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --dur-micro:   120ms;
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --dur-settle:  320ms;
+  --dur-slow:    500ms;
+  --dur-breath:  3000ms;
+
+  --border:        rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.20);
+
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255, 255, 255, 0.16);
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+  --state-disabled-opacity: 0.35;
+}
+
+html {
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-20) var(--space-6);
+}
+
+/* ── PAGE HEADER ─────────────────────────────────────── */
+
+.page-header {
+  margin-bottom: var(--space-20);
+}
+
+.page-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-3);
+}
+
+.page-title {
+  font-size: var(--type-3xl);
+  font-weight: var(--weight-thin);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: var(--space-4);
+}
+
+.page-desc {
+  font-size: var(--type-md);
+  color: var(--text-secondary);
+  font-weight: var(--weight-normal);
+  max-width: 640px;
+  line-height: 1.55;
+}
+
+/* ── CHAPTERS ────────────────────────────────────────── */
+
+.chapter {
+  margin-bottom: var(--space-20);
+}
+
+.chapter-number {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-2);
+}
+
+.chapter-title {
+  font-size: var(--type-xl);
+  font-weight: var(--weight-light);
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-3);
+}
+
+.chapter-desc {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-8);
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+.section-title {
+  font-size: var(--type-lg);
+  font-weight: var(--weight-light);
+  color: var(--text-primary);
+  margin-bottom: var(--space-4);
+  margin-top: var(--space-12);
+}
+
+/* ── CONTRAST GRID ───────────────────────────────────── */
+
+.contrast-grid {
+  display: grid;
+  grid-template-columns: 140px repeat(5, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: var(--space-8);
+}
+
+.contrast-grid-header {
+  background: var(--bg-raised);
+  padding: var(--space-3) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+}
+
+.contrast-grid-row-label {
+  background: var(--bg-raised);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  min-height: 80px;
+}
+
+.contrast-cell {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 80px;
+  position: relative;
+}
+
+.contrast-ratio {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  letter-spacing: 0.02em;
+  font-weight: var(--weight-medium);
+}
+
+.contrast-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.badge-aaa {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.badge-aa {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.badge-aa-lg {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.badge-fail {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.contrast-sample {
+  font-size: var(--type-xs);
+  margin-top: var(--space-1);
+  letter-spacing: 0.02em;
+}
+
+/* ── TEXT TIER CARDS ──────────────────────────────────── */
+
+.tier-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.tier-card:hover {
+  border-color: var(--state-hover-border);
+}
+
+.tier-card-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.tier-token {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.tier-opacity {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+
+.tier-stars {
+  font-size: var(--type-base);
+  color: var(--amber);
+  margin-left: auto;
+}
+
+.tier-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.tier-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-2);
+}
+
+.tier-list {
+  list-style: none;
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+}
+
+.tier-list li {
+  padding: var(--space-1) 0;
+  line-height: 1.5;
+}
+
+.tier-list li::before {
+  content: "  ";
+}
+
+.tier-list.safe li::before {
+  content: "  ";
+  color: var(--green);
+}
+
+.tier-list.unsafe li::before {
+  content: "  ";
+  color: var(--red);
+}
+
+.tier-specimens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.specimen {
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  position: relative;
+}
+
+.specimen-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.specimen-label .icon-correct {
+  color: var(--green);
+}
+
+.specimen-label .icon-incorrect {
+  color: var(--red);
+}
+
+/* ── FOCUS RING SECTION ──────────────────────────────── */
+
+.focus-ring-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.focus-ring-specimen {
+  border-radius: var(--radius-md);
+  padding: var(--space-8) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.focus-ring-specimen .bg-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+
+.focus-demo-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: var(--state-focus-ring);
+  outline: none;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.focus-demo-btn:hover {
+  background: var(--state-hover-bg);
+}
+
+/* ── SEMANTIC COLOR TABLE ────────────────────────────── */
+
+.semantic-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.semantic-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.semantic-swatch {
+  width: 100%;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: var(--weight-semibold);
+}
+
+.semantic-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.semantic-ratios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.semantic-ratio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.semantic-ratio-bg {
+  color: var(--text-tertiary);
+}
+
+.semantic-ratio-value {
+  font-weight: var(--weight-medium);
+}
+
+/* ── ARIA REFERENCE ──────────────────────────────────── */
+
+.aria-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.aria-table th,
+.aria-table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.aria-table th {
+  background: var(--bg-raised);
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  font-weight: var(--weight-medium);
+}
+
+.aria-table td {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.aria-table tr:last-child td {
+  border-bottom: none;
+}
+
+.aria-table code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  background: var(--bg-inset);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+
+@media (max-width: 700px) {
+  .contrast-grid {
+    grid-template-columns: 100px repeat(5, 1fr);
+    font-size: 10px;
+  }
+  .tier-columns,
+  .tier-specimens {
+    grid-template-columns: 1fr;
+  }
+  .focus-ring-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .semantic-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE HEADER
+     ════════════════════════════════════════════════════════ -->
+
+<header class="page-header">
+  <div class="page-label">Design System</div>
+  <h1 class="page-title">Accessibility</h1>
+  <p class="page-desc">
+    Computed contrast ratios, text tier usage guidance, focus ring validation,
+    and ARIA pattern reference. Every value on this page is live-calculated
+    from the canonical token set.
+  </p>
+</header>
+
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 1 — CONTRAST RATIO GRID
+     ════════════════════════════════════════════════════════ -->
+
+<section class="chapter" aria-labelledby="ch1-title">
+  <div class="chapter-number" aria-hidden="true">01</div>
+  <h2 class="chapter-title" id="ch1-title">Computed Contrast Ratios</h2>
+  <p class="chapter-desc">
+    Every cell below is computed at page load from the actual token values.
+    Ratios follow the WCAG 2.1 relative luminance formula. Badges indicate
+    the highest conformance level met.
+  </p>
+
+  <div class="contrast-grid" id="contrastGrid" role="table" aria-label="Contrast ratio matrix of text colors against background colors">
+    <!-- Populated by JS -->
+  </div>
+
+  <div style="display: flex; gap: var(--space-6); flex-wrap: wrap; margin-bottom: var(--space-4);">
+    <div style="display: flex; align-items: center; gap: var(--space-2);">
+      <span class="contrast-badge badge-aaa">AAA</span>
+      <span style="font-size: var(--type-sm); color: var(--text-tertiary);">7:1+ all text</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: var(--space-2);">
+      <span class="contrast-badge badge-aa">AA</span>
+      <span style="font-size: var(--type-sm); color: var(--text-tertiary);">4.5:1+ normal text</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: var(--space-2);">
+      <span class="contrast-badge badge-aa-lg">AA-LG</span>
+      <span style="font-size: var(--type-sm); color: var(--text-tertiary);">3:1+ large text only</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: var(--space-2);">
+      <span class="contrast-badge badge-fail">FAIL</span>
+      <span style="font-size: var(--type-sm); color: var(--text-tertiary);">Below 3:1</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 2 — TEXT TIER USAGE
+     ════════════════════════════════════════════════════════ -->
+
+<section class="chapter" aria-labelledby="ch2-title">
+  <div class="chapter-number" aria-hidden="true">02</div>
+  <h2 class="chapter-title" id="ch2-title">Text Tier Usage</h2>
+  <p class="chapter-desc">
+    Each text opacity level has specific accessibility constraints.
+    Below are the safe and unsafe contexts for every tier, with live specimens.
+  </p>
+
+  <div id="tierCards">
+    <!-- Populated by JS -->
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 3 — FOCUS RING SPECIMENS
+     ════════════════════════════════════════════════════════ -->
+
+<section class="chapter" aria-labelledby="ch3-title">
+  <div class="chapter-number" aria-hidden="true">03</div>
+  <h2 class="chapter-title" id="ch3-title">Focus Ring Specimens</h2>
+  <p class="chapter-desc">
+    The double-shadow focus ring uses a 2px inner gap matching the page
+    background color, then a 4px outer ring at 16% white opacity.
+    This ensures visibility on every surface.
+  </p>
+
+  <div class="focus-ring-grid" id="focusRingGrid">
+    <!-- Populated by JS -->
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 4 — SEMANTIC COLOR ACCESSIBILITY
+     ════════════════════════════════════════════════════════ -->
+
+<section class="chapter" aria-labelledby="ch4-title">
+  <div class="chapter-number" aria-hidden="true">04</div>
+  <h2 class="chapter-title" id="ch4-title">Semantic Color Accessibility</h2>
+  <p class="chapter-desc">
+    Tier 2 semantic colors must meet at least AA-large (3:1) contrast
+    against primary surfaces. Ratios are computed live from token values.
+  </p>
+
+  <div class="semantic-grid" id="semanticGrid">
+    <!-- Populated by JS -->
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 5 — ARIA PATTERN REFERENCE
+     ════════════════════════════════════════════════════════ -->
+
+<section class="chapter" aria-labelledby="ch5-title">
+  <div class="chapter-number" aria-hidden="true">05</div>
+  <h2 class="chapter-title" id="ch5-title">ARIA Pattern Reference</h2>
+  <p class="chapter-desc">
+    Canonical ARIA roles and attributes for common design system components.
+  </p>
+
+  <table class="aria-table">
+    <thead>
+      <tr>
+        <th scope="col">Component</th>
+        <th scope="col">Pattern</th>
+        <th scope="col">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Static card</td>
+        <td><code>role="article"</code> or default</td>
+        <td>No role needed if purely presentational. Use <code>article</code> when card has standalone meaning.</td>
+      </tr>
+      <tr>
+        <td>Interactive card</td>
+        <td><code>role="button"</code> or <code>&lt;button&gt;</code> with <code>tabindex="0"</code></td>
+        <td>If the entire card is clickable, wrap in a button or assign button role. Ensure keyboard activation via Enter and Space.</td>
+      </tr>
+      <tr>
+        <td>Toggle switch</td>
+        <td><code>role="switch"</code> + <code>aria-checked</code></td>
+        <td>Use <code>aria-checked="true"</code> or <code>"false"</code>. Label the switch with <code>aria-label</code> or associated <code>&lt;label&gt;</code>.</td>
+      </tr>
+      <tr>
+        <td>Decorative dot grid</td>
+        <td><code>aria-hidden="true"</code></td>
+        <td>Purely visual element. Hide from assistive technology entirely.</td>
+      </tr>
+      <tr>
+        <td>Shimmer / breathing text</td>
+        <td><code>aria-hidden="true"</code></td>
+        <td>Animated decorative text that does not convey information. If text has meaning, do not hide it.</td>
+      </tr>
+      <tr>
+        <td>Status badge</td>
+        <td><code>role="status"</code> if live-updating</td>
+        <td>Creates an implicit <code>aria-live="polite"</code> region. Only use when the badge content changes dynamically. Static badges need no role.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     JAVASCRIPT — NO SEMICOLONS
+     ════════════════════════════════════════════════════════ -->
+
+<script>
+(function () {
+
+  // ── Color Utilities ──────────────────────────────────
+
+  function parseColor(str) {
+    // Parse hex
+    if (str.startsWith('#')) {
+      const hex = str.slice(1)
+      return {
+        r: parseInt(hex.slice(0, 2), 16) / 255,
+        g: parseInt(hex.slice(2, 4), 16) / 255,
+        b: parseInt(hex.slice(4, 6), 16) / 255,
+        a: 1
+      }
+    }
+    // Parse rgba
+    const match = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+))?\s*\)/)
+    if (match) {
+      return {
+        r: parseFloat(match[1]) / 255,
+        g: parseFloat(match[2]) / 255,
+        b: parseFloat(match[3]) / 255,
+        a: match[4] !== undefined ? parseFloat(match[4]) : 1
+      }
+    }
+    return { r: 0, g: 0, b: 0, a: 1 }
+  }
+
+  function compositeOnBackground(fg, bg) {
+    const a = fg.a
+    return {
+      r: fg.r * a + bg.r * (1 - a),
+      g: fg.g * a + bg.g * (1 - a),
+      b: fg.b * a + bg.b * (1 - a),
+      a: 1
+    }
+  }
+
+  function linearize(c) {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  }
+
+  function relativeLuminance(color) {
+    return 0.2126 * linearize(color.r) + 0.7152 * linearize(color.g) + 0.0722 * linearize(color.b)
+  }
+
+  function contrastRatio(fg, bg) {
+    const l1 = relativeLuminance(fg)
+    const l2 = relativeLuminance(bg)
+    const lighter = Math.max(l1, l2)
+    const darker = Math.min(l1, l2)
+    return (lighter + 0.05) / (darker + 0.05)
+  }
+
+  function wcagLevel(ratio) {
+    if (ratio >= 7) return 'AAA'
+    if (ratio >= 4.5) return 'AA'
+    if (ratio >= 3) return 'AA-LG'
+    return 'FAIL'
+  }
+
+  function badgeClass(level) {
+    const map = {
+      'AAA': 'badge-aaa',
+      'AA': 'badge-aa',
+      'AA-LG': 'badge-aa-lg',
+      'FAIL': 'badge-fail'
+    }
+    return map[level] || 'badge-fail'
+  }
+
+  // ── Token Definitions ────────────────────────────────
+
+  const textTokens = [
+    { name: '--ink', value: 'rgba(255, 255, 255, 0.92)', label: 'ink', opacity: '92%' },
+    { name: '--text-primary', value: 'rgba(255, 255, 255, 0.87)', label: 'primary', opacity: '87%' },
+    { name: '--text-secondary', value: 'rgba(255, 255, 255, 0.60)', label: 'secondary', opacity: '60%' },
+    { name: '--text-tertiary', value: 'rgba(255, 255, 255, 0.32)', label: 'tertiary', opacity: '32%' },
+    { name: '--text-ghost', value: 'rgba(255, 255, 255, 0.14)', label: 'ghost', opacity: '14%' },
+    { name: '--text-invisible', value: 'rgba(255, 255, 255, 0.07)', label: 'invisible', opacity: '7%' }
+  ]
+
+  const bgTokens = [
+    { name: '--bg-base', value: '#141414', label: 'base' },
+    { name: '--bg-raised', value: '#181818', label: 'raised' },
+    { name: '--bg-elevated', value: '#1c1c1c', label: 'elevated' },
+    { name: '--bg-overlay', value: '#202020', label: 'overlay' },
+    { name: '--bg-inset', value: '#111111', label: 'inset' }
+  ]
+
+  const semanticColors = [
+    { name: 'green', value: '#4ade80' },
+    { name: 'red', value: '#f87171' },
+    { name: 'amber', value: '#fbbf24' },
+    { name: 'blue', value: '#60a5fa' },
+    { name: 'purple', value: '#a78bfa' }
+  ]
+
+  // ── Chapter 1: Contrast Grid ─────────────────────────
+
+  function buildContrastGrid() {
+    const grid = document.getElementById('contrastGrid')
+
+    // Corner cell
+    const corner = document.createElement('div')
+    corner.className = 'contrast-grid-header'
+    corner.setAttribute('role', 'columnheader')
+    corner.textContent = ''
+    grid.appendChild(corner)
+
+    // Background column headers
+    bgTokens.forEach(function (bg) {
+      const header = document.createElement('div')
+      header.className = 'contrast-grid-header'
+      header.setAttribute('role', 'columnheader')
+      header.textContent = bg.label
+      grid.appendChild(header)
+    })
+
+    // Rows
+    textTokens.forEach(function (text) {
+      // Row label
+      const rowLabel = document.createElement('div')
+      rowLabel.className = 'contrast-grid-row-label'
+      rowLabel.setAttribute('role', 'rowheader')
+      rowLabel.textContent = text.label
+      grid.appendChild(rowLabel)
+
+      const fgParsed = parseColor(text.value)
+
+      bgTokens.forEach(function (bg) {
+        const bgParsed = parseColor(bg.value)
+        const composited = compositeOnBackground(fgParsed, bgParsed)
+        const ratio = contrastRatio(composited, bgParsed)
+        const level = wcagLevel(ratio)
+
+        const cell = document.createElement('div')
+        cell.className = 'contrast-cell'
+        cell.style.backgroundColor = bg.value
+        cell.setAttribute('role', 'cell')
+        cell.setAttribute('aria-label',
+          text.label + ' on ' + bg.label + ': ' + ratio.toFixed(2) + ' to 1, ' + level)
+
+        const ratioEl = document.createElement('div')
+        ratioEl.className = 'contrast-ratio'
+        ratioEl.style.color = text.value
+        ratioEl.textContent = ratio.toFixed(2)
+
+        const badge = document.createElement('div')
+        badge.className = 'contrast-badge ' + badgeClass(level)
+        badge.textContent = level
+
+        const sample = document.createElement('div')
+        sample.className = 'contrast-sample'
+        sample.style.color = text.value
+        sample.textContent = 'Sample'
+
+        cell.appendChild(ratioEl)
+        cell.appendChild(badge)
+        cell.appendChild(sample)
+        grid.appendChild(cell)
+      })
+    })
+  }
+
+  // ── Chapter 2: Text Tier Cards ───────────────────────
+
+  const tierData = [
+    {
+      token: '--ink',
+      opacity: '0.92',
+      stars: '\u2605\u2605\u2605',
+      safe: ['Everything: body, headings, links, buttons, labels'],
+      unsafe: [],
+      specimenCorrect: { text: 'Hero headline at 35px', style: 'font-size: var(--type-3xl); color: var(--ink); font-weight: var(--weight-thin);' },
+      specimenIncorrect: null
+    },
+    {
+      token: '--text-primary',
+      opacity: '0.87',
+      stars: '\u2605\u2605\u2605',
+      safe: ['Everything: headings, emphasis, interactive labels, nav items'],
+      unsafe: [],
+      specimenCorrect: { text: 'Section Title', style: 'font-size: var(--type-xl); color: var(--text-primary); font-weight: var(--weight-light);' },
+      specimenIncorrect: null
+    },
+    {
+      token: '--text-secondary',
+      opacity: '0.60',
+      stars: '\u2605\u2605\u2605',
+      safe: ['Everything: body copy, descriptions, paragraphs, secondary labels'],
+      unsafe: [],
+      specimenCorrect: { text: 'Body copy text at standard size. Readable across all contexts.', style: 'font-size: var(--type-base); color: var(--text-secondary);' },
+      specimenIncorrect: null
+    },
+    {
+      token: '--text-tertiary',
+      opacity: '0.32',
+      stars: '\u2605\u2605',
+      safe: [
+        'Large text (\u226518px or \u226514px bold)',
+        'Mono labels at --type-xs uppercase',
+        'Timestamps, metadata, captions at large size'
+      ],
+      unsafe: [
+        'Body copy at --type-base',
+        'Links or interactive text',
+        'Button labels',
+        'Any small informational text'
+      ],
+      specimenCorrect: { text: 'METADATA LABEL', style: 'font-family: var(--font-mono); font-size: var(--type-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary);' },
+      specimenIncorrect: { text: 'Do not use for body copy at this size.', style: 'font-size: var(--type-base); color: var(--text-tertiary);' }
+    },
+    {
+      token: '--text-ghost',
+      opacity: '0.14',
+      stars: '\u2605',
+      safe: [
+        'Decorative elements (with aria-hidden="true")',
+        'Chapter numbers, divider accents',
+        'Background texture text'
+      ],
+      unsafe: [
+        'Any informational text',
+        'Labels, descriptions, instructions',
+        'Interactive elements',
+        'Anything a user needs to read'
+      ],
+      specimenCorrect: { text: '01', style: 'font-size: var(--type-3xl); color: var(--text-ghost); font-weight: var(--weight-thin);', ariaHidden: true },
+      specimenIncorrect: { text: 'Error: this text is unreadable as a label.', style: 'font-size: var(--type-base); color: var(--text-ghost);' }
+    },
+    {
+      token: '--text-invisible',
+      opacity: '0.07',
+      stars: '\u2605',
+      safe: [
+        'Purely atmospheric / watermark',
+        'Background pattern text (aria-hidden="true")'
+      ],
+      unsafe: [
+        'Any text a user needs to read',
+        'Any interactive element',
+        'Any label or description',
+        'Any informational content'
+      ],
+      specimenCorrect: { text: 'WATERMARK', style: 'font-size: var(--type-3xl); color: var(--text-invisible); font-weight: var(--weight-bold); letter-spacing: 0.1em;', ariaHidden: true },
+      specimenIncorrect: { text: 'Completely invisible as readable text.', style: 'font-size: var(--type-base); color: var(--text-invisible);' }
+    }
+  ]
+
+  function buildTierCards() {
+    const container = document.getElementById('tierCards')
+
+    tierData.forEach(function (tier) {
+      const card = document.createElement('div')
+      card.className = 'tier-card'
+
+      // Header
+      let headerHTML = '<div class="tier-card-header">'
+      headerHTML += '<span class="tier-token">' + tier.token + '</span>'
+      headerHTML += '<span class="tier-opacity">opacity ' + tier.opacity + '</span>'
+      headerHTML += '<span class="tier-stars">' + tier.stars + '</span>'
+      headerHTML += '</div>'
+
+      // Columns
+      let columnsHTML = '<div class="tier-columns">'
+
+      // Safe column
+      columnsHTML += '<div>'
+      columnsHTML += '<div class="tier-label">Safe for</div>'
+      columnsHTML += '<ul class="tier-list safe">'
+      if (tier.safe.length === 0) {
+        columnsHTML += '<li>No restrictions</li>'
+      } else {
+        tier.safe.forEach(function (item) {
+          columnsHTML += '<li>' + item + '</li>'
+        })
+      }
+      columnsHTML += '</ul></div>'
+
+      // Unsafe column
+      columnsHTML += '<div>'
+      columnsHTML += '<div class="tier-label">Not safe for</div>'
+      columnsHTML += '<ul class="tier-list unsafe">'
+      if (tier.unsafe.length === 0) {
+        columnsHTML += '<li>\u2014</li>'
+      } else {
+        tier.unsafe.forEach(function (item) {
+          columnsHTML += '<li>' + item + '</li>'
+        })
+      }
+      columnsHTML += '</ul></div>'
+
+      columnsHTML += '</div>'
+
+      // Specimens
+      let specimensHTML = '<div class="tier-specimens">'
+
+      if (tier.specimenCorrect) {
+        specimensHTML += '<div class="specimen">'
+        specimensHTML += '<div class="specimen-label"><span class="icon-correct">\u2713</span> Correct usage</div>'
+        const ariaAttr = tier.specimenCorrect.ariaHidden ? ' aria-hidden="true"' : ''
+        specimensHTML += '<div style="' + tier.specimenCorrect.style + '"' + ariaAttr + '>' + tier.specimenCorrect.text + '</div>'
+        specimensHTML += '</div>'
+      }
+
+      if (tier.specimenIncorrect) {
+        specimensHTML += '<div class="specimen">'
+        specimensHTML += '<div class="specimen-label"><span class="icon-incorrect">\u26A0</span> Incorrect usage</div>'
+        specimensHTML += '<div style="' + tier.specimenIncorrect.style + '">' + tier.specimenIncorrect.text + '</div>'
+        specimensHTML += '</div>'
+      } else if (tier.specimenCorrect) {
+        // Fill space for tiers with no incorrect example
+        specimensHTML += '<div></div>'
+      }
+
+      specimensHTML += '</div>'
+
+      card.innerHTML = headerHTML + columnsHTML + specimensHTML
+      container.appendChild(card)
+    })
+  }
+
+  // ── Chapter 3: Focus Ring Specimens ──────────────────
+
+  function buildFocusRings() {
+    const grid = document.getElementById('focusRingGrid')
+    const backgrounds = [
+      { name: '--bg-base', value: '#141414', label: 'base' },
+      { name: '--bg-inset', value: '#111111', label: 'inset' },
+      { name: '--bg-elevated', value: '#1c1c1c', label: 'elevated' },
+      { name: '--bg-overlay', value: '#202020', label: 'overlay' }
+    ]
+
+    backgrounds.forEach(function (bg) {
+      const specimen = document.createElement('div')
+      specimen.className = 'focus-ring-specimen'
+      specimen.style.backgroundColor = bg.value
+
+      const label = document.createElement('div')
+      label.className = 'bg-label'
+      label.textContent = bg.label
+
+      const btn = document.createElement('button')
+      btn.className = 'focus-demo-btn'
+      btn.textContent = 'Focus me'
+      btn.style.setProperty('--state-focus-ring',
+        '0 0 0 2px ' + bg.value + ', 0 0 0 4px rgba(255, 255, 255, 0.16)')
+      btn.style.boxShadow = '0 0 0 2px ' + bg.value + ', 0 0 0 4px rgba(255, 255, 255, 0.16)'
+
+      specimen.appendChild(label)
+      specimen.appendChild(btn)
+      grid.appendChild(specimen)
+    })
+  }
+
+  // ── Chapter 4: Semantic Color Accessibility ──────────
+
+  function buildSemanticColors() {
+    const grid = document.getElementById('semanticGrid')
+    const checkBgs = [
+      { name: 'base', value: '#141414' },
+      { name: 'raised', value: '#181818' }
+    ]
+
+    semanticColors.forEach(function (color) {
+      const card = document.createElement('div')
+      card.className = 'semantic-card'
+
+      const fgParsed = parseColor(color.value)
+
+      // Determine text color for swatch (dark text if light color)
+      const lum = relativeLuminance(fgParsed)
+      const swatchTextColor = lum > 0.4 ? '#141414' : 'rgba(255,255,255,0.92)'
+
+      const swatch = document.createElement('div')
+      swatch.className = 'semantic-swatch'
+      swatch.style.backgroundColor = color.value
+      swatch.style.color = swatchTextColor
+      swatch.textContent = color.name
+
+      const name = document.createElement('div')
+      name.className = 'semantic-name'
+      name.style.color = color.value
+      name.textContent = '--' + color.name
+
+      const ratios = document.createElement('div')
+      ratios.className = 'semantic-ratios'
+
+      checkBgs.forEach(function (bg) {
+        const bgParsed = parseColor(bg.value)
+        const ratio = contrastRatio(fgParsed, bgParsed)
+        const level = wcagLevel(ratio)
+
+        const row = document.createElement('div')
+        row.className = 'semantic-ratio-row'
+
+        const bgLabel = document.createElement('span')
+        bgLabel.className = 'semantic-ratio-bg'
+        bgLabel.textContent = 'on ' + bg.name
+
+        const value = document.createElement('span')
+        value.className = 'semantic-ratio-value'
+        value.textContent = ratio.toFixed(2)
+
+        const badge = document.createElement('span')
+        badge.className = 'contrast-badge ' + badgeClass(level)
+        badge.style.fontSize = '8px'
+        badge.style.padding = '1px 6px'
+        badge.textContent = level
+
+        row.appendChild(bgLabel)
+        row.appendChild(value)
+        row.appendChild(badge)
+        ratios.appendChild(row)
+      })
+
+      card.appendChild(swatch)
+      card.appendChild(name)
+      card.appendChild(ratios)
+      grid.appendChild(card)
+    })
+  }
+
+  // ── Initialize ───────────────────────────────────────
+
+  buildContrastGrid()
+  buildTierCards()
+  buildFocusRings()
+  buildSemanticColors()
+
+})()
+</script>
+
+</body>
+</html>

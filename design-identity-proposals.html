@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Identity — Proposed Expansions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════════════════
+           PROPOSAL PAGE — Built in the Design Identity itself
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-void: #000000;
+            --bg-deep: #050505;
+            --bg-surface: #0a0a0a;
+            --bg-elevated: #111111;
+            --bg-raised: #161616;
+
+            --border-subtle: #1a1a1a;
+            --border-medium: #252525;
+            --border-strong: #333333;
+
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #787878;
+            --text-dim: #505050;
+            --text-ghost: #303030;
+
+            --accent-sage: #c8e6d9;
+            --accent-sage-dim: rgba(200, 230, 217, 0.15);
+            --accent-indigo: #6366F1;
+            --accent-teal: #14B8A6;
+            --accent-gold: #FACC15;
+            --accent-rose: #EC4899;
+            --accent-warm: #c9a87c;
+
+            --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            font-weight: 300;
+            background: var(--bg-void);
+            color: var(--text-secondary);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        ::selection {
+            background: rgba(200, 230, 217, 0.2);
+            color: var(--text-primary);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-medium); }
+
+        /* ── Scroll Progress (PROPOSAL A — live demo) ── */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            z-index: 1000;
+            background: var(--border-subtle);
+        }
+        .scroll-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-sage);
+            transition: width 50ms linear;
+        }
+
+        /* ── SVG Grain Overlay (PROPOSAL B — live demo) ── */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.035;
+            mix-blend-mode: overlay;
+        }
+
+        /* ── Layout ── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(200, 230, 217, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 20%, rgba(255, 255, 255, 0.01) 0%, transparent 60%);
+            pointer-events: none;
+            transition: background 300ms ease;
+        }
+
+        .hero-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 0.2s forwards;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            text-align: center;
+            line-height: 1.15;
+            opacity: 0;
+            animation: fadeInUp 1s var(--ease-out-expo) 0.4s forwards;
+        }
+
+        .hero-sub {
+            max-width: 560px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 300;
+            color: var(--text-tertiary);
+            line-height: 1.8;
+            margin-top: 1.5rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 0.8s forwards;
+        }
+
+        .hero-count {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+            margin-top: 2rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1.2s forwards;
+        }
+
+        /* ── Layer Sections ── */
+        .layer {
+            padding: 4rem 0 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .layer-header {
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .layer-num {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.2em;
+        }
+
+        .layer-name {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent-sage);
+        }
+
+        .layer-title {
+            font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .layer-desc {
+            color: var(--text-tertiary);
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        /* ── Proposal Cards ── */
+        .proposals {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .proposal {
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-out-expo);
+        }
+
+        .proposal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .proposal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            background: var(--bg-deep);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .proposal-id {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent-sage);
+        }
+
+        .proposal-tag {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            padding: 3px 8px;
+            border: 1px solid var(--border-medium);
+            border-radius: 999px;
+        }
+
+        .proposal-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 280px;
+        }
+
+        @media (max-width: 768px) {
+            .proposal-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .proposal-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        @media (max-width: 768px) {
+            .proposal-info {
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+        }
+
+        .proposal-name {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            margin-bottom: 0.75rem;
+        }
+
+        .proposal-desc {
+            font-size: 0.88rem;
+            color: var(--text-tertiary);
+            line-height: 1.75;
+            margin-bottom: 1rem;
+        }
+
+        .proposal-tech {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            line-height: 1.8;
+        }
+
+        .proposal-specimen {
+            position: relative;
+            background: var(--bg-surface);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           LIVE SPECIMENS — Each proposal demonstrated
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        /* ── A: Grain Specimen ── */
+        .grain-specimen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .grain-specimen .grain-demo {
+            width: 200px;
+            height: 120px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grain-specimen .grain-demo::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+            opacity: 0.4;
+            mix-blend-mode: overlay;
+        }
+
+        .grain-specimen .grain-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+        }
+
+        .grain-specimen .no-grain {
+            width: 200px;
+            height: 120px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+        }
+
+        .grain-compare {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .grain-compare-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-ghost);
+            text-align: center;
+            margin-top: 0.5rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ── B: Mouse-Responsive Hero Specimen ── */
+        .mouse-specimen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .mouse-specimen .mouse-glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200, 230, 217, 0.08) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            transition: left 200ms ease, top 200ms ease;
+            left: 50%;
+            top: 50%;
+        }
+
+        .mouse-specimen .mouse-label {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+        }
+
+        .mouse-specimen .crosshair-mark {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--text-ghost);
+        }
+        .mouse-specimen .crosshair-mark:nth-child(2) { top: 1rem; left: 1rem; }
+        .mouse-specimen .crosshair-mark:nth-child(3) { top: 1rem; right: 1rem; }
+        .mouse-specimen .crosshair-mark:nth-child(4) { bottom: 2.5rem; left: 1rem; }
+        .mouse-specimen .crosshair-mark:nth-child(5) { bottom: 2.5rem; right: 1rem; }
+
+        /* ── C: Scroll Progress Specimen (uses the actual scroll bar at top) ── */
+        .scroll-specimen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .scroll-specimen .mini-page {
+            width: 140px;
+            height: 180px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-medium);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scroll-specimen .mini-progress {
+            width: 100%;
+            height: 2px;
+            background: var(--border-subtle);
+        }
+
+        .scroll-specimen .mini-progress-fill {
+            height: 100%;
+            width: 35%;
+            background: var(--accent-sage);
+            animation: progressSweep 3s ease-in-out infinite;
+        }
+
+        @keyframes progressSweep {
+            0% { width: 0%; }
+            50% { width: 100%; }
+            100% { width: 0%; }
+        }
+
+        .scroll-specimen .mini-sections {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .scroll-specimen .mini-section {
+            height: 24px;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+        }
+
+        /* ── D: Ambient Particles Specimen ── */
+        .particles-specimen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .particles-specimen canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particles-specimen .particle-label {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        /* ── E: Perspective Divider Specimen ── */
+        .perspective-specimen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .perspective-grid {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(200, 230, 217, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 230, 217, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+            transform: perspective(500px) rotateX(55deg);
+            transform-origin: center bottom;
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%);
+        }
+
+        .perspective-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .perspective-content .pc-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ── F: Component Gallery Specimen ── */
+        .component-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .comp-mode-box {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-radius: 4px;
+        }
+
+        .comp-mode-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .comp-btn {
+            padding: 6px 14px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .comp-input {
+            padding: 6px 10px;
+            border: 1px solid;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            background: transparent;
+            outline: none;
+        }
+
+        .comp-toggle {
+            width: 32px;
+            height: 16px;
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+            transition: background 200ms ease;
+        }
+
+        .comp-toggle::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 200ms var(--ease-spring);
+        }
+
+        .comp-toggle.on::after {
+            transform: translateX(16px);
+        }
+
+        /* Mode A styling */
+        .comp-mode-box.mode-a {
+            background: #0a0a0a;
+        }
+        .comp-mode-box.mode-a .comp-mode-label { color: #505050; }
+        .comp-mode-box.mode-a .comp-btn {
+            background: transparent;
+            color: #c8e6d9;
+            border-color: #252525;
+        }
+        .comp-mode-box.mode-a .comp-btn:hover {
+            background: rgba(200, 230, 217, 0.08);
+            border-color: #c8e6d9;
+        }
+        .comp-mode-box.mode-a .comp-input {
+            color: #b0b0b0;
+            border-color: #1a1a1a;
+        }
+        .comp-mode-box.mode-a .comp-input::placeholder { color: #505050; }
+        .comp-mode-box.mode-a .comp-input:focus { border-color: #c8e6d9; }
+        .comp-mode-box.mode-a .comp-toggle {
+            background: #1a1a1a;
+        }
+        .comp-mode-box.mode-a .comp-toggle::after { background: #505050; }
+        .comp-mode-box.mode-a .comp-toggle.on { background: rgba(200, 230, 217, 0.2); }
+        .comp-mode-box.mode-a .comp-toggle.on::after { background: #c8e6d9; }
+
+        /* Mode B styling */
+        .comp-mode-box.mode-b {
+            background: #FAF8F5;
+            border-color: #E5E5E7;
+        }
+        .comp-mode-box.mode-b .comp-mode-label { color: #8A8580; }
+        .comp-mode-box.mode-b .comp-btn {
+            background: transparent;
+            color: #3D5A80;
+            border-color: #D5D0C8;
+        }
+        .comp-mode-box.mode-b .comp-btn:hover {
+            background: rgba(61, 90, 128, 0.06);
+            border-color: #3D5A80;
+        }
+        .comp-mode-box.mode-b .comp-input {
+            color: #1A1918;
+            border-color: #E5E5E7;
+        }
+        .comp-mode-box.mode-b .comp-input::placeholder { color: #B5B0A8; }
+        .comp-mode-box.mode-b .comp-input:focus { border-color: #3D5A80; }
+        .comp-mode-box.mode-b .comp-toggle {
+            background: #E8E4DD;
+        }
+        .comp-mode-box.mode-b .comp-toggle::after { background: #C2BDB5; }
+        .comp-mode-box.mode-b .comp-toggle.on { background: rgba(61, 90, 128, 0.2); }
+        .comp-mode-box.mode-b .comp-toggle.on::after { background: #3D5A80; }
+
+        /* Mode C styling */
+        .comp-mode-box.mode-c {
+            background: #000000;
+        }
+        .comp-mode-box.mode-c .comp-mode-label { color: #605c56; }
+        .comp-mode-box.mode-c .comp-btn {
+            background: transparent;
+            color: #c9a87c;
+            border-color: #282828;
+        }
+        .comp-mode-box.mode-c .comp-btn:hover {
+            background: rgba(201, 168, 124, 0.06);
+            border-color: #c9a87c;
+        }
+        .comp-mode-box.mode-c .comp-input {
+            color: #b8b2aa;
+            border-color: #1a1a1a;
+        }
+        .comp-mode-box.mode-c .comp-input::placeholder { color: #403d39; }
+        .comp-mode-box.mode-c .comp-input:focus { border-color: #c9a87c; }
+        .comp-mode-box.mode-c .comp-toggle {
+            background: #1a1a1a;
+        }
+        .comp-mode-box.mode-c .comp-toggle::after { background: #403d39; }
+        .comp-mode-box.mode-c .comp-toggle.on { background: rgba(201, 168, 124, 0.15); }
+        .comp-mode-box.mode-c .comp-toggle.on::after { background: #c9a87c; }
+
+        /* Mode D styling */
+        .comp-mode-box.mode-d {
+            background: #050508;
+            border-color: rgba(99, 102, 241, 0.15);
+        }
+        .comp-mode-box.mode-d .comp-mode-label { color: rgba(255,255,255,0.25); }
+        .comp-mode-box.mode-d .comp-btn {
+            background: transparent;
+            color: #6366F1;
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+        .comp-mode-box.mode-d .comp-btn:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: #6366F1;
+        }
+        .comp-mode-box.mode-d .comp-input {
+            color: rgba(255,255,255,0.7);
+            border-color: rgba(255,255,255,0.06);
+        }
+        .comp-mode-box.mode-d .comp-input::placeholder { color: rgba(255,255,255,0.2); }
+        .comp-mode-box.mode-d .comp-input:focus { border-color: #6366F1; }
+        .comp-mode-box.mode-d .comp-toggle {
+            background: rgba(255,255,255,0.06);
+        }
+        .comp-mode-box.mode-d .comp-toggle::after { background: rgba(255,255,255,0.2); }
+        .comp-mode-box.mode-d .comp-toggle.on { background: rgba(99, 102, 241, 0.2); }
+        .comp-mode-box.mode-d .comp-toggle.on::after { background: #6366F1; }
+
+        /* ── G: Glass & Material Specimen ── */
+        .glass-specimen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 30% 40%, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
+                #050508;
+        }
+
+        .glass-panel {
+            position: absolute;
+            background: rgba(8, 8, 12, 0.6);
+            backdrop-filter: blur(24px) saturate(1.4);
+            -webkit-backdrop-filter: blur(24px) saturate(1.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 16px;
+            transition: transform 300ms ease;
+        }
+
+        .glass-panel-1 {
+            width: 180px;
+            height: 100px;
+            top: 20%;
+            left: 10%;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .glass-panel-2 {
+            width: 160px;
+            height: 80px;
+            top: 40%;
+            left: 45%;
+            backdrop-filter: blur(32px) saturate(1.8);
+            -webkit-backdrop-filter: blur(32px) saturate(1.8);
+        }
+        .glass-panel-3 {
+            width: 140px;
+            height: 90px;
+            top: 15%;
+            right: 10%;
+            backdrop-filter: blur(48px) saturate(2);
+            -webkit-backdrop-filter: blur(48px) saturate(2);
+            background: rgba(8, 8, 12, 0.4);
+        }
+
+        .glass-panel .gp-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .glass-panel .gp-value {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.6;
+        }
+
+        .glass-info {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: rgba(255,255,255,0.2);
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+        }
+
+        /* ── H: Shadow & Elevation Specimen ── */
+        .elevation-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .elevation-card {
+            width: 72px;
+            height: 72px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: box-shadow 300ms ease, transform 200ms ease;
+        }
+
+        .elevation-card .elev-num {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 300;
+            color: var(--text-tertiary);
+        }
+
+        .elevation-card .elev-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text-ghost);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .elev-0 { box-shadow: none; }
+        .elev-1 { box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .elev-2 { box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .elev-3 { box-shadow: 0 8px 24px rgba(0,0,0,0.4); transform: translateY(-2px); }
+        .elev-4 { box-shadow: 0 16px 48px rgba(0,0,0,0.5); transform: translateY(-4px); }
+
+        /* ── I: Data Viz Specimen ── */
+        .dataviz-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .dataviz-mini {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 12px;
+            position: relative;
+        }
+
+        .dataviz-mini .dv-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .dataviz-mini svg {
+            width: 100%;
+            height: 60px;
+        }
+
+        /* ── J: State Gallery Specimen ── */
+        .states-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1rem;
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .state-card {
+            flex: 1;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 120px;
+        }
+
+        .state-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .state-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .state-default .state-icon { background: var(--bg-elevated); border: 1px solid var(--border-medium); color: var(--text-dim); }
+        .state-loading .state-icon {
+            background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border-medium) 50%, var(--bg-elevated) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+        }
+        .state-empty .state-icon { background: transparent; border: 1px dashed var(--border-medium); color: var(--text-ghost); }
+        .state-error .state-icon { background: rgba(154, 74, 74, 0.15); border: 1px solid rgba(154, 74, 74, 0.3); color: #9a4a4a; }
+        .state-success .state-icon { background: rgba(200, 230, 217, 0.1); border: 1px solid rgba(200, 230, 217, 0.2); color: var(--accent-sage); }
+
+        /* ── K: Mode Switcher Specimen ── */
+        .switcher-specimen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            transition: background 500ms ease;
+        }
+
+        .switcher-demo-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .switcher-btn {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border: 1px solid var(--border-medium);
+            background: transparent;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 200ms ease;
+            letter-spacing: 0.1em;
+        }
+
+        .switcher-btn:first-child { border-radius: 4px 0 0 4px; }
+        .switcher-btn:last-child { border-radius: 0 4px 4px 0; }
+        .switcher-btn + .switcher-btn { border-left: none; }
+
+        .switcher-btn.active {
+            background: var(--accent-sage);
+            border-color: var(--accent-sage);
+            color: #000;
+        }
+
+        .switcher-demo-panel {
+            width: 200px;
+            height: 100px;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            padding: 12px;
+            transition: all 500ms ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .switcher-demo-title {
+            font-size: 13px;
+            font-weight: 400;
+            transition: color 500ms ease;
+        }
+
+        .switcher-demo-text {
+            font-size: 11px;
+            font-weight: 300;
+            transition: color 500ms ease;
+        }
+
+        .switcher-demo-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            transition: background 500ms ease;
+        }
+
+        /* ── L: Token Clipboard Specimen ── */
+        .clipboard-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .token-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 150ms ease;
+        }
+
+        .token-row:hover {
+            background: var(--bg-elevated);
+        }
+
+        .token-row:hover .token-copy {
+            opacity: 1;
+        }
+
+        .token-swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid var(--border-medium);
+            flex-shrink: 0;
+        }
+
+        .token-var {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .token-val {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .token-copy {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--accent-sage);
+            opacity: 0;
+            transition: opacity 150ms ease;
+            letter-spacing: 0.1em;
+        }
+
+        /* ── M: Typography Tester Specimen ── */
+        .typo-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .typo-input {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-medium);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .typo-input:focus {
+            border-color: var(--accent-sage);
+        }
+
+        .typo-previews {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow: hidden;
+        }
+
+        .typo-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .typo-role {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            min-width: 50px;
+            flex-shrink: 0;
+        }
+
+        .typo-preview-display {
+            font-family: var(--font-sans);
+            font-size: 20px;
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .typo-preview-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .typo-preview-body {
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 300;
+            color: var(--text-secondary);
+        }
+
+        .typo-preview-mono {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 300;
+            color: var(--text-secondary);
+        }
+
+        .typo-preview-serif {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 300;
+            font-style: italic;
+            color: var(--accent-warm);
+        }
+
+        /* ── N: Easing Playground Specimen ── */
+        .easing-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .easing-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .easing-name {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            min-width: 60px;
+            text-transform: uppercase;
+        }
+
+        .easing-track {
+            flex: 1;
+            height: 24px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .easing-ball {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-sage);
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            animation-duration: 2s;
+            animation-iteration-count: infinite;
+            animation-direction: alternate;
+        }
+
+        .easing-ball.ease-entrance {
+            animation-name: easeBounceTrack;
+            animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .easing-ball.ease-ambient {
+            animation-name: easeBounceTrack;
+            animation-timing-function: ease-in-out;
+            background: var(--accent-indigo);
+        }
+
+        .easing-ball.ease-spring {
+            animation-name: easeBounceTrack;
+            animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: var(--accent-gold);
+        }
+
+        @keyframes easeBounceTrack {
+            from { left: 4px; }
+            to { left: calc(100% - 20px); }
+        }
+
+        .easing-curve {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-ghost);
+        }
+
+        /* ── O: Generative Textures Specimen ── */
+        .textures-specimen {
+            width: 100%;
+            height: 100%;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .texture-tile {
+            border-radius: 4px;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+            min-height: 80px;
+        }
+
+        .texture-tile .tx-label {
+            position: absolute;
+            bottom: 4px;
+            left: 6px;
+            font-family: var(--font-mono);
+            font-size: 7px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            z-index: 1;
+        }
+
+        .tx-dots {
+            background:
+                radial-gradient(circle, var(--text-ghost) 1px, transparent 1px);
+            background-size: 12px 12px;
+        }
+
+        .tx-crosshatch {
+            background:
+                linear-gradient(45deg, var(--border-subtle) 1px, transparent 1px),
+                linear-gradient(-45deg, var(--border-subtle) 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+
+        .tx-scanlines {
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255,255,255,0.02) 2px,
+                rgba(255,255,255,0.02) 4px
+            );
+        }
+
+        .tx-grid {
+            background:
+                linear-gradient(var(--border-subtle) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        .tx-radial {
+            background: repeating-radial-gradient(
+                circle at center,
+                transparent 0px,
+                transparent 8px,
+                var(--border-subtle) 8px,
+                var(--border-subtle) 9px
+            );
+        }
+
+        .tx-noise {
+            background: var(--bg-surface);
+            position: relative;
+        }
+
+        .tx-noise::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           KEYFRAMES
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ── Footer ── */
+        .footer {
+            padding: 3rem 0;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .footer-text {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .proposal-body { grid-template-columns: 1fr; }
+            .component-specimen { grid-template-columns: 1fr; }
+            .dataviz-specimen { grid-template-columns: 1fr; }
+            .textures-specimen { grid-template-columns: repeat(2, 1fr); }
+            .states-specimen { flex-wrap: wrap; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Scroll Progress (live demo of Proposal D) -->
+    <div class="scroll-progress">
+        <div class="scroll-progress-bar" id="scrollBar"></div>
+    </div>
+
+    <!-- SVG Grain Overlay (live demo of Proposal A) -->
+    <svg class="grain-overlay" aria-hidden="true">
+        <filter id="grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/>
+        </filter>
+        <rect width="100%" height="100%" filter="url(#grain)"/>
+    </svg>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         HERO
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="hero" id="hero">
+        <div class="hero-label">Proposed Expansions</div>
+        <h1 class="hero-title">Design Identity<br>Evolution</h1>
+        <p class="hero-sub">
+            17 proposed additions across 4 layers — from atmospheric enhancements
+            to interactive utilities. Each one demonstrated live below.
+        </p>
+        <div class="hero-count">17 proposals &middot; 4 layers &middot; 1 identity</div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LAYER 1: ATMOSPHERIC ENHANCEMENT
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="layer">
+        <div class="container">
+            <div class="layer-header">
+                <span class="layer-num">LAYER</span>
+                <span class="layer-name">01 &mdash; Atmospheric Enhancement</span>
+            </div>
+            <h2 class="layer-title">Make what exists feel alive</h2>
+            <p class="layer-desc">Subtle effects that give the page atmosphere and presence without changing structure. The void becomes aware.</p>
+
+            <div class="proposals">
+                <!-- A: SVG Noise Grain -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">A &mdash; SVG Noise Grain Overlay</span>
+                        <span class="proposal-tag">CSS + SVG Filter</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Film Grain Texture</div>
+                            <p class="proposal-desc">A barely-visible noise layer over the entire page via <code style="font-family:var(--font-mono);font-size:0.85em;color:var(--accent-sage)">&lt;feTurbulence&gt;</code>. Adds analog warmth to pure CSS surfaces. Near-invisible at 1x — noticeable at 200% zoom.</p>
+                            <div class="proposal-tech">SVG feTurbulence filter<br>mix-blend-mode: overlay<br>opacity: 0.035<br><br>Already active on this page &uarr;</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="grain-specimen">
+                                <div class="grain-compare">
+                                    <div>
+                                        <div class="no-grain"></div>
+                                        <div class="grain-compare-label">Without</div>
+                                    </div>
+                                    <div>
+                                        <div class="grain-demo"></div>
+                                        <div class="grain-compare-label">With grain</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B: Mouse-Responsive Hero -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">B &mdash; Mouse-Responsive Hero</span>
+                        <span class="proposal-tag">JS + CSS Custom Props</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">The Void Responds</div>
+                            <p class="proposal-desc">Atmospheric radial gradients follow the cursor position with low-intensity parallax. The darkness is aware of your presence. Move your mouse in the specimen.</p>
+                            <div class="proposal-tech">mousemove → CSS custom properties<br>Radial gradient follows cursor<br>20-30px max shift<br>transition: 200ms ease</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="mouse-specimen" id="mouseSpecimen">
+                                <div class="mouse-glow" id="mouseGlow"></div>
+                                <span class="crosshair-mark">+</span>
+                                <span class="crosshair-mark">+</span>
+                                <span class="crosshair-mark">+</span>
+                                <span class="crosshair-mark">+</span>
+                                <div class="mouse-label">Move cursor to interact</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C: Scroll Progress -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">C &mdash; Scroll Progress Indicator</span>
+                        <span class="proposal-tag">CSS / JS</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Reading Position</div>
+                            <p class="proposal-desc">A 2px sage-colored line at the top of the viewport that fills as you scroll. Already active on this page — look at the very top.</p>
+                            <div class="proposal-tech">Fixed position, width tracks scroll%<br>Background: var(--accent-sage)<br>Height: 2px<br>Can be pure CSS with scroll-timeline</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="scroll-specimen">
+                                <div class="mini-page">
+                                    <div class="mini-progress"><div class="mini-progress-fill"></div></div>
+                                    <div class="mini-sections">
+                                        <div class="mini-section"></div>
+                                        <div class="mini-section"></div>
+                                        <div class="mini-section"></div>
+                                        <div class="mini-section"></div>
+                                        <div class="mini-section"></div>
+                                        <div class="mini-section"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- D: Ambient Particles -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">D &mdash; Ambient Background Particles</span>
+                        <span class="proposal-tag">Canvas API</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Dust in Light</div>
+                            <p class="proposal-desc">30-40 barely-visible particles drifting slowly behind the page. Opacity 0.03-0.05. Like dust floating in a beam of light. Atmosphere, not spectacle.</p>
+                            <div class="proposal-tech">Canvas element, pointer-events: none<br>requestAnimationFrame loop<br>~30 particles, random drift velocity<br>Subtle breathing opacity</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="particles-specimen">
+                                <canvas id="particleCanvas"></canvas>
+                                <div class="particle-label">30 particles &middot; opacity 0.04</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E: Perspective Grid Dividers -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">E &mdash; Perspective Grid Dividers</span>
+                        <span class="proposal-tag">CSS Transform</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Depth Between Sections</div>
+                            <p class="proposal-desc">Vanishing-point perspective grids between major sections, creating spatial depth. Borrowed from Mode D's immersive aesthetic, applied structurally.</p>
+                            <div class="proposal-tech">CSS perspective() + rotateX()<br>Linear gradient grid lines<br>mask-image fade to transparent<br>Sage-tinted at 0.04 opacity</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="perspective-specimen">
+                                <div class="perspective-grid"></div>
+                                <div class="perspective-content">
+                                    <div class="pc-label">Section divider specimen</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LAYER 2: NEW INTERACTIVE SECTIONS
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="layer">
+        <div class="container">
+            <div class="layer-header">
+                <span class="layer-num">LAYER</span>
+                <span class="layer-name">02 &mdash; New Interactive Sections</span>
+            </div>
+            <h2 class="layer-title">Prove the system works</h2>
+            <p class="layer-desc">New sections that demonstrate the identity as a functional design system, not just a collection of tokens.</p>
+
+            <div class="proposals">
+                <!-- F: Component Gallery -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">F &mdash; Component Gallery</span>
+                        <span class="proposal-tag">All 4 Modes</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Live Components &times; 4 Modes</div>
+                            <p class="proposal-desc">Buttons, inputs, toggles rendered simultaneously in all four modes. Interactive — hover, click, type. Proves the identity is a real system, not just theory.</p>
+                            <div class="proposal-tech">CSS-scoped per mode panel<br>Interactive elements (hover, focus, active)<br>Side-by-side comparison<br>Mode highlight toggle</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="component-specimen">
+                                <div class="comp-mode-box mode-a">
+                                    <div class="comp-mode-label">A &middot; Dark Tech</div>
+                                    <button class="comp-btn">Action</button>
+                                    <input class="comp-input" type="text" placeholder="Input...">
+                                    <div class="comp-toggle on" onclick="this.classList.toggle('on')"></div>
+                                </div>
+                                <div class="comp-mode-box mode-b">
+                                    <div class="comp-mode-label">B &middot; Light Pro</div>
+                                    <button class="comp-btn">Action</button>
+                                    <input class="comp-input" type="text" placeholder="Input...">
+                                    <div class="comp-toggle" onclick="this.classList.toggle('on')"></div>
+                                </div>
+                                <div class="comp-mode-box mode-c">
+                                    <div class="comp-mode-label">C &middot; Literary</div>
+                                    <button class="comp-btn">Action</button>
+                                    <input class="comp-input" type="text" placeholder="Input...">
+                                    <div class="comp-toggle on" onclick="this.classList.toggle('on')"></div>
+                                </div>
+                                <div class="comp-mode-box mode-d">
+                                    <div class="comp-mode-label">D &middot; Immersive</div>
+                                    <button class="comp-btn">Action</button>
+                                    <input class="comp-input" type="text" placeholder="Input...">
+                                    <div class="comp-toggle" onclick="this.classList.toggle('on')"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- G: Glass & Material -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">G &mdash; Glass &amp; Material System</span>
+                        <span class="proposal-tag">Backdrop-filter</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Layered Depth</div>
+                            <p class="proposal-desc">Glass morphism panels at different blur/saturation levels with mouse-responsive parallax. The Mode D aesthetic made tangible and interactive.</p>
+                            <div class="proposal-tech">backdrop-filter: blur() saturate()<br>3 depth levels (12px, 32px, 48px)<br>Mouse-responsive panel shift<br>Gradient background behind glass</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="glass-specimen" id="glassSpecimen">
+                                <div class="glass-panel glass-panel-1" data-depth="1">
+                                    <div class="gp-label">Level 1</div>
+                                    <div class="gp-value">blur(12px)<br>saturate(1.4)</div>
+                                </div>
+                                <div class="glass-panel glass-panel-2" data-depth="2">
+                                    <div class="gp-label">Level 2</div>
+                                    <div class="gp-value">blur(32px)<br>saturate(1.8)</div>
+                                </div>
+                                <div class="glass-panel glass-panel-3" data-depth="3">
+                                    <div class="gp-label">Level 3</div>
+                                    <div class="gp-value">blur(48px)<br>saturate(2.0)</div>
+                                </div>
+                                <div class="glass-info">Move cursor for parallax</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- H: Shadow & Elevation -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">H &mdash; Shadow &amp; Elevation</span>
+                        <span class="proposal-tag">Dynamic Shadows</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Spatial Relationship</div>
+                            <p class="proposal-desc">Five elevation levels from flat to floating. Shadows respond to cursor position — the light source follows you. Elevation as a spatial relationship, not just a CSS property.</p>
+                            <div class="proposal-tech">5 elevation levels (0-4)<br>Dynamic shadow based on cursor<br>Light-source follows mouse<br>Labeled with semantic usage</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="elevation-specimen" id="elevationSpecimen">
+                                <div class="elevation-card elev-0"><span class="elev-num">0</span><span class="elev-label">Flat</span></div>
+                                <div class="elevation-card elev-1"><span class="elev-num">1</span><span class="elev-label">Raised</span></div>
+                                <div class="elevation-card elev-2"><span class="elev-num">2</span><span class="elev-label">Card</span></div>
+                                <div class="elevation-card elev-3"><span class="elev-num">3</span><span class="elev-label">Modal</span></div>
+                                <div class="elevation-card elev-4"><span class="elev-num">4</span><span class="elev-label">Float</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- I: Data Viz Language -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">I &mdash; Data Visualization Language</span>
+                        <span class="proposal-tag">SVG</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Information Density</div>
+                            <p class="proposal-desc">Chart specimens in the dark technical palette — line, bar, sparkline, donut. Monospace axis labels, ghost grid lines, sage data strokes. The identity extends to data-dense contexts.</p>
+                            <div class="proposal-tech">Pure SVG (no library)<br>Monospace axis labels<br>Ghost-colored gridlines<br>Sage accent for data strokes</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="dataviz-specimen">
+                                <div class="dataviz-mini">
+                                    <div class="dv-label">Line</div>
+                                    <svg viewBox="0 0 200 60">
+                                        <line x1="0" y1="55" x2="200" y2="55" stroke="#1a1a1a" stroke-width="1"/>
+                                        <line x1="0" y1="35" x2="200" y2="35" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,4"/>
+                                        <line x1="0" y1="15" x2="200" y2="15" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,4"/>
+                                        <polyline points="0,45 30,38 60,42 90,25 120,28 150,15 180,20 200,12" fill="none" stroke="#c8e6d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="150" cy="15" r="3" fill="#c8e6d9" opacity="0.8"/>
+                                    </svg>
+                                </div>
+                                <div class="dataviz-mini">
+                                    <div class="dv-label">Bar</div>
+                                    <svg viewBox="0 0 200 60">
+                                        <line x1="0" y1="55" x2="200" y2="55" stroke="#1a1a1a" stroke-width="1"/>
+                                        <rect x="10" y="30" width="20" height="25" fill="#252525" rx="1"/>
+                                        <rect x="40" y="20" width="20" height="35" fill="#252525" rx="1"/>
+                                        <rect x="70" y="35" width="20" height="20" fill="#252525" rx="1"/>
+                                        <rect x="100" y="10" width="20" height="45" fill="#c8e6d9" opacity="0.6" rx="1"/>
+                                        <rect x="130" y="25" width="20" height="30" fill="#252525" rx="1"/>
+                                        <rect x="160" y="15" width="20" height="40" fill="#252525" rx="1"/>
+                                    </svg>
+                                </div>
+                                <div class="dataviz-mini">
+                                    <div class="dv-label">Sparkline</div>
+                                    <svg viewBox="0 0 200 60">
+                                        <polyline points="0,40 15,38 30,42 45,35 60,38 75,30 90,32 105,25 120,28 135,20 150,22 165,18 180,15 195,12" fill="none" stroke="#505050" stroke-width="1" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <div class="dataviz-mini">
+                                    <div class="dv-label">Donut</div>
+                                    <svg viewBox="0 0 60 60" style="width:60px;height:60px;margin:0 auto;display:block">
+                                        <circle cx="30" cy="30" r="22" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+                                        <circle cx="30" cy="30" r="22" fill="none" stroke="#c8e6d9" stroke-width="6" stroke-dasharray="97 41" stroke-dashoffset="0" stroke-linecap="round" opacity="0.7"/>
+                                        <circle cx="30" cy="30" r="22" fill="none" stroke="#3D5A80" stroke-width="6" stroke-dasharray="28 110" stroke-dashoffset="-97" stroke-linecap="round" opacity="0.7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- J: State Gallery -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">J &mdash; State Design Gallery</span>
+                        <span class="proposal-tag">All States</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Every State, Designed</div>
+                            <p class="proposal-desc">Default, Loading, Empty, Error, Success — each rendered live. The loading state shimmers. The error state glows red. The identity handles every state, not just the happy path.</p>
+                            <div class="proposal-tech">5 UI states as live specimens<br>Shimmer animation for loading<br>Dashed borders for empty<br>Semantic color per state</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="states-specimen">
+                                <div class="state-card state-default">
+                                    <div class="state-icon">&middot;</div>
+                                    <div class="state-label">Default</div>
+                                </div>
+                                <div class="state-card state-loading">
+                                    <div class="state-icon"></div>
+                                    <div class="state-label">Loading</div>
+                                </div>
+                                <div class="state-card state-empty">
+                                    <div class="state-icon">&mdash;</div>
+                                    <div class="state-label">Empty</div>
+                                </div>
+                                <div class="state-card state-error">
+                                    <div class="state-icon">&times;</div>
+                                    <div class="state-label">Error</div>
+                                </div>
+                                <div class="state-card state-success">
+                                    <div class="state-icon">&check;</div>
+                                    <div class="state-label">Success</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LAYER 3: UTILITY & INTERACTION
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="layer">
+        <div class="container">
+            <div class="layer-header">
+                <span class="layer-num">LAYER</span>
+                <span class="layer-name">03 &mdash; Utility &amp; Interaction</span>
+            </div>
+            <h2 class="layer-title">Make it useful</h2>
+            <p class="layer-desc">Interactive tools that make the identity page a working reference, not just inspiration.</p>
+
+            <div class="proposals">
+                <!-- K: Mode Switcher -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">K &mdash; Global Mode Switcher</span>
+                        <span class="proposal-tag">CSS Custom Props</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Transform the Frame</div>
+                            <p class="proposal-desc">Fixed floating control with A B C D buttons. Clicking one transforms the entire page chrome — background, text, borders — to that mode's palette. Specimens stay in their own mode. The ultimate proof that principles are constant, expression adapts.</p>
+                            <div class="proposal-tech">CSS custom property swap<br>Smooth transition (500ms)<br>Fixed position control<br>Only page chrome transforms</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="switcher-specimen" id="switcherSpecimen">
+                                <div class="switcher-demo-controls">
+                                    <button class="switcher-btn active" data-mode="a" onclick="switchMode('a')">A</button>
+                                    <button class="switcher-btn" data-mode="b" onclick="switchMode('b')">B</button>
+                                    <button class="switcher-btn" data-mode="c" onclick="switchMode('c')">C</button>
+                                    <button class="switcher-btn" data-mode="d" onclick="switchMode('d')">D</button>
+                                </div>
+                                <div class="switcher-demo-panel" id="switcherPanel" style="background:#0a0a0a;border-color:#252525">
+                                    <div class="switcher-demo-title" id="switcherTitle" style="color:#ffffff">Design Identity</div>
+                                    <div class="switcher-demo-text" id="switcherText" style="color:#787878">Same content, different expression</div>
+                                    <div class="switcher-demo-dot" id="switcherDot" style="background:#c8e6d9"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- L: Token Clipboard -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">L &mdash; Token Clipboard System</span>
+                        <span class="proposal-tag">Click to Copy</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Copy Any Token</div>
+                            <p class="proposal-desc">Every color swatch, spacing value, and easing curve becomes clickable. Click copies the CSS value to clipboard with a brief toast confirmation. Try clicking the tokens in the specimen.</p>
+                            <div class="proposal-tech">navigator.clipboard.writeText()<br>Hover reveals copy affordance<br>Toast notification on copy<br>Works on all token types</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="clipboard-specimen">
+                                <div class="token-row" onclick="copyToken('--bg-void: #000000')">
+                                    <div class="token-swatch" style="background:#000000"></div>
+                                    <span class="token-var">--bg-void</span>
+                                    <span class="token-val">#000000</span>
+                                    <span class="token-copy">COPY</span>
+                                </div>
+                                <div class="token-row" onclick="copyToken('--bg-surface: #0a0a0a')">
+                                    <div class="token-swatch" style="background:#0a0a0a"></div>
+                                    <span class="token-var">--bg-surface</span>
+                                    <span class="token-val">#0a0a0a</span>
+                                    <span class="token-copy">COPY</span>
+                                </div>
+                                <div class="token-row" onclick="copyToken('--accent-sage: #c8e6d9')">
+                                    <div class="token-swatch" style="background:#c8e6d9"></div>
+                                    <span class="token-var">--accent-sage</span>
+                                    <span class="token-val">#c8e6d9</span>
+                                    <span class="token-copy">COPY</span>
+                                </div>
+                                <div class="token-row" onclick="copyToken('--text-tertiary: #787878')">
+                                    <div class="token-swatch" style="background:#787878"></div>
+                                    <span class="token-var">--text-tertiary</span>
+                                    <span class="token-val">#787878</span>
+                                    <span class="token-copy">COPY</span>
+                                </div>
+                                <div class="token-row" onclick="copyToken('--border-medium: #252525')">
+                                    <div class="token-swatch" style="background:#252525"></div>
+                                    <span class="token-var">--border-medium</span>
+                                    <span class="token-val">#252525</span>
+                                    <span class="token-copy">COPY</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- M: Typography Tester -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">M &mdash; Live Typography Tester</span>
+                        <span class="proposal-tag">Real-time</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Type &amp; See</div>
+                            <p class="proposal-desc">Type custom text and watch it render simultaneously in all 5 typographic roles — Display, Label, Body, Mono, Literary. The font stack in action with your own words.</p>
+                            <div class="proposal-tech">Input → renders in 5 roles<br>Real-time as you type<br>All 3 font families active<br>Weight and tracking applied</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="typo-specimen">
+                                <input class="typo-input" type="text" id="typoInput" placeholder="Type anything..." value="Design Identity" oninput="updateTypo(this.value)">
+                                <div class="typo-previews">
+                                    <div class="typo-row">
+                                        <span class="typo-role">Display</span>
+                                        <span class="typo-preview-display" id="typoDisplay">Design Identity</span>
+                                    </div>
+                                    <div class="typo-row">
+                                        <span class="typo-role">Label</span>
+                                        <span class="typo-preview-label" id="typoLabel">DESIGN IDENTITY</span>
+                                    </div>
+                                    <div class="typo-row">
+                                        <span class="typo-role">Body</span>
+                                        <span class="typo-preview-body" id="typoBody">Design Identity</span>
+                                    </div>
+                                    <div class="typo-row">
+                                        <span class="typo-role">Mono</span>
+                                        <span class="typo-preview-mono" id="typoMono">Design Identity</span>
+                                    </div>
+                                    <div class="typo-row">
+                                        <span class="typo-role">Serif</span>
+                                        <span class="typo-preview-serif" id="typoSerif">Design Identity</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- N: Easing Playground -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">N &mdash; Easing Curve Playground</span>
+                        <span class="proposal-tag">Interactive</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Feel the Curve</div>
+                            <p class="proposal-desc">The three signature easing curves visualized with animated elements. See the difference between entrance (snappy), ambient (smooth), and spring (elastic) in real time.</p>
+                            <div class="proposal-tech">3 preset curves, live animated<br>Side-by-side comparison<br>Expandable to interactive editor<br>Cubic-bezier values labeled</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="easing-specimen">
+                                <div class="easing-row">
+                                    <span class="easing-name">Entrance</span>
+                                    <div class="easing-track">
+                                        <div class="easing-ball ease-entrance"></div>
+                                    </div>
+                                </div>
+                                <div class="easing-curve">cubic-bezier(0.16, 1, 0.3, 1)</div>
+
+                                <div class="easing-row">
+                                    <span class="easing-name">Ambient</span>
+                                    <div class="easing-track">
+                                        <div class="easing-ball ease-ambient"></div>
+                                    </div>
+                                </div>
+                                <div class="easing-curve">ease-in-out</div>
+
+                                <div class="easing-row">
+                                    <span class="easing-name">Spring</span>
+                                    <div class="easing-track">
+                                        <div class="easing-ball ease-spring"></div>
+                                    </div>
+                                </div>
+                                <div class="easing-curve">cubic-bezier(0.34, 1.56, 0.64, 1)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LAYER 4: GENERATIVE & ADVANCED
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="layer">
+        <div class="container">
+            <div class="layer-header">
+                <span class="layer-num">LAYER</span>
+                <span class="layer-name">04 &mdash; Generative &amp; Advanced</span>
+            </div>
+            <h2 class="layer-title">Push the boundary</h2>
+            <p class="layer-desc">Advanced techniques that expand what the identity can express. Generative patterns, responsive proof, spatial depth.</p>
+
+            <div class="proposals">
+                <!-- O: Generative Textures -->
+                <div class="proposal reveal">
+                    <div class="proposal-header">
+                        <span class="proposal-id">O &mdash; Generative Texture Library</span>
+                        <span class="proposal-tag">CSS Only</span>
+                    </div>
+                    <div class="proposal-body">
+                        <div class="proposal-info">
+                            <div class="proposal-name">Background Vocabulary</div>
+                            <p class="proposal-desc">CSS-only patterns that fit the aesthetic — dot grids, crosshatch, scanlines, perspective grids, radial pulses, noise. The "wallpapers" of the identity, ready to use as component backgrounds.</p>
+                            <div class="proposal-tech">Pure CSS (gradients only)<br>6 pattern types<br>Copy-ready code per tile<br>Can layer with components</div>
+                        </div>
+                        <div class="proposal-specimen">
+                            <div class="textures-specimen">
+                                <div class="texture-tile tx-dots"><div class="tx-label">Dots</div></div>
+                                <div class="texture-tile tx-crosshatch"><div class="tx-label">Cross</div></div>
+                                <div class="texture-tile tx-scanlines"><div class="tx-label">Scan</div></div>
+                                <div class="texture-tile tx-grid"><div class="tx-label">Grid</div></div>
+                                <div class="texture-tile tx-radial"><div class="tx-label">Radial</div></div>
+                                <div class="texture-tile tx-noise"><div class="tx-label">Noise</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         FOOTER
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <footer class="footer">
+        <div class="footer-text">Design Identity &mdash; Expansion Proposals &mdash; 2026</div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         JAVASCRIPT
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ── Intersection Observer for scroll reveals ──
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(function(el) {
+            observer.observe(el);
+        });
+
+        // ── Scroll Progress Bar ──
+        var scrollBar = document.getElementById('scrollBar');
+        window.addEventListener('scroll', function() {
+            var scrollTop = window.scrollY;
+            var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            var progress = (scrollTop / docHeight) * 100;
+            scrollBar.style.width = progress + '%';
+        });
+
+        // ── Mouse-Responsive Hero ──
+        var hero = document.getElementById('hero');
+        hero.addEventListener('mousemove', function(e) {
+            var rect = hero.getBoundingClientRect();
+            var x = ((e.clientX - rect.left) / rect.width) * 100;
+            var y = ((e.clientY - rect.top) / rect.height) * 100;
+            hero.style.setProperty('--mouse-x', x + '%');
+            hero.style.setProperty('--mouse-y', y + '%');
+        });
+
+        // ── Mouse-Responsive Specimen B ──
+        var mouseSpecimen = document.getElementById('mouseSpecimen');
+        var mouseGlow = document.getElementById('mouseGlow');
+        mouseSpecimen.addEventListener('mousemove', function(e) {
+            var rect = mouseSpecimen.getBoundingClientRect();
+            mouseGlow.style.left = (e.clientX - rect.left) + 'px';
+            mouseGlow.style.top = (e.clientY - rect.top) + 'px';
+        });
+
+        // ── Glass Panel Parallax ──
+        var glassSpecimen = document.getElementById('glassSpecimen');
+        if (glassSpecimen) {
+            glassSpecimen.addEventListener('mousemove', function(e) {
+                var rect = glassSpecimen.getBoundingClientRect();
+                var x = (e.clientX - rect.left - rect.width / 2) / rect.width;
+                var y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+                var panels = glassSpecimen.querySelectorAll('.glass-panel');
+                panels.forEach(function(panel) {
+                    var depth = parseInt(panel.getAttribute('data-depth'));
+                    var moveX = x * depth * 12;
+                    var moveY = y * depth * 8;
+                    panel.style.transform = 'translate(' + moveX + 'px, ' + moveY + 'px)';
+                });
+            });
+        }
+
+        // ── Ambient Particles ──
+        var particleCanvas = document.getElementById('particleCanvas');
+        if (particleCanvas) {
+            var ctx = particleCanvas.getContext('2d');
+            var particles = [];
+            var particleCount = 35;
+
+            function resizeCanvas() {
+                var rect = particleCanvas.parentElement.getBoundingClientRect();
+                particleCanvas.width = rect.width;
+                particleCanvas.height = rect.height;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            for (var i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * particleCanvas.width,
+                    y: Math.random() * particleCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    r: Math.random() * 1.5 + 0.5,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+                var time = Date.now() * 0.001;
+                particles.forEach(function(p) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = particleCanvas.width;
+                    if (p.x > particleCanvas.width) p.x = 0;
+                    if (p.y < 0) p.y = particleCanvas.height;
+                    if (p.y > particleCanvas.height) p.y = 0;
+                    var opacity = 0.15 + Math.sin(time + p.phase) * 0.08;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(200, 230, 217, ' + opacity + ')';
+                    ctx.fill();
+                });
+                requestAnimationFrame(drawParticles);
+            }
+            drawParticles();
+        }
+
+        // ── Elevation Dynamic Shadows ──
+        var elevSpecimen = document.getElementById('elevationSpecimen');
+        if (elevSpecimen) {
+            elevSpecimen.addEventListener('mousemove', function(e) {
+                var rect = elevSpecimen.getBoundingClientRect();
+                var x = (e.clientX - rect.left - rect.width / 2) / rect.width;
+                var y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+                var cards = elevSpecimen.querySelectorAll('.elevation-card');
+                cards.forEach(function(card, i) {
+                    if (i === 0) return;
+                    var depth = i * 4;
+                    var shadowX = -x * depth;
+                    var shadowY = -y * depth;
+                    var blur = i * 6 + 2;
+                    var spread = i * 0.5;
+                    card.style.boxShadow = shadowX + 'px ' + shadowY + 'px ' + blur + 'px ' + spread + 'px rgba(0,0,0,' + (0.15 + i * 0.08) + ')';
+                });
+            });
+        }
+    })();
+
+    // ── Mode Switcher ──
+    function switchMode(mode) {
+        var modes = {
+            a: { bg: '#0a0a0a', border: '#252525', title: '#ffffff', text: '#787878', dot: '#c8e6d9', active: '#c8e6d9' },
+            b: { bg: '#FAF8F5', border: '#D5D0C8', title: '#1A1918', text: '#8A8580', dot: '#3D5A80', active: '#3D5A80' },
+            c: { bg: '#000000', border: '#282828', title: '#e8e4df', text: '#908a82', dot: '#c9a87c', active: '#c9a87c' },
+            d: { bg: '#050508', border: 'rgba(99,102,241,0.2)', title: 'rgba(255,255,255,0.95)', text: 'rgba(255,255,255,0.4)', dot: '#6366F1', active: '#6366F1' }
+        };
+        var m = modes[mode];
+        document.getElementById('switcherPanel').style.background = m.bg;
+        document.getElementById('switcherPanel').style.borderColor = m.border;
+        document.getElementById('switcherTitle').style.color = m.title;
+        document.getElementById('switcherText').style.color = m.text;
+        document.getElementById('switcherDot').style.background = m.dot;
+
+        document.querySelectorAll('.switcher-btn').forEach(function(btn) {
+            btn.classList.remove('active');
+            btn.style.borderColor = '';
+            btn.style.background = '';
+            btn.style.color = '';
+        });
+        var activeBtn = document.querySelector('.switcher-btn[data-mode="' + mode + '"]');
+        activeBtn.classList.add('active');
+        activeBtn.style.background = m.active;
+        activeBtn.style.borderColor = m.active;
+        activeBtn.style.color = mode === 'b' ? '#FAF8F5' : '#000';
+    }
+
+    // ── Token Clipboard ──
+    function copyToken(value) {
+        navigator.clipboard.writeText(value).then(function() {
+            // Brief visual feedback
+            var toast = document.createElement('div');
+            toast.textContent = 'Copied: ' + value;
+            toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:11px;color:#000;background:var(--accent-sage);padding:8px 16px;border-radius:4px;z-index:9999;opacity:0;transition:opacity 200ms ease;letter-spacing:0.05em';
+            document.body.appendChild(toast);
+            requestAnimationFrame(function() { toast.style.opacity = '1'; });
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                setTimeout(function() { document.body.removeChild(toast); }, 200);
+            }, 1500);
+        });
+    }
+
+    // ── Typography Tester ──
+    function updateTypo(val) {
+        document.getElementById('typoDisplay').textContent = val || 'Design Identity';
+        document.getElementById('typoLabel').textContent = (val || 'Design Identity').toUpperCase();
+        document.getElementById('typoBody').textContent = val || 'Design Identity';
+        document.getElementById('typoMono').textContent = val || 'Design Identity';
+        document.getElementById('typoSerif').textContent = val || 'Design Identity';
+    }
+    </script>
+</body>
+</html>

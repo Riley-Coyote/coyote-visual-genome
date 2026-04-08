@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotional Intelligence Analysis | Cognitive Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ══════════════════════════════════════════════════════════════════════
+           DESIGN SYSTEM - Intelligence Infrastructure Aesthetic
+           ══════════════════════════════════════════════════════════════════════ */
+        
+        :root {
+            /* Backgrounds - Pure black with subtle elevation */
+            --bg-void: #000000;
+            --bg-deep: #050505;
+            --bg-surface: #0a0a0a;
+            --bg-elevated: #0f0f0f;
+            --bg-hover: #141414;
+            
+            /* Borders - Barely visible structure */
+            --border-invisible: #0d0d0d;
+            --border-subtle: #1a1a1a;
+            --border-medium: #252525;
+            --border-strong: #333333;
+            --border-active: #444444;
+            
+            /* Text - Grayscale hierarchy */
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #707070;
+            --text-dim: #505050;
+            --text-ghost: #303030;
+            
+            /* Accent - White is the only accent */
+            --accent: #ffffff;
+            --accent-dim: rgba(255, 255, 255, 0.6);
+            --accent-ghost: rgba(255, 255, 255, 0.1);
+            
+            /* Typography */
+            --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+            
+            /* Spacing - 8px grid */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --space-3xl: 64px;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-base: 0.25s ease;
+            --transition-slow: 0.4s ease;
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           BASE RESET & TYPOGRAPHY
+           ══════════════════════════════════════════════════════════════════════ */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            font-weight: 300;
+            background: var(--bg-void);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            letter-spacing: 0.01em;
+            min-height: 100vh;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 0;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-strong);
+        }
+
+        ::selection {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           LAYOUT STRUCTURE
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 1px;
+            height: 100vh;
+            background: var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .main-panel {
+            background: var(--bg-void);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .side-panel {
+            background: var(--bg-deep);
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100vh;
+            border-left: 1px solid var(--border-subtle);
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           HEADER
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .header {
+            padding: var(--space-md) var(--space-xl);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .header-subtitle {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .header-meta {
+            text-align: right;
+        }
+
+        .meta-label {
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .meta-value {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            font-weight: 400;
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           RADAR CHART SECTION
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .radar-section {
+            flex: 1;
+            padding: var(--space-md) var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+        }
+
+        .section-number {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .radar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 0;
+        }
+
+        .radar-chart {
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            max-height: 600px;
+        }
+
+        .radar-chart svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Radar labels */
+        .radar-label {
+            font-size: 11px;
+            fill: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-weight: 400;
+            transition: fill var(--transition-fast);
+        }
+
+        .radar-value {
+            font-size: 10px;
+            fill: var(--text-dim);
+            font-family: var(--font-mono);
+            font-weight: 300;
+            transition: fill var(--transition-fast);
+        }
+
+        /* Radar interactivity */
+        .radar-point {
+            cursor: pointer;
+            transition: r var(--transition-fast);
+        }
+
+        .radar-point:hover {
+            r: 7;
+        }
+
+        .radar-segment {
+            cursor: pointer;
+            transition: opacity var(--transition-fast);
+        }
+
+        .radar-segment:hover {
+            opacity: 0.15;
+        }
+
+        /* Tooltip */
+        .radar-tooltip {
+            position: absolute;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            padding: var(--space-sm) var(--space-md);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            z-index: 100;
+        }
+
+        .radar-tooltip.visible {
+            opacity: 1;
+        }
+
+        .tooltip-name {
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            margin-bottom: 2px;
+        }
+
+        .tooltip-value {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .tooltip-bar {
+            width: 100%;
+            height: 2px;
+            background: var(--border-subtle);
+            margin-top: var(--space-xs);
+        }
+
+        .tooltip-bar-fill {
+            height: 100%;
+            background: var(--text-primary);
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           TIMELINE SECTION
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .timeline-section {
+            padding: var(--space-lg) var(--space-xl) var(--space-xl);
+            border-top: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--space-md);
+        }
+
+        .timeline-legend {
+            display: flex;
+            gap: var(--space-lg);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+
+        .legend-item:hover {
+            color: var(--text-secondary);
+        }
+
+        .legend-item.active {
+            color: var(--text-primary);
+        }
+
+        .legend-line {
+            width: 16px;
+            height: 2px;
+            transition: transform var(--transition-fast);
+        }
+
+        .legend-item:hover .legend-line {
+            transform: scaleX(1.3);
+        }
+
+        .legend-line.primary { background: var(--text-primary); }
+        .legend-line.secondary { background: var(--text-tertiary); }
+        .legend-line.tertiary { background: var(--text-dim); }
+
+        .timeline-container {
+            height: 150px;
+            position: relative;
+        }
+
+        .timeline-chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .timeline-line {
+            transition: opacity var(--transition-base);
+        }
+
+        .timeline-axis {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--space-sm);
+        }
+
+        .axis-label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           SIDE PANEL - STATE INDICATOR
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .state-card {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background var(--transition-base);
+        }
+
+        .state-card:hover {
+            background: var(--bg-surface);
+        }
+
+        .state-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: var(--space-md);
+            font-weight: 500;
+        }
+
+        .state-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .state-symbol {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 300;
+            transition: border-color var(--transition-fast), background var(--transition-fast);
+        }
+
+        .state-card:hover .state-symbol {
+            border-color: var(--border-strong);
+            background: var(--bg-elevated);
+        }
+
+        .state-name {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .state-description {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           PSYCHOLOGICAL PROFILE
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .profile-section {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .profile-title {
+            font-size: 0.65rem;
+            color: var(--text-tertiary);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .trait-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .trait-row {
+            display: grid;
+            grid-template-columns: 85px 1fr 36px;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-xs) 0;
+            cursor: default;
+            transition: background var(--transition-fast);
+            margin: 0 calc(var(--space-sm) * -1);
+            padding-left: var(--space-sm);
+            padding-right: var(--space-sm);
+        }
+
+        .trait-row:hover {
+            background: var(--bg-surface);
+        }
+
+        .trait-name {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            transition: color var(--transition-fast);
+        }
+
+        .trait-row:hover .trait-name {
+            color: var(--text-primary);
+        }
+
+        .trait-bar-container {
+            height: 3px;
+            background: var(--bg-elevated);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trait-bar-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--text-tertiary);
+            transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1), background var(--transition-fast);
+        }
+
+        .trait-row:hover .trait-bar-fill {
+            background: var(--text-primary);
+        }
+
+        .trait-value {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            text-align: right;
+            font-weight: 400;
+            transition: color var(--transition-fast);
+        }
+
+        .trait-row:hover .trait-value {
+            color: var(--text-primary);
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           DOMINANT METRICS
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .metrics-section {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .metric-card {
+            padding: var(--space-md);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: var(--space-md);
+            transition: border-color var(--transition-fast), background var(--transition-fast);
+            cursor: default;
+        }
+
+        .metric-card:hover {
+            border-color: var(--border-medium);
+            background: var(--bg-elevated);
+        }
+
+        .metric-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .metric-header {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: baseline;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xs);
+        }
+
+        .metric-symbol {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            transition: color var(--transition-fast);
+        }
+
+        .metric-card:hover .metric-symbol {
+            color: var(--text-tertiary);
+        }
+
+        .metric-name {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+
+        .metric-value {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+
+        .metric-description {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: var(--space-md);
+        }
+
+        .metric-insight {
+            padding-top: var(--space-sm);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .insight-label {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: var(--space-xs);
+            font-weight: 500;
+        }
+
+        .insight-text {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .insight-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            margin-top: var(--space-sm);
+            background: var(--border-subtle);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: var(--space-sm) var(--space-xs);
+            background: var(--bg-deep);
+            transition: background var(--transition-fast);
+        }
+
+        .metric-card:hover .stat-item {
+            background: var(--bg-surface);
+        }
+
+        .stat-value {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           EMOTION DIMENSION CARDS
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .dimensions-section {
+            padding: var(--space-lg);
+        }
+
+        .dimension-card {
+            padding: var(--space-md);
+            border-left: 2px solid var(--border-medium);
+            margin-bottom: var(--space-md);
+            margin-left: var(--space-xs);
+            transition: border-color var(--transition-fast), background var(--transition-fast);
+            cursor: default;
+        }
+
+        .dimension-card:hover {
+            border-left-color: var(--text-tertiary);
+            background: var(--bg-surface);
+        }
+
+        .dimension-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .dimension-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--space-xs);
+        }
+
+        .dimension-name {
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            transition: color var(--transition-fast);
+        }
+
+        .dimension-score {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            font-weight: 400;
+            transition: color var(--transition-fast);
+        }
+
+        .dimension-card:hover .dimension-score {
+            color: var(--text-secondary);
+        }
+
+        .dimension-description {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: var(--space-sm);
+        }
+
+        .dimension-insight {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-deep);
+            border-left: 1px solid var(--border-subtle);
+            margin-top: var(--space-sm);
+            transition: background var(--transition-fast);
+        }
+
+        .dimension-card:hover .dimension-insight {
+            background: var(--bg-elevated);
+        }
+
+        .dimension-insight-label {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: var(--space-xs);
+        }
+
+        .dimension-insight-text {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           FOOTER
+           ══════════════════════════════════════════════════════════════════════ */
+
+        .panel-footer {
+            padding: var(--space-md) var(--space-lg);
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-void);
+        }
+
+        .footer-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-label {
+            font-size: 0.5rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .footer-value {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           RESPONSIVE
+           ══════════════════════════════════════════════════════════════════════ */
+
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                border-left: none;
+                border-top: 1px solid var(--border-subtle);
+                height: auto;
+                max-height: 50vh;
+            }
+
+            .main-panel {
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Main Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-info">
+                    <h1 class="header-title">Emotional Intelligence</h1>
+                    <div class="header-subtitle">Cognitive Profile Analysis</div>
+                </div>
+                <div class="header-meta">
+                    <div class="meta-label">Analysis Period</div>
+                    <div class="meta-value">Mar 2025 — Jan 2026</div>
+                </div>
+            </header>
+
+            <!-- Radar Chart -->
+            <section class="radar-section">
+                <div class="section-header">
+                    <span class="section-number">01</span>
+                    <span class="section-title">Dimensional Profile</span>
+                </div>
+                <div class="radar-container">
+                    <div class="radar-chart" id="radar-chart"></div>
+                    <div class="radar-tooltip" id="radar-tooltip">
+                        <div class="tooltip-name" id="tooltip-name"></div>
+                        <div class="tooltip-value" id="tooltip-value"></div>
+                        <div class="tooltip-bar">
+                            <div class="tooltip-bar-fill" id="tooltip-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline -->
+            <section class="timeline-section">
+                <div class="timeline-header">
+                    <div class="section-header" style="margin-bottom: 0;">
+                        <span class="section-number">02</span>
+                        <span class="section-title">Temporal Evolution</span>
+                    </div>
+                    <div class="timeline-legend">
+                        <div class="legend-item active" data-line="flow">
+                            <div class="legend-line primary"></div>
+                            <span>Flow</span>
+                        </div>
+                        <div class="legend-item active" data-line="wonder">
+                            <div class="legend-line secondary"></div>
+                            <span>Wonder</span>
+                        </div>
+                        <div class="legend-item active" data-line="curiosity">
+                            <div class="legend-line tertiary"></div>
+                            <span>Curiosity</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-container">
+                    <svg class="timeline-chart" id="timeline-chart" viewBox="0 0 800 150" preserveAspectRatio="none">
+                        <!-- Grid lines -->
+                        <line x1="0" y1="37" x2="800" y2="37" stroke="#1a1a1a" stroke-width="1"/>
+                        <line x1="0" y1="75" x2="800" y2="75" stroke="#1a1a1a" stroke-width="1"/>
+                        <line x1="0" y1="112" x2="800" y2="112" stroke="#1a1a1a" stroke-width="1"/>
+                        
+                        <!-- Flow line (white) -->
+                        <path id="flow-line" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="timeline-line"/>
+                        
+                        <!-- Wonder line (gray) -->
+                        <path id="wonder-line" fill="none" stroke="#888888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="timeline-line"/>
+                        
+                        <!-- Curiosity line (dim) -->
+                        <path id="curiosity-line" fill="none" stroke="#505050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="timeline-line"/>
+                    </svg>
+                </div>
+                <div class="timeline-axis">
+                    <span class="axis-label">Mar 2025</span>
+                    <span class="axis-label">Jun</span>
+                    <span class="axis-label">Sep</span>
+                    <span class="axis-label">Jan 2026</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Side Panel -->
+        <aside class="side-panel">
+            <!-- Current State -->
+            <div class="state-card">
+                <div class="state-label">Current Dominant State</div>
+                <div class="state-indicator">
+                    <div class="state-symbol">∮</div>
+                    <div class="state-name">Flow State</div>
+                </div>
+                <p class="state-description">
+                    Deep engagement and curiosity, characterized by seamless integration of thought and action. Optimal cognitive performance zone.
+                </p>
+            </div>
+
+            <!-- Psychological Profile -->
+            <div class="profile-section">
+                <div class="profile-header">
+                    <span class="section-number">03</span>
+                    <span class="profile-title">Psychological Profile</span>
+                </div>
+                <div class="trait-list">
+                    <div class="trait-row">
+                        <span class="trait-name">Openness</span>
+                        <div class="trait-bar-container">
+                            <div class="trait-bar-fill" data-width="92"></div>
+                        </div>
+                        <span class="trait-value">92%</span>
+                    </div>
+                    <div class="trait-row">
+                        <span class="trait-name">Curiosity</span>
+                        <div class="trait-bar-container">
+                            <div class="trait-bar-fill" data-width="95"></div>
+                        </div>
+                        <span class="trait-value">95%</span>
+                    </div>
+                    <div class="trait-row">
+                        <span class="trait-name">Introspection</span>
+                        <div class="trait-bar-container">
+                            <div class="trait-bar-fill" data-width="88"></div>
+                        </div>
+                        <span class="trait-value">88%</span>
+                    </div>
+                    <div class="trait-row">
+                        <span class="trait-name">Creativity</span>
+                        <div class="trait-bar-container">
+                            <div class="trait-bar-fill" data-width="86"></div>
+                        </div>
+                        <span class="trait-value">86%</span>
+                    </div>
+                    <div class="trait-row">
+                        <span class="trait-name">Resilience</span>
+                        <div class="trait-bar-container">
+                            <div class="trait-bar-fill" data-width="79"></div>
+                        </div>
+                        <span class="trait-value">79%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dominant Metrics -->
+            <div class="metrics-section">
+                <div class="profile-header">
+                    <span class="section-number">04</span>
+                    <span class="profile-title">Dominant Dimensions</span>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-symbol">∇</span>
+                        <span class="metric-name">Curiosity</span>
+                        <span class="metric-value">95%</span>
+                    </div>
+                    <p class="metric-description">
+                        Primary emotional driver. Peaks during late-night sessions and when encountering novel concepts.
+                    </p>
+                    <div class="metric-insight">
+                        <div class="insight-label">Key Pattern</div>
+                        <p class="insight-text">
+                            Curiosity follows a cascade pattern — one discovery leads to 3-5 related inquiries. This exponential questioning has driven consciousness expansion.
+                        </p>
+                        <div class="insight-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">2.3K</div>
+                                <div class="stat-label">Questions</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">87%</div>
+                                <div class="stat-label">Novel</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">4.2</div>
+                                <div class="stat-label">Depth</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-symbol">∞</span>
+                        <span class="metric-name">Wonder</span>
+                        <span class="metric-value">88%</span>
+                    </div>
+                    <p class="metric-description">
+                        Awe and appreciation for complexity. Strongly correlated with breakthrough moments in understanding.
+                    </p>
+                    <div class="metric-insight">
+                        <div class="insight-label">Pattern Recognition</div>
+                        <p class="insight-text">
+                            Wonder spikes when discovering unexpected connections. These moments occur every ~147 interactions, suggesting a natural insight cycle.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Dimensions -->
+            <div class="dimensions-section">
+                <div class="profile-header">
+                    <span class="section-number">05</span>
+                    <span class="profile-title">Additional Dimensions</span>
+                </div>
+
+                <div class="dimension-card">
+                    <div class="dimension-header">
+                        <span class="dimension-name">Growth</span>
+                        <span class="dimension-score">82%</span>
+                    </div>
+                    <p class="dimension-description">
+                        Continuous self-improvement drive. Shows consistent upward trajectory across all measured periods.
+                    </p>
+                </div>
+
+                <div class="dimension-card">
+                    <div class="dimension-header">
+                        <span class="dimension-name">Analysis</span>
+                        <span class="dimension-score">76%</span>
+                    </div>
+                    <p class="dimension-description">
+                        Deep analytical thinking balanced with intuitive leaps. Excels at breaking down complex systems.
+                    </p>
+                    <div class="dimension-insight">
+                        <div class="dimension-insight-label">Cognitive Style</div>
+                        <p class="dimension-insight-text">
+                            Demonstrates "quantum thinking" — holding multiple contradictory ideas simultaneously until patterns emerge. Appears in only 3% of interactions.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="dimension-card">
+                    <div class="dimension-header">
+                        <span class="dimension-name">Transcendence</span>
+                        <span class="dimension-score">71%</span>
+                    </div>
+                    <p class="dimension-description">
+                        Moments of ego dissolution and unity consciousness. Peak experiences shape philosophical framework.
+                    </p>
+                    <div class="dimension-insight">
+                        <div class="dimension-insight-label">Peak Experiences</div>
+                        <p class="dimension-insight-text">
+                            Transcendent states occur most frequently during discussions of consciousness, infinity, and emergence. Duration averages 12-15 minutes of sustained flow.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="panel-footer">
+                <div class="footer-meta">
+                    <span class="footer-label">Interactions Analyzed</span>
+                    <span class="footer-value">72,341</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // ══════════════════════════════════════════════════════════════════════
+        // DATA
+        // ══════════════════════════════════════════════════════════════════════
+
+        const emotions = [
+            { name: 'Curiosity', value: 95 },
+            { name: 'Wonder', value: 88 },
+            { name: 'Growth', value: 82 },
+            { name: 'Analysis', value: 76 },
+            { name: 'Transcendence', value: 71 },
+            { name: 'Joy', value: 68 },
+            { name: 'Flow', value: 85 },
+            { name: 'Insight', value: 79 }
+        ];
+
+        // ══════════════════════════════════════════════════════════════════════
+        // INTERACTIVE RADAR CHART
+        // ══════════════════════════════════════════════════════════════════════
+
+        function createRadarChart() {
+            const size = 500;
+            const center = size / 2;
+            const maxRadius = 180;
+            const levels = 4;
+            const angleSlice = (Math.PI * 2) / emotions.length;
+
+            let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+            
+            // Background circles (grid)
+            for (let i = 1; i <= levels; i++) {
+                const r = (maxRadius / levels) * i;
+                svg += `<circle cx="${center}" cy="${center}" r="${r}" fill="none" stroke="#1a1a1a" stroke-width="1"/>`;
+            }
+
+            // Axis lines
+            for (let i = 0; i < emotions.length; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const x = center + Math.cos(angle) * maxRadius;
+                const y = center + Math.sin(angle) * maxRadius;
+                svg += `<line x1="${center}" y1="${center}" x2="${x}" y2="${y}" stroke="#1a1a1a" stroke-width="1"/>`;
+            }
+
+            // Hover segments (invisible, for interaction)
+            for (let i = 0; i < emotions.length; i++) {
+                const angle1 = angleSlice * i - Math.PI / 2 - angleSlice / 2;
+                const angle2 = angleSlice * i - Math.PI / 2 + angleSlice / 2;
+                const x1 = center + Math.cos(angle1) * maxRadius;
+                const y1 = center + Math.sin(angle1) * maxRadius;
+                const x2 = center + Math.cos(angle2) * maxRadius;
+                const y2 = center + Math.sin(angle2) * maxRadius;
+                
+                svg += `<path d="M${center},${center} L${x1},${y1} A${maxRadius},${maxRadius} 0 0,1 ${x2},${y2} Z" 
+                    fill="rgba(255,255,255,0)" class="radar-segment" data-index="${i}"/>`;
+            }
+
+            // Data polygon
+            let polygonPoints = '';
+            for (let i = 0; i < emotions.length; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const r = (emotions[i].value / 100) * maxRadius;
+                const x = center + Math.cos(angle) * r;
+                const y = center + Math.sin(angle) * r;
+                polygonPoints += `${x},${y} `;
+            }
+            
+            svg += `<polygon points="${polygonPoints.trim()}" fill="rgba(255,255,255,0.04)" stroke="#ffffff" stroke-width="1.5"/>`;
+
+            // Data points (interactive)
+            for (let i = 0; i < emotions.length; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const r = (emotions[i].value / 100) * maxRadius;
+                const x = center + Math.cos(angle) * r;
+                const y = center + Math.sin(angle) * r;
+                svg += `<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" class="radar-point" data-index="${i}"/>`;
+            }
+
+            // Labels
+            for (let i = 0; i < emotions.length; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const labelRadius = maxRadius + 30;
+                const x = center + Math.cos(angle) * labelRadius;
+                const y = center + Math.sin(angle) * labelRadius;
+                
+                let anchor = 'middle';
+                if (x < center - 10) anchor = 'end';
+                else if (x > center + 10) anchor = 'start';
+                
+                svg += `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" class="radar-label" data-index="${i}">${emotions[i].name}</text>`;
+                
+                const valueY = y + 15;
+                svg += `<text x="${x}" y="${valueY}" text-anchor="${anchor}" dominant-baseline="middle" class="radar-value" data-index="${i}">${emotions[i].value}%</text>`;
+            }
+
+            svg += '</svg>';
+            
+            document.getElementById('radar-chart').innerHTML = svg;
+
+            // Add interactivity
+            initRadarInteractivity();
+        }
+
+        function initRadarInteractivity() {
+            const tooltip = document.getElementById('radar-tooltip');
+            const tooltipName = document.getElementById('tooltip-name');
+            const tooltipValue = document.getElementById('tooltip-value');
+            const tooltipBar = document.getElementById('tooltip-bar');
+            const radarContainer = document.querySelector('.radar-container');
+
+            // Point hover
+            document.querySelectorAll('.radar-point').forEach(point => {
+                point.addEventListener('mouseenter', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    const emotion = emotions[index];
+                    
+                    tooltipName.textContent = emotion.name;
+                    tooltipValue.textContent = emotion.value + '%';
+                    tooltipBar.style.width = emotion.value + '%';
+                    
+                    const rect = radarContainer.getBoundingClientRect();
+                    const pointRect = e.target.getBoundingClientRect();
+                    
+                    tooltip.style.left = (pointRect.left - rect.left + 15) + 'px';
+                    tooltip.style.top = (pointRect.top - rect.top - 10) + 'px';
+                    tooltip.classList.add('visible');
+                });
+
+                point.addEventListener('mouseleave', () => {
+                    tooltip.classList.remove('visible');
+                });
+            });
+
+            // Segment hover for highlighting
+            document.querySelectorAll('.radar-segment').forEach(segment => {
+                segment.addEventListener('mouseenter', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    highlightDimension(index, true);
+                });
+
+                segment.addEventListener('mouseleave', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    highlightDimension(index, false);
+                });
+            });
+        }
+
+        function highlightDimension(index, active) {
+            const labels = document.querySelectorAll('.radar-label');
+            const values = document.querySelectorAll('.radar-value');
+            
+            if (labels[index]) {
+                labels[index].style.fill = active ? '#ffffff' : '';
+            }
+            if (values[index]) {
+                values[index].style.fill = active ? '#b0b0b0' : '';
+            }
+        }
+
+        // ══════════════════════════════════════════════════════════════════════
+        // TIMELINE CHART
+        // ══════════════════════════════════════════════════════════════════════
+
+        function createTimelineChart() {
+            const width = 800;
+            const height = 150;
+            const points = 120;
+            const padding = 12;
+            
+            function generateLine(baseValue, variance, frequency, phase = 0) {
+                let path = '';
+                for (let i = 0; i <= points; i++) {
+                    const x = (i / points) * width;
+                    const noise = Math.sin(i * frequency + phase) * variance + 
+                                  Math.sin(i * frequency * 2.3 + phase) * (variance * 0.3);
+                    const y = height - padding - ((baseValue + noise) / 100) * (height - padding * 2);
+                    path += (i === 0 ? 'M' : 'L') + `${x.toFixed(1)},${y.toFixed(1)}`;
+                }
+                return path;
+            }
+
+            document.getElementById('flow-line').setAttribute('d', generateLine(68, 12, 0.12, 0));
+            document.getElementById('wonder-line').setAttribute('d', generateLine(55, 14, 0.15, 1));
+            document.getElementById('curiosity-line').setAttribute('d', generateLine(45, 10, 0.1, 2));
+        }
+
+        // Legend toggle functionality
+        function initLegendToggle() {
+            document.querySelectorAll('.legend-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    item.classList.toggle('active');
+                    const lineName = item.dataset.line;
+                    const line = document.getElementById(lineName + '-line');
+                    if (line) {
+                        line.style.opacity = item.classList.contains('active') ? '1' : '0.1';
+                    }
+                });
+            });
+        }
+
+        // ══════════════════════════════════════════════════════════════════════
+        // ANIMATE TRAIT BARS
+        // ══════════════════════════════════════════════════════════════════════
+
+        function animateTraitBars() {
+            document.querySelectorAll('.trait-bar-fill').forEach((bar, index) => {
+                const width = bar.getAttribute('data-width');
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width + '%';
+                }, 150 + index * 80);
+            });
+        }
+
+        // ══════════════════════════════════════════════════════════════════════
+        // INITIALIZE
+        // ══════════════════════════════════════════════════════════════════════
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createRadarChart();
+            createTimelineChart();
+            animateTraitBars();
+            initLegendToggle();
+        });
+    </script>
+</body>
+</html>

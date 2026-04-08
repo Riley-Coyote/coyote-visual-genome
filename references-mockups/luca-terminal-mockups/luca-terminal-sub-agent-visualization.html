@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luca Terminal — Sub-Agent Visualization Mockup v2</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(220, 219, 216, 0.12); }
+
+:root {
+  --bg-void: #060608; --bg-deep: #0a0a0c; --bg-primary: #0e0e10; --bg-elevated: #141416;
+  --bg-surface: rgba(220, 219, 216, 0.032); --bg-surface-hover: rgba(220, 219, 216, 0.05);
+  --ink: rgba(244, 243, 240, 0.93); --text-primary: rgba(244, 243, 240, 0.88);
+  --text-body: rgba(210, 208, 204, 0.68); --text-mid: rgba(194, 192, 188, 0.60);
+  --text-secondary: rgba(194, 192, 188, 0.56); --text-soft: rgba(161, 159, 155, 0.42);
+  --text-tertiary: rgba(161, 159, 155, 0.34); --text-faint: rgba(132, 130, 126, 0.22);
+  --text-ghost: rgba(132, 130, 126, 0.18); --text-whisper: rgba(126, 123, 119, 0.10);
+  --border: rgba(220, 219, 216, 0.08); --border-subtle: rgba(220, 219, 216, 0.045);
+  --border-dim: rgba(220, 219, 216, 0.06);
+  --card: rgba(220, 219, 216, 0.03);
+  --green-accent: #4ade80; --amber-accent: #fbbf24; --red-accent: #f87171;
+  --luca: #c9a87c; --vektor: #7ca8c9; --anima: #c97ca8;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+  --message-max-width: 720px;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms; --dur-normal: 300ms; --dur-settle: 320ms;
+  /* Sub-agent color shades (vektor family) */
+  --v1: rgba(124, 168, 201, 1); --v1-dim: rgba(124, 168, 201, 0.08); --v1-mid: rgba(124, 168, 201, 0.35);
+  --v2: rgba(100, 145, 180, 1); --v2-dim: rgba(100, 145, 180, 0.08); --v2-mid: rgba(100, 145, 180, 0.35);
+  --v3: rgba(148, 190, 218, 1); --v3-dim: rgba(148, 190, 218, 0.08); --v3-mid: rgba(148, 190, 218, 0.35);
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font-sans); background: var(--bg-void); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(220,219,216,0.06); border-radius: 999px; }
+
+/* ═══ SCENE NAV ═══ */
+.scene-nav { position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 200; background: var(--bg-deep); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; gap: 2px; }
+.scene-tab { padding: 6px 14px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 450; color: var(--text-tertiary); cursor: pointer; transition: all var(--dur-fast); white-space: nowrap; }
+.scene-tab:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.scene-tab.active { color: var(--text-primary); background: var(--bg-surface); }
+.scene-title { margin-left: auto; font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.04em; }
+.scene { display: none; position: absolute; top: 36px; left: 0; right: 0; bottom: 0; }
+.scene.active { display: flex; }
+
+/* ═══ APP SHELL ═══ */
+.app { display: flex; height: 100%; width: 100%; }
+.rail { width: 48px; min-width: 48px; flex-shrink: 0; background: var(--bg-deep); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; padding: 12px 0 16px; }
+.rail-logo { width: 28px; height: 28px; border-radius: 50%; background: rgba(220,219,216,0.015); border: 1px solid rgba(220,219,216,0.04); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: rgba(220,219,216,0.3); }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; position: relative; }
+.ide-toolbar { height: 32px; background: var(--bg-deep); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; padding: 0 12px; }
+.ide-tb-label { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+
+/* ═══ MESSAGES ═══ */
+.messages { flex: 1; overflow-y: auto; padding: 32px 0; }
+.message-container { max-width: var(--message-max-width); margin: 0 auto; padding: 0 32px; }
+.message { margin-bottom: 32px; animation: fadeIn var(--dur-normal) var(--ease-out) both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+.message-role { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
+.message-role.user { color: var(--text-tertiary); }
+.message-role.agent-vektor { color: var(--vektor); }
+.message-body { font-size: 14.5px; line-height: 1.65; color: var(--text-primary); }
+.message-body.user-body { color: var(--text-secondary); }
+.message-body p { margin-bottom: 16px; }
+.message-body p:last-child { margin-bottom: 0; }
+.message-body code { font-family: var(--font-mono); font-size: 13px; background: var(--bg-surface); padding: 2px 6px; border-radius: 4px; }
+.system-event { text-align: center; padding: 16px 0; font-size: 11px; color: var(--text-ghost); display: flex; align-items: center; gap: 12px; }
+.system-event::before, .system-event::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
+.system-event-text { white-space: nowrap; font-weight: 420; letter-spacing: 0.02em; }
+
+/* ═══ COMPLETION CARD (in chat) ═══ */
+.completion-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px 18px; margin: 24px 0; animation: fadeIn var(--dur-normal) var(--ease-out) both; }
+.cc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cc-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.cc-title { font-size: 12px; font-weight: 450; color: var(--text-body); flex: 1; }
+.cc-status { font-size: 10px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.cc-status.success { color: var(--green-accent); }
+.cc-status.failed { color: var(--red-accent); }
+.cc-body { font-size: 12px; line-height: 1.5; color: var(--text-soft); font-family: var(--font-mono); }
+.cc-meta { display: flex; gap: 16px; margin-top: 8px; font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); }
+.error-event { text-align: center; padding: 12px 0; font-size: 11px; display: flex; align-items: center; gap: 12px; }
+.error-event::before, .error-event::after { content: ''; flex: 1; height: 1px; background: rgba(248,113,113,0.12); }
+.error-event-text { white-space: nowrap; font-weight: 420; letter-spacing: 0.02em; color: rgba(248,113,113,0.6); }
+
+/* ═══════════════════════════════════════════════════════
+   SUB-AGENT THINKING GRIDS — Between messages and input
+   Uses the same 3x3 murmur dot pattern from thinking.css
+   ═══════════════════════════════════════════════════════ */
+
+.sub-agent-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px 32px 6px;
+  animation: strip-enter 0.4s var(--ease-premium) both;
+}
+@keyframes strip-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Individual sub-agent indicator */
+.sa-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out);
+  position: relative;
+}
+.sa-indicator:hover { background: var(--bg-surface); }
+
+/* Spawn stagger */
+.sa-indicator { animation: sa-spawn 0.5s var(--ease-premium) both; }
+.sa-indicator:nth-child(1) { animation-delay: 0ms; }
+.sa-indicator:nth-child(2) { animation-delay: 120ms; }
+.sa-indicator:nth-child(3) { animation-delay: 240ms; }
+.sa-indicator:nth-child(4) { animation-delay: 360ms; }
+@keyframes sa-spawn {
+  0% { opacity: 0; transform: scale(0.5) translateY(6px); }
+  60% { transform: scale(1.05) translateY(-1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* The 3x3 murmur dot grid — identical structure to thinking.css */
+.sa-dots {
+  display: grid;
+  grid-template-columns: repeat(3, 3px);
+  grid-template-rows: repeat(3, 3px);
+  gap: 1.5px;
+}
+
+.sa-dots .td {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+
+/* Active: murmur animation (same keyframes as thinking.css) */
+.sa-indicator.active .td {
+  animation:
+    sa-murmur-slow 1s ease-in-out infinite,
+    sa-murmur-fast 1s ease-in-out infinite;
+}
+
+/* Prime-number offset timings per dot — each grid feels unique but organic */
+.sa-dots .td:nth-child(1) { animation-duration: 4.7s, 1.3s; animation-delay: 0.0s, 0.2s; }
+.sa-dots .td:nth-child(2) { animation-duration: 3.9s, 1.7s; animation-delay: 0.6s, 0.8s; }
+.sa-dots .td:nth-child(3) { animation-duration: 5.1s, 1.1s; animation-delay: 1.2s, 0.1s; }
+.sa-dots .td:nth-child(4) { animation-duration: 4.3s, 1.9s; animation-delay: 0.3s, 0.5s; }
+.sa-dots .td:nth-child(5) { animation-duration: 3.7s, 1.5s; animation-delay: 0.9s, 0.3s; }
+.sa-dots .td:nth-child(6) { animation-duration: 5.3s, 1.3s; animation-delay: 1.5s, 0.9s; }
+.sa-dots .td:nth-child(7) { animation-duration: 4.1s, 1.7s; animation-delay: 0.7s, 0.6s; }
+.sa-dots .td:nth-child(8) { animation-duration: 3.5s, 1.1s; animation-delay: 1.8s, 0.4s; }
+.sa-dots .td:nth-child(9) { animation-duration: 4.9s, 1.9s; animation-delay: 0.4s, 1.0s; }
+
+/* Shift timing offsets per sub-agent so grids don't sync */
+.sa-indicator:nth-child(2) .td { animation-delay: calc(var(--d1, 0s) + 0.3s), calc(var(--d2, 0s) + 0.15s); }
+.sa-indicator:nth-child(2) .td:nth-child(1) { --d1: 0.0s; --d2: 0.2s; animation-duration: 4.1s, 1.5s; }
+.sa-indicator:nth-child(2) .td:nth-child(2) { --d1: 0.6s; --d2: 0.8s; animation-duration: 5.1s, 1.3s; }
+.sa-indicator:nth-child(2) .td:nth-child(3) { --d1: 1.2s; --d2: 0.1s; animation-duration: 3.7s, 1.9s; }
+.sa-indicator:nth-child(2) .td:nth-child(4) { --d1: 0.3s; --d2: 0.5s; animation-duration: 4.9s, 1.1s; }
+.sa-indicator:nth-child(2) .td:nth-child(5) { --d1: 0.9s; --d2: 0.3s; animation-duration: 3.5s, 1.7s; }
+.sa-indicator:nth-child(2) .td:nth-child(6) { --d1: 1.5s; --d2: 0.9s; animation-duration: 4.3s, 1.5s; }
+.sa-indicator:nth-child(2) .td:nth-child(7) { --d1: 0.7s; --d2: 0.6s; animation-duration: 5.3s, 1.1s; }
+.sa-indicator:nth-child(2) .td:nth-child(8) { --d1: 1.8s; --d2: 0.4s; animation-duration: 3.9s, 1.9s; }
+.sa-indicator:nth-child(2) .td:nth-child(9) { --d1: 0.4s; --d2: 1.0s; animation-duration: 4.7s, 1.3s; }
+
+.sa-indicator:nth-child(3) .td { animation-delay: calc(var(--d1, 0s) + 0.6s), calc(var(--d2, 0s) + 0.4s); }
+.sa-indicator:nth-child(3) .td:nth-child(1) { --d1: 0.0s; --d2: 0.2s; animation-duration: 5.3s, 1.1s; }
+.sa-indicator:nth-child(3) .td:nth-child(2) { --d1: 0.6s; --d2: 0.8s; animation-duration: 3.5s, 1.9s; }
+.sa-indicator:nth-child(3) .td:nth-child(3) { --d1: 1.2s; --d2: 0.1s; animation-duration: 4.7s, 1.5s; }
+.sa-indicator:nth-child(3) .td:nth-child(4) { --d1: 0.3s; --d2: 0.5s; animation-duration: 3.9s, 1.7s; }
+.sa-indicator:nth-child(3) .td:nth-child(5) { --d1: 0.9s; --d2: 0.3s; animation-duration: 5.1s, 1.3s; }
+.sa-indicator:nth-child(3) .td:nth-child(6) { --d1: 1.5s; --d2: 0.9s; animation-duration: 4.1s, 1.1s; }
+.sa-indicator:nth-child(3) .td:nth-child(7) { --d1: 0.7s; --d2: 0.6s; animation-duration: 4.9s, 1.9s; }
+.sa-indicator:nth-child(3) .td:nth-child(8) { --d1: 1.8s; --d2: 0.4s; animation-duration: 4.3s, 1.5s; }
+.sa-indicator:nth-child(3) .td:nth-child(9) { --d1: 0.4s; --d2: 1.0s; animation-duration: 3.7s, 1.7s; }
+
+/* Color per sub-agent */
+.sa-indicator.v1 .td { background: rgba(124, 168, 201, 0.10); }
+.sa-indicator.v2 .td { background: rgba(100, 145, 180, 0.10); }
+.sa-indicator.v3 .td { background: rgba(148, 190, 218, 0.10); }
+
+@keyframes sa-murmur-slow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1.0; } }
+@keyframes sa-murmur-fast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+/* v1 active color */
+.sa-indicator.v1.active .td { background: rgba(124, 168, 201, 0.10); }
+@keyframes sa-mf-v1 { 0%, 100% { background: rgba(124, 168, 201, 0.08); transform: scale(1); } 50% { background: rgba(124, 168, 201, 0.40); transform: scale(1.15); } }
+.sa-indicator.v1.active .td { animation-name: sa-murmur-slow, sa-mf-v1; }
+
+/* v2 active color */
+@keyframes sa-mf-v2 { 0%, 100% { background: rgba(100, 145, 180, 0.08); transform: scale(1); } 50% { background: rgba(100, 145, 180, 0.40); transform: scale(1.15); } }
+.sa-indicator.v2.active .td { animation-name: sa-murmur-slow, sa-mf-v2; }
+
+/* v3 active color */
+@keyframes sa-mf-v3 { 0%, 100% { background: rgba(148, 190, 218, 0.08); transform: scale(1); } 50% { background: rgba(148, 190, 218, 0.40); transform: scale(1.15); } }
+.sa-indicator.v3.active .td { animation-name: sa-murmur-slow, sa-mf-v3; }
+
+/* Complete state — dots go still, brief green flash then dim */
+.sa-indicator.complete .td {
+  animation: none;
+  background: rgba(74, 222, 128, 0.12);
+  transition: background 0.6s ease;
+}
+
+/* Failed state — red, still */
+.sa-indicator.failed .td {
+  animation: none;
+  background: rgba(248, 113, 113, 0.15);
+}
+
+/* Queued state — very dim, no animation */
+.sa-indicator.queued .td {
+  animation: none;
+  background: rgba(124, 168, 201, 0.04);
+}
+
+/* Label under each grid */
+.sa-label {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  font-weight: 420;
+  letter-spacing: 0.03em;
+  color: var(--text-whisper);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.sa-indicator:hover .sa-label { color: var(--text-ghost); }
+.sa-indicator.active .sa-label { color: var(--text-ghost); }
+
+/* Hover tooltip showing current action */
+.sa-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-body);
+  white-space: nowrap;
+  z-index: 50;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.2), 0 -6px 20px rgba(0,0,0,0.12);
+  animation: tip-enter var(--dur-fast) var(--ease-out) both;
+}
+@keyframes tip-enter { from { opacity: 0; transform: translateX(-50%) translateY(4px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.sa-indicator:hover .sa-tip { display: block; }
+
+/* ═══ INPUT ═══ */
+.input-area { padding: 0 32px 24px; width: 100%; }
+.input-wrapper { position: relative; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); max-width: calc(var(--message-max-width) + 64px); margin: 0 auto; overflow: visible; }
+.input-field { width: 100%; background: transparent; border: none; outline: none; color: var(--text-primary); font-family: var(--font-sans); font-size: 14.5px; font-weight: 370; line-height: 1.55; padding: 14px 18px; min-height: 48px; resize: none; }
+.input-field::placeholder { color: var(--text-ghost); font-weight: 350; }
+.input-footer { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 8px 18px; border-top: 1px solid var(--border-subtle); }
+.agent-targets { display: flex; align-items: center; gap: 2px; }
+.agent-target-btn { padding: 3px 8px; border-radius: 4px; border: none; background: transparent; cursor: pointer; font-family: var(--font-sans); font-size: 11px; font-weight: 420; color: var(--text-ghost); transition: all var(--dur-fast) var(--ease-out); }
+.agent-target-btn.is-primary { opacity: 0.55; }
+.agent-target-btn.is-primary.c-vektor { color: var(--vektor); }
+.agent-target-btn.targeted { font-weight: 500; opacity: 1; }
+.agent-target-btn.targeted.c-vektor { color: var(--vektor); }
+.agent-target-sep { color: var(--text-whisper); font-size: 3px; padding: 0 2px; }
+.input-send { width: 30px; height: 30px; border-radius: var(--radius-sm); border: none; background: transparent; color: var(--text-ghost); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.input-send svg { width: 16px; height: 16px; }
+
+/* ═══ OVERLAY PANEL (slides in from right on click) ═══ */
+.overlay-panel {
+  position: absolute;
+  top: 32px; /* below toolbar */
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  background: var(--bg-deep);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  animation: panel-slide-in var(--dur-settle) var(--ease-premium) both;
+  box-shadow: -8px 0 24px rgba(0,0,0,0.15);
+}
+@keyframes panel-slide-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+.op-header { padding: 12px 16px 10px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 8px; }
+.op-title { font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
+.op-count { font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); }
+.op-close { margin-left: auto; width: 20px; height: 20px; border-radius: 3px; border: none; background: transparent; color: var(--text-ghost); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all var(--dur-fast); }
+.op-close:hover { color: var(--text-secondary); background: var(--bg-surface); }
+
+.op-cost { padding: 6px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 12px; font-size: 10px; font-family: var(--font-mono); color: var(--text-ghost); }
+.op-cost-val { color: var(--text-soft); }
+
+/* Gantt lanes */
+.op-gantt { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
+.gantt-lane { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 4px; border-radius: 4px; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
+.gantt-lane:hover { background: var(--bg-surface); }
+.gantt-lane.selected { background: var(--bg-surface-hover); }
+.gl-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.gl-name { font-size: 10px; font-family: var(--font-mono); font-weight: 500; color: var(--text-soft); width: 52px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-bar-track { flex: 1; height: 4px; background: var(--bg-surface); border-radius: 2px; overflow: hidden; }
+.gl-bar { height: 100%; border-radius: 2px; transition: width 1s linear; position: relative; }
+.gl-bar.active::after { content: ''; position: absolute; right: 0; top: 0; width: 12px; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15)); animation: bar-shimmer 1.5s ease-in-out infinite; }
+@keyframes bar-shimmer { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+.gl-bar.v1 { background: var(--v1-mid); }
+.gl-bar.v2 { background: var(--v2-mid); }
+.gl-bar.v3 { background: var(--v3-mid); }
+.gl-bar.complete { background: rgba(74, 222, 128, 0.20); }
+.gl-bar.complete::after { display: none; }
+.gl-action { font-size: 10px; font-family: var(--font-mono); color: var(--text-ghost); width: 90px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.gl-kill { width: 16px; height: 16px; border-radius: 3px; border: none; background: transparent; color: var(--text-whisper); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; opacity: 0; transition: all var(--dur-fast); }
+.gantt-lane:hover .gl-kill { opacity: 1; }
+.gl-kill:hover { color: var(--red-accent); background: rgba(248,113,113,0.08); }
+
+/* Agent detail card */
+.agent-detail { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin: 4px 12px 8px; padding: 12px 14px; animation: fadeIn var(--dur-normal) var(--ease-out) both; }
+.ad-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ad-dot { width: 6px; height: 6px; border-radius: 50%; }
+.ad-name { font-size: 11px; font-weight: 500; font-family: var(--font-mono); }
+.ad-status { margin-left: auto; font-size: 9px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.ad-status.active { color: var(--vektor); }
+.ad-task { font-size: 11px; line-height: 1.5; color: var(--text-soft); margin-bottom: 10px; padding-left: 12px; }
+.ad-steps { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; }
+.ad-step { display: flex; align-items: center; gap: 6px; font-size: 10px; font-family: var(--font-mono); color: var(--text-ghost); }
+.ad-step-check { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--border-dim); display: flex; align-items: center; justify-content: center; font-size: 7px; flex-shrink: 0; }
+.ad-step-check.done { border-color: var(--green-accent); color: var(--green-accent); }
+.ad-step-check.current { border-color: var(--vektor); }
+.ad-step.done { color: var(--text-tertiary); }
+.ad-step.current { color: var(--text-body); }
+.ad-meta { display: flex; gap: 16px; margin-top: 10px; padding-left: 12px; font-size: 9px; color: var(--text-ghost); font-family: var(--font-mono); }
+
+/* Event log */
+.op-log-header { padding: 8px 16px 4px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.op-log-toggle { font-size: 8px; color: var(--text-whisper); transition: transform var(--dur-fast); }
+.op-log-header.open .op-log-toggle { transform: rotate(90deg); }
+.op-log-title { font-size: 10px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-ghost); }
+.op-log { flex: 1; overflow-y: auto; padding: 4px 12px 12px; }
+.log-entry { display: flex; align-items: baseline; gap: 6px; padding: 3px 4px; border-radius: 3px; animation: log-enter var(--dur-fast) var(--ease-out) both; }
+@keyframes log-enter { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+.log-entry:hover { background: var(--bg-surface); }
+.le-time { font-size: 9px; font-family: var(--font-mono); color: var(--text-whisper); width: 24px; flex-shrink: 0; text-align: right; }
+.le-dot { width: 3px; height: 3px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.le-agent { font-size: 10px; font-family: var(--font-mono); font-weight: 500; color: var(--text-tertiary); width: 40px; flex-shrink: 0; }
+.le-action { font-size: 10px; font-family: var(--font-mono); color: var(--text-soft); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-entry.aged { opacity: 0.4; }
+.log-entry.old { opacity: 0.2; }
+
+/* Undo toast */
+.undo-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 16px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-body); box-shadow: 0 4px 16px rgba(0,0,0,0.3); animation: toast-enter var(--dur-normal) var(--ease-out) both; z-index: 100; }
+@keyframes toast-enter { from { opacity: 0; transform: translateX(-50%) translateY(16px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.undo-btn { padding: 3px 10px; border-radius: 4px; border: 1px solid rgba(124,168,201,0.2); background: transparent; color: var(--vektor); cursor: pointer; font-size: 11px; font-weight: 450; transition: all var(--dur-fast); }
+.undo-btn:hover { background: rgba(124,168,201,0.06); }
+.undo-timer { width: 40px; height: 3px; border-radius: 2px; background: var(--bg-surface); overflow: hidden; }
+.undo-timer-bar { height: 100%; border-radius: 2px; background: var(--vektor); animation: timer-shrink 3s linear forwards; }
+@keyframes timer-shrink { from { width: 100%; } to { width: 0%; } }
+</style>
+</head>
+<body>
+
+<nav class="scene-nav">
+  <div class="scene-tab active" data-scene="s1">1. Thinking Grids</div>
+  <div class="scene-tab" data-scene="s2">2. Click → Panel</div>
+  <div class="scene-tab" data-scene="s3">3. Agent Detail</div>
+  <div class="scene-tab" data-scene="s4">4. States Reference</div>
+  <div class="scene-tab" data-scene="s5">5. Completion Flow</div>
+  <span class="scene-title">SUB-AGENT VIS v2 — THINKING GRIDS</span>
+</nav>
+
+<!-- ═══ SCENE 1: Thinking Grids between messages and input ═══ -->
+<div class="scene active" id="s1">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="main">
+      <div class="ide-toolbar"><span class="ide-tb-label">vektor</span></div>
+      <div class="messages">
+        <div class="message-container">
+          <div class="message"><div class="message-role user">Riley</div><div class="message-body user-body"><p>refactor the thread system to support the new multi-agent model. update the server endpoints, client state management, and the sidebar rendering. run tests when done.</p></div></div>
+          <div class="message"><div class="message-role agent-vektor">Vektor</div><div class="message-body"><p>Understood. I'll break this into three parallel workstreams: server endpoints, client state, and sidebar UI. A fourth agent will run the test suite after the others complete.</p></div></div>
+          <div class="system-event"><span class="system-event-text">vektor deployed 3 sub-agents</span></div>
+          <div class="message"><div class="message-role agent-vektor">Vektor</div><div class="message-body"><p>All three are running now. I'll coordinate and report back when they finish.</p></div></div>
+        </div>
+      </div>
+
+      <!-- ★ SUB-AGENT THINKING GRIDS — the new element ★ -->
+      <div class="sub-agent-strip">
+        <div class="sa-indicator v1 active">
+          <div class="sa-tip">reading server.mjs:142-280</div>
+          <div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div>
+          <span class="sa-label">v-server</span>
+        </div>
+        <div class="sa-indicator v2 active">
+          <div class="sa-tip">editing state.js +6 lines</div>
+          <div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div>
+          <span class="sa-label">v-state</span>
+        </div>
+        <div class="sa-indicator v3 active">
+          <div class="sa-tip">refactoring renderSidebarThreads()</div>
+          <div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div>
+          <span class="sa-label">v-sidebar</span>
+        </div>
+        <div class="sa-indicator v1 queued">
+          <div class="sa-tip">pending: run test suite</div>
+          <div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div>
+          <span class="sa-label">v-test</span>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea class="input-field" placeholder="Message Vektor..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="agent-targets"><button class="agent-target-btn c-vektor is-primary targeted">vektor</button><span class="agent-target-sep">&middot;</span><button class="agent-target-btn" style="color:var(--text-ghost)">luca</button></div>
+            <button class="input-send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 2: Click a grid → overlay panel slides in ═══ -->
+<div class="scene" id="s2">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="main">
+      <div class="ide-toolbar"><span class="ide-tb-label">vektor</span></div>
+      <div class="messages">
+        <div class="message-container">
+          <div class="message"><div class="message-role user">Riley</div><div class="message-body user-body"><p>refactor the thread system to support multi-agent.</p></div></div>
+          <div class="message"><div class="message-role agent-vektor">Vektor</div><div class="message-body"><p>All three are running. Server is furthest along.</p></div></div>
+        </div>
+      </div>
+
+      <div class="sub-agent-strip">
+        <div class="sa-indicator v1 active"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-server</span></div>
+        <div class="sa-indicator v2 active"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-state</span></div>
+        <div class="sa-indicator v3 active"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-sidebar</span></div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea class="input-field" placeholder="Message Vektor..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="agent-targets"><button class="agent-target-btn c-vektor is-primary targeted">vektor</button></div>
+            <button class="input-send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlay panel (slides in from right) -->
+      <div class="overlay-panel">
+        <div class="op-header">
+          <span class="op-title">Sub-Agents</span>
+          <span class="op-count">3 active</span>
+          <button class="op-close">&times;</button>
+        </div>
+        <div class="op-cost"><span>tokens</span><span class="op-cost-val">14.2k</span><span>&middot;</span><span>elapsed</span><span class="op-cost-val">47s</span></div>
+
+        <div class="op-gantt">
+          <div class="gantt-lane">
+            <span class="gl-dot" style="background: var(--v1);"></span>
+            <span class="gl-name" style="color: rgba(124,168,201,0.7);">v-server</span>
+            <div class="gl-bar-track"><div class="gl-bar v1 active" style="width: 72%;"></div></div>
+            <span class="gl-action">editing endpoints</span>
+            <button class="gl-kill">&times;</button>
+          </div>
+          <div class="gantt-lane">
+            <span class="gl-dot" style="background: var(--v2);"></span>
+            <span class="gl-name" style="color: rgba(100,145,180,0.7);">v-state</span>
+            <div class="gl-bar-track"><div class="gl-bar v2 active" style="width: 55%;"></div></div>
+            <span class="gl-action">writing state.js</span>
+            <button class="gl-kill">&times;</button>
+          </div>
+          <div class="gantt-lane">
+            <span class="gl-dot" style="background: var(--v3);"></span>
+            <span class="gl-name" style="color: rgba(148,190,218,0.7);">v-sidebar</span>
+            <div class="gl-bar-track"><div class="gl-bar v3 active" style="width: 38%;"></div></div>
+            <span class="gl-action">reading threads.js</span>
+            <button class="gl-kill">&times;</button>
+          </div>
+        </div>
+
+        <div class="op-log-header open"><span class="op-log-toggle">&#9656;</span><span class="op-log-title">Event Log</span></div>
+        <div class="op-log">
+          <div class="log-entry"><span class="le-time">now</span><span class="le-dot" style="background: var(--v3);"></span><span class="le-agent" style="color:rgba(148,190,218,0.5);">v-side</span><span class="le-action">reading threads.js:218-326</span></div>
+          <div class="log-entry"><span class="le-time">3s</span><span class="le-dot" style="background: var(--v2);"></span><span class="le-agent" style="color:rgba(100,145,180,0.5);">v-state</span><span class="le-action">editing state.js +6 lines</span></div>
+          <div class="log-entry"><span class="le-time">5s</span><span class="le-dot" style="background: var(--v1);"></span><span class="le-agent" style="color:rgba(124,168,201,0.5);">v-serv</span><span class="le-action">writing PATCH /api/threads/:id</span></div>
+          <div class="log-entry aged"><span class="le-time">12s</span><span class="le-dot" style="background: var(--v1);"></span><span class="le-agent" style="color:rgba(124,168,201,0.5);">v-serv</span><span class="le-action">reading server.mjs:291-399</span></div>
+          <div class="log-entry aged"><span class="le-time">18s</span><span class="le-dot" style="background: var(--v2);"></span><span class="le-agent" style="color:rgba(100,145,180,0.5);">v-state</span><span class="le-action">reading state.js</span></div>
+          <div class="log-entry old"><span class="le-time">25s</span><span class="le-dot" style="background: var(--v3);"></span><span class="le-agent" style="color:rgba(148,190,218,0.5);">v-side</span><span class="le-action">spawned — sidebar UI refactor</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 3: Agent Detail (drilled in) ═══ -->
+<div class="scene" id="s3">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="main">
+      <div class="ide-toolbar"><span class="ide-tb-label">vektor</span></div>
+      <div class="messages"><div class="message-container">
+        <div class="message"><div class="message-role agent-vektor">Vektor</div><div class="message-body"><p>Server is furthest along — already writing the new PATCH endpoint.</p></div></div>
+      </div></div>
+
+      <div class="sub-agent-strip">
+        <div class="sa-indicator v1 active"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-server</span></div>
+        <div class="sa-indicator v2 active"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-state</span></div>
+        <div class="sa-indicator v3 active"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-sidebar</span></div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper"><textarea class="input-field" placeholder="Message Vektor..." rows="1"></textarea><div class="input-footer"><div class="agent-targets"><button class="agent-target-btn c-vektor is-primary targeted">vektor</button></div><button class="input-send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/></svg></button></div></div>
+      </div>
+
+      <div class="overlay-panel">
+        <div class="op-header"><span class="op-title">Sub-Agents</span><span class="op-count">3 active</span><button class="op-close">&times;</button></div>
+        <div class="op-gantt">
+          <div class="gantt-lane selected"><span class="gl-dot" style="background:var(--v1);"></span><span class="gl-name" style="color:rgba(124,168,201,0.7);">v-server</span><div class="gl-bar-track"><div class="gl-bar v1 active" style="width:72%;"></div></div><span class="gl-action">editing</span><button class="gl-kill">&times;</button></div>
+          <div class="gantt-lane"><span class="gl-dot" style="background:var(--v2);"></span><span class="gl-name" style="color:rgba(100,145,180,0.7);">v-state</span><div class="gl-bar-track"><div class="gl-bar v2 active" style="width:55%;"></div></div><span class="gl-action">writing</span><button class="gl-kill">&times;</button></div>
+          <div class="gantt-lane"><span class="gl-dot" style="background:var(--v3);"></span><span class="gl-name" style="color:rgba(148,190,218,0.7);">v-sidebar</span><div class="gl-bar-track"><div class="gl-bar v3 active" style="width:38%;"></div></div><span class="gl-action">reading</span><button class="gl-kill">&times;</button></div>
+        </div>
+        <div class="agent-detail">
+          <div class="ad-header"><span class="ad-dot" style="background:var(--v1);"></span><span class="ad-name" style="color:rgba(124,168,201,0.8);">v-server</span><span class="ad-status active">active</span></div>
+          <div class="ad-task">Refactor server thread endpoints for multi-agent participants, defaultResponder, and mode fields</div>
+          <div class="ad-steps">
+            <div class="ad-step done"><span class="ad-step-check done">&#10003;</span><span>Read server.mjs thread routes</span></div>
+            <div class="ad-step done"><span class="ad-step-check done">&#10003;</span><span>Add normalizeThread()</span></div>
+            <div class="ad-step done"><span class="ad-step-check done">&#10003;</span><span>Update POST /api/threads</span></div>
+            <div class="ad-step current"><span class="ad-step-check current">&#8226;</span><span>Writing PATCH /api/threads/:id</span></div>
+            <div class="ad-step"><span class="ad-step-check"></span><span>Add /add-agent, /remove-agent</span></div>
+            <div class="ad-step"><span class="ad-step-check"></span><span>Update message save</span></div>
+          </div>
+          <div class="ad-meta"><span>elapsed: 34s</span><span>tokens: 6.8k</span><span>4/6 steps</span></div>
+        </div>
+        <div class="op-log-header open"><span class="op-log-toggle">&#9656;</span><span class="op-log-title">Event Log</span></div>
+        <div class="op-log">
+          <div class="log-entry"><span class="le-time">now</span><span class="le-dot" style="background:var(--v1);"></span><span class="le-agent" style="color:rgba(124,168,201,0.5);">v-serv</span><span class="le-action">writing PATCH endpoint (+42 lines)</span></div>
+          <div class="log-entry"><span class="le-time">8s</span><span class="le-dot" style="background:var(--v1);"></span><span class="le-agent" style="color:rgba(124,168,201,0.5);">v-serv</span><span class="le-action">updated POST /api/threads</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 4: States Reference ═══ -->
+<div class="scene" id="s4">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="main" style="display:flex;flex-direction:column;">
+      <div class="ide-toolbar"><span class="ide-tb-label">vektor</span></div>
+      <div style="flex:1;overflow-y:auto;padding:40px 32px;">
+        <div style="max-width:700px;margin:0 auto;">
+
+          <div style="font-size:10px;color:var(--text-ghost);font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:24px;">Thinking Grid States</div>
+
+          <div style="display:flex;gap:40px;flex-wrap:wrap;margin-bottom:48px;">
+            <div style="text-align:center;">
+              <div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">active (murmuring)</div>
+              <div class="sa-indicator v1 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-server</span></div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">active (different shade)</div>
+              <div class="sa-indicator v2 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-state</span></div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">active (lightest shade)</div>
+              <div class="sa-indicator v3 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-sidebar</span></div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">complete (green, still)</div>
+              <div class="sa-indicator v1 complete" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-server</span></div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">failed (red, still)</div>
+              <div class="sa-indicator v1 failed" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-sidebar</span></div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">queued (near invisible)</div>
+              <div class="sa-indicator v1 queued" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-test</span></div>
+            </div>
+          </div>
+
+          <div style="font-size:10px;color:var(--text-ghost);font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px;">Spawn Sequence (staggered 120ms)</div>
+          <div style="display:flex;gap:48px;margin-bottom:48px;">
+            <div style="text-align:center;"><div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">t=0 (idle)</div><div style="height:40px;display:flex;align-items:center;justify-content:center;color:var(--text-whisper);font-size:10px;font-family:var(--font-mono);">empty</div></div>
+            <div style="text-align:center;"><div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">t=120ms</div><div style="display:flex;gap:20px;align-items:flex-end;">
+              <div class="sa-indicator v1 active" style="animation:none;opacity:1;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-serv</span></div>
+            </div></div>
+            <div style="text-align:center;"><div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">t=240ms</div><div style="display:flex;gap:20px;align-items:flex-end;">
+              <div class="sa-indicator v1 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-serv</span></div>
+              <div class="sa-indicator v2 active" style="animation:none;opacity:1;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-state</span></div>
+            </div></div>
+            <div style="text-align:center;"><div style="font-size:9px;color:var(--text-whisper);font-family:var(--font-mono);margin-bottom:10px;">t=500ms+ (settled)</div><div style="display:flex;gap:20px;align-items:flex-end;">
+              <div class="sa-indicator v1 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-serv</span></div>
+              <div class="sa-indicator v2 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-state</span></div>
+              <div class="sa-indicator v3 active" style="animation:none;"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-side</span></div>
+            </div></div>
+          </div>
+
+          <div style="font-size:10px;color:var(--text-ghost);font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px;">Interaction Flow</div>
+          <div style="font-size:12px;line-height:2;color:var(--text-soft);font-family:var(--font-mono);">
+            1. Sub-agents spawn → grids stagger in between messages and input<br>
+            2. Hover any grid → tooltip shows current action<br>
+            3. Click any grid → overlay panel slides in from right<br>
+            4. Panel shows gantt lanes + event log + click for detail<br>
+            5. Sub-agent completes → grid flashes green then fades away<br>
+            6. Summary card injected into chat<br>
+            7. All done → strip dissolves, zero footprint
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 5: Completion Flow ═══ -->
+<div class="scene" id="s5">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="main">
+      <div class="ide-toolbar"><span class="ide-tb-label">vektor</span></div>
+      <div class="messages">
+        <div class="message-container">
+          <div class="message"><div class="message-role agent-vektor">Vektor</div><div class="message-body"><p>All three workstreams are running. I'll report back when they finish.</p></div></div>
+
+          <div class="completion-card">
+            <div class="cc-header"><span class="cc-dot" style="background:rgba(124,168,201,0.6);"></span><span class="cc-title">v-server completed</span><span class="cc-status success">success</span></div>
+            <div class="cc-body">Refactored 5 endpoints. Added normalizeThread() for backward compat. PATCH, add-agent, remove-agent, handoff all wired.</div>
+            <div class="cc-meta"><span>34s</span><span>6.8k tokens</span><span>3 files</span></div>
+          </div>
+
+          <div class="completion-card">
+            <div class="cc-header"><span class="cc-dot" style="background:rgba(100,145,180,0.6);"></span><span class="cc-title">v-state completed</span><span class="cc-status success">success</span></div>
+            <div class="cc-body">Added threadParticipants, threadDefaultResponder, messageTargets to state.js. Updated switchThread() with multi-agent resets.</div>
+            <div class="cc-meta"><span>28s</span><span>4.2k tokens</span><span>2 files</span></div>
+          </div>
+
+          <div class="error-event"><span class="error-event-text">v-sidebar failed: Cannot read property 'participants' of undefined</span></div>
+
+          <div class="message"><div class="message-role agent-vektor">Vektor</div><div class="message-body"><p>Two of three completed. The sidebar agent hit an error on legacy threads missing <code>participants</code>. I'll fix normalization and retry.</p></div></div>
+        </div>
+      </div>
+
+      <!-- Strip with mixed states: 2 complete (fading), 1 failed -->
+      <div class="sub-agent-strip">
+        <div class="sa-indicator v1 complete"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-server</span></div>
+        <div class="sa-indicator v2 complete"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-state</span></div>
+        <div class="sa-indicator v3 failed"><div class="sa-dots"><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span><span class="td"></span></div><span class="sa-label">v-sidebar</span></div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper"><textarea class="input-field" placeholder="Message Vektor..." rows="1"></textarea><div class="input-footer"><div class="agent-targets"><button class="agent-target-btn c-vektor is-primary targeted">vektor</button></div><button class="input-send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/></svg></button></div></div>
+      </div>
+
+      <div class="undo-toast"><span>v-test cancelled</span><button class="undo-btn">Undo</button><div class="undo-timer"><div class="undo-timer-bar"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.scene-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.scene-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.scene).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

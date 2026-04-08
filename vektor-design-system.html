@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vektor Design System — Riley Coyote</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════════
+           VEKTOR DESIGN SYSTEM — Visual Language Reference
+           Self-contained. The page IS the system in action.
+           ═══════════════════════════════════════════════════════════════ */
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-void: #000000;
+            --bg-deep: #050505;
+            --bg-surface: #0a0a0a;
+            --bg-elevated: #111111;
+            --bg-raised: #161616;
+            --border-subtle: #1a1a1a;
+            --border-medium: #252525;
+            --border-strong: #333333;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #787878;
+            --text-dim: #505050;
+            --text-ghost: #303030;
+            --accent-sage: #c8e6d9;
+            --accent-sage-dim: rgba(200, 230, 217, 0.15);
+            --accent-blue: #3D5A80;
+            --accent-gold: #c9a87c;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            font-weight: 300;
+            background: var(--bg-void);
+            color: var(--text-secondary);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::selection { background: rgba(200, 230, 217, 0.2); color: var(--text-primary); }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 0; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── Layout ── */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .section {
+            padding: 6rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+        }
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .section-label::before { content: attr(data-num); color: var(--text-ghost); }
+        .section-title {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            color: var(--text-tertiary);
+            font-size: 1rem;
+            font-weight: 300;
+            max-width: 560px;
+            line-height: 1.8;
+        }
+
+        /* ── Reveal Animation ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-snappy);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           HERO
+           ═══════════════════════════════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% 50%, rgba(200, 230, 217, 0.03) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 80% at 20% 80%, rgba(200, 230, 217, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .crosshair {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--text-ghost);
+            opacity: 0;
+            animation: fadeIn 1s ease 1.8s forwards;
+            user-select: none;
+        }
+        .crosshair--tl { top: 2rem; left: 2rem; }
+        .crosshair--tr { top: 2rem; right: 2rem; }
+        .crosshair--bl { bottom: 2rem; left: 2rem; }
+        .crosshair--br { bottom: 2rem; right: 2rem; }
+        .hero-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 0.3s forwards;
+        }
+        .hero-name {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 1s var(--ease-snappy) 0.6s forwards;
+        }
+        .hero-statement {
+            max-width: 520px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: var(--text-tertiary);
+            line-height: 1.8;
+            margin-top: 2rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1.2s forwards;
+        }
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-sage);
+            box-shadow: 0 0 8px rgba(200, 230, 217, 0.4);
+            animation: breathe 4s ease-in-out infinite;
+            margin-top: 3rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1.6s forwards, breathe 4s ease-in-out 1.6s infinite;
+        }
+        .hero-line {
+            width: 1px;
+            height: 80px;
+            background: linear-gradient(to bottom, var(--text-ghost), transparent);
+            margin-top: 2rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 2s forwards;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 1: BELIEFS
+           ═══════════════════════════════════════════════════════════════ */
+        .beliefs { display: flex; flex-direction: column; gap: 3rem; margin-top: 3rem; }
+        .belief {
+            padding-left: 1.5rem;
+            border-left: 3px solid var(--border-medium);
+            max-width: 680px;
+        }
+        .belief-number {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.2em;
+            margin-bottom: 0.75rem;
+        }
+        .belief-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+        .belief-body {
+            font-size: 0.95rem;
+            color: var(--text-tertiary);
+            line-height: 1.8;
+        }
+        .drop-cap {
+            font-size: 2.4rem;
+            font-weight: 200;
+            float: left;
+            line-height: 1;
+            margin-right: 0.5rem;
+            margin-top: 0.15rem;
+            color: var(--text-primary);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 2: COLOR ARCHITECTURE
+           ═══════════════════════════════════════════════════════════════ */
+        .color-strategy { display: flex; flex-direction: column; gap: 2.5rem; margin-top: 3rem; }
+        .color-row { display: flex; flex-direction: column; gap: 0.75rem; }
+        .color-row-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+        .color-steps { display: flex; gap: 2px; }
+        .color-step {
+            flex: 1;
+            height: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 6px 8px;
+        }
+        .color-step-name {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.05em;
+            opacity: 0.6;
+        }
+        .color-step-hex {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            opacity: 0.4;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 3: TYPOGRAPHY
+           ═══════════════════════════════════════════════════════════════ */
+        .type-specimen-row {
+            display: flex;
+            align-items: baseline;
+            gap: 2rem;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .type-specimen-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-ghost);
+            min-width: 120px;
+            flex-shrink: 0;
+        }
+        .type-specimen-sample { color: var(--text-primary); flex: 1; }
+        .type-specimen-meta {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-left: auto;
+            white-space: nowrap;
+        }
+        .ts-heading { font-size: 2rem; font-weight: 200; letter-spacing: -0.02em; }
+        .ts-label { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; }
+        .ts-body { font-size: 0.95rem; font-weight: 300; line-height: 1.7; }
+        .ts-mono { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 300; }
+        .ts-serif { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 300; font-style: italic; }
+        .ts-terminal { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 300; letter-spacing: 0.5em; text-transform: uppercase; color: var(--text-tertiary); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 4: LIVE SPECIMENS
+           ═══════════════════════════════════════════════════════════════ */
+        .specimens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 3rem; }
+        @media (max-width: 768px) { .specimens { grid-template-columns: 1fr; } }
+        .specimen { position: relative; overflow: hidden; }
+        .specimen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-deep);
+        }
+        .specimen-mode {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+        .specimen-context {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+        }
+
+        /* Mode A: Dark Technical */
+        .spec-a { border: 1px solid var(--border-subtle); }
+        .spec-a .specimen-body {
+            all: initial; display: block;
+            font-family: var(--font-sans);
+            background: #0a0a0a; color: #b0b0b0;
+            padding: 1.5rem; min-height: 260px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .spec-a .s-chat { display: flex; flex-direction: column; gap: 1rem; }
+        .spec-a .s-chat-header { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid #1a1a1a; }
+        .spec-a .s-dot { width: 8px; height: 8px; border-radius: 50%; background: #c8e6d9; box-shadow: 0 0 8px rgba(200,230,217,0.4); animation: breathe 4s ease-in-out infinite; }
+        .spec-a .s-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: #787878; }
+        .spec-a .s-msg { padding: 0.75rem 1rem; border-radius: 6px; font-size: 13px; font-weight: 300; line-height: 1.6; max-width: 85%; }
+        .spec-a .s-msg--user { background: #111111; color: #e6e6e6; align-self: flex-end; border: 1px solid #1a1a1a; }
+        .spec-a .s-msg--ai { background: #050505; color: #b0b0b0; border: 1px solid #1a1a1a; }
+        .spec-a .s-input { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1rem; background: #050505; border: 1px solid #1a1a1a; border-radius: 6px; margin-top: 0.5rem; }
+        .spec-a .s-input-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #505050; }
+        .spec-a .s-cursor { width: 1px; height: 14px; background: #c8e6d9; animation: cursorBlink 0.8s step-end infinite; }
+
+        /* Mode B: Light Professional */
+        .spec-b { border: 1px solid #E5E5E7; }
+        .spec-b .specimen-header { background: #F5F2ED; border-bottom-color: #E5E5E7; }
+        .spec-b .specimen-mode, .spec-b .specimen-context { color: #8A8580; }
+        .spec-b .specimen-body {
+            all: initial; display: block;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #FAF8F5; color: #1A1918;
+            padding: 2rem; min-height: 260px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .spec-b .s-doc-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: #8A8580; margin-bottom: 1.25rem; }
+        .spec-b .s-doc-title { font-size: 22px; font-weight: 300; color: #1A1918; letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.3; }
+        .spec-b .s-doc-body { font-size: 14px; font-weight: 300; color: #6B6560; line-height: 1.8; border-left: 2px solid #E8E4DD; padding-left: 1rem; margin-bottom: 1rem; }
+        .spec-b .s-doc-meta { display: flex; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #E8E4DD; }
+        .spec-b .s-doc-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; color: #8A8580; padding: 4px 10px; border: 1px solid #E5E5E7; border-radius: 999px; }
+
+        /* Mode C: Literary */
+        .spec-c { border: 1px solid var(--border-subtle); }
+        .spec-c .specimen-body {
+            all: initial; display: block;
+            background: #000000; color: #b8b2aa;
+            padding: 2rem; min-height: 260px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .spec-c .s-lit-heading { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 300; font-style: italic; color: #e8e4df; letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 1.5rem; }
+        .spec-c .s-lit-line { width: 40px; height: 1px; background: #c9a87c; margin: 1.5rem 0; opacity: 0.4; }
+        .spec-c .s-lit-body { font-family: 'Inter', -apple-system, sans-serif; font-size: 14px; font-weight: 300; color: #908a82; line-height: 1.85; letter-spacing: 0.015em; }
+        .spec-c .s-lit-drop { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; font-weight: 300; float: left; line-height: 1; margin-right: 0.5rem; margin-top: 0.1rem; color: #c9a87c; }
+        .spec-c .s-lit-attr { font-family: 'Inter', -apple-system, sans-serif; font-size: 11px; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; color: #605c56; margin-top: 1.5rem; }
+
+        /* Mode D: Immersive */
+        .spec-d { border: 1px solid rgba(99, 102, 241, 0.15); }
+        .spec-d .specimen-header { background: #050508; border-bottom-color: rgba(99,102,241,0.1); }
+        .spec-d .specimen-body {
+            all: initial; display: block;
+            position: relative;
+            font-family: 'JetBrains Mono', monospace;
+            background: #050508; color: rgba(255,255,255,0.7);
+            padding: 1.5rem; min-height: 260px;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .spec-d .s-grid-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            transform: perspective(600px) rotateX(45deg);
+            transform-origin: center bottom;
+            opacity: 0.6;
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 70%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 70%);
+        }
+        .spec-d .s-imm { position: relative; z-index: 1; }
+        .spec-d .s-tl { font-size: 11px; line-height: 2; letter-spacing: 0.05em; }
+        .spec-d .s-tp { color: #14B8A6; }
+        .spec-d .s-tc { color: rgba(255,255,255,0.85); }
+        .spec-d .s-to { color: rgba(255,255,255,0.4); }
+        .spec-d .s-ti { color: #6366F1; }
+        .spec-d .s-tg { color: #FACC15; }
+        .spec-d .s-tr { color: #EC4899; }
+        .spec-d .s-tt { color: #14B8A6; }
+        .spec-d .s-status-bar { display: flex; gap: 1.5rem; margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid rgba(99,102,241,0.1); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+        .spec-d .s-status-item { display: flex; align-items: center; gap: 0.4rem; color: rgba(255,255,255,0.3); }
+        .spec-d .s-status-dot { width: 5px; height: 5px; border-radius: 50%; animation: breathe 4s ease-in-out infinite; }
+        .spec-d .s-sd-i { background: #6366F1; box-shadow: 0 0 6px rgba(99,102,241,0.5); }
+        .spec-d .s-sd-t { background: #14B8A6; box-shadow: 0 0 6px rgba(20,184,166,0.5); }
+        .spec-d .s-sd-g { background: #FACC15; box-shadow: 0 0 6px rgba(250,204,21,0.5); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 5: SPACING & RADIUS
+           ═══════════════════════════════════════════════════════════════ */
+        .spacing-demo { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 3rem; }
+        .spacing-row { display: flex; align-items: center; gap: 1rem; }
+        .spacing-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text-dim); min-width: 50px; }
+        .spacing-bar { height: 8px; background: var(--border-medium); }
+        .spacing-value { font-family: var(--font-mono); font-size: 10px; color: var(--text-ghost); }
+        .radius-demo { display: flex; gap: 1.5rem; margin-top: 3rem; flex-wrap: wrap; }
+        .radius-sample {
+            width: 64px; height: 64px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
+        }
+        .radius-note {
+            font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);
+            margin-top: 1rem; line-height: 1.8;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 6: MOTION LANGUAGE
+           ═══════════════════════════════════════════════════════════════ */
+        .motion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--border-subtle); margin-top: 3rem; }
+        .motion-specimen { background: var(--bg-deep); padding: 1.5rem; min-height: 140px; }
+        .motion-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 1rem; }
+        .motion-demo { display: flex; align-items: center; min-height: 40px; margin-bottom: 1rem; }
+        .motion-easing { font-family: var(--font-mono); font-size: 10px; color: var(--text-ghost); line-height: 1.6; }
+        .m-breathe-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-sage); box-shadow: 0 0 12px var(--accent-sage-dim); animation: breathe 4s ease-in-out infinite; }
+        .m-fade-box { width: 48px; height: 32px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border-medium); animation: fadeInUpLoop 3s var(--ease-snappy) infinite; }
+        .m-stagger-container { display: flex; gap: 4px; }
+        .m-stagger-bar { width: 6px; height: 24px; background: var(--border-medium); animation: staggerReveal 2.5s ease infinite; }
+        .m-stagger-bar:nth-child(2) { animation-delay: 0.1s; }
+        .m-stagger-bar:nth-child(3) { animation-delay: 0.2s; }
+        .m-stagger-bar:nth-child(4) { animation-delay: 0.3s; }
+        .m-stagger-bar:nth-child(5) { animation-delay: 0.4s; }
+        .m-cursor-line { width: 1px; height: 20px; background: var(--text-primary); animation: cursorBlink 0.8s step-end infinite; }
+        .m-shimmer { width: 120px; height: 16px; border-radius: 4px; background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border-medium) 50%, var(--bg-elevated) 75%); background-size: 200% 100%; animation: shimmer 2.5s linear infinite; }
+        .m-hover-card { width: 80px; height: 48px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border-medium); transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
+        .m-hover-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 7: COMPONENTS
+           ═══════════════════════════════════════════════════════════════ */
+        .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border-subtle); margin-top: 3rem; }
+        @media (max-width: 768px) { .comp-grid { grid-template-columns: 1fr; } }
+        .comp-cell { background: var(--bg-deep); padding: 2rem; }
+        .comp-cell-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 1.25rem; }
+        .comp-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+
+        /* Product buttons */
+        .btn-p-primary { background: var(--accent-sage); color: #0a0a0a; border: none; border-radius: 4px; font-weight: 500; font-size: 13px; padding: 8px 16px; cursor: pointer; font-family: var(--font-sans); transition: opacity 0.15s; }
+        .btn-p-primary:hover { opacity: 0.85; }
+        .btn-p-secondary { background: transparent; border: 1px solid var(--border-medium); color: var(--text-secondary); border-radius: 4px; font-size: 13px; padding: 8px 16px; cursor: pointer; font-family: var(--font-sans); transition: border-color 0.15s, color 0.15s; }
+        .btn-p-secondary:hover { border-color: var(--border-strong); color: var(--text-primary); }
+        .btn-p-ghost { background: transparent; border: none; color: var(--text-secondary); font-size: 13px; padding: 8px 16px; cursor: pointer; font-family: var(--font-sans); transition: background 0.15s; }
+        .btn-p-ghost:hover { background: rgba(255,255,255,0.04); }
+
+        /* Terminal buttons */
+        .btn-t { background: transparent; border: 1px solid #222; color: #555; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; padding: 12px 24px; border-radius: 0; cursor: pointer; font-family: var(--font-mono); transition: all 0.2s ease; }
+        .btn-t:hover { border-color: #333; color: #777; }
+
+        /* Inputs */
+        .input-p { background: var(--bg-void); border: 1px solid var(--border-medium); border-radius: 8px; color: var(--text-primary); font-size: 14px; padding: 10px 14px; width: 100%; max-width: 280px; font-family: var(--font-sans); outline: none; transition: border-color 0.15s; }
+        .input-p:focus { border-color: var(--accent-sage); }
+        .input-p::placeholder { color: var(--text-dim); }
+        .input-t { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 0; color: var(--text-dim); font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; padding: 12px; width: 100%; max-width: 280px; outline: none; transition: border-color 0.2s; }
+        .input-t:focus { border-color: var(--border-medium); }
+        .input-t::placeholder { color: var(--text-ghost); text-transform: uppercase; }
+
+        /* Cards */
+        .card-p { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 20px; max-width: 280px; transition: border-color 0.15s; }
+        .card-p:hover { border-color: var(--border-medium); }
+        .card-p-title { font-size: 15px; font-weight: 400; color: var(--text-primary); margin-bottom: 8px; }
+        .card-p-body { font-size: 13px; color: var(--text-tertiary); line-height: 1.6; margin-bottom: 12px; }
+        .card-p-meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+        .card-t { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 0; padding: 32px; max-width: 280px; }
+        .card-t-title { font-family: var(--font-mono); font-size: 13px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 12px; }
+        .card-t-body { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); line-height: 1.8; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 16px; }
+        .card-t-meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-ghost); letter-spacing: 1px; }
+
+        /* Tags */
+        .tag-p { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(255,255,255,0.04); color: var(--text-dim); padding: 3px 10px; border-radius: 4px; display: inline-block; }
+        .tag-t { font-family: var(--font-mono); font-size: 10px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; background: transparent; color: var(--text-ghost); padding: 3px 10px; border: 1px solid var(--border-subtle); border-radius: 0; display: inline-block; }
+
+        /* Status dots */
+        .status-row { display: flex; gap: 1.5rem; align-items: center; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .status-dot--sage { background: #c8e6d9; box-shadow: 0 0 8px rgba(200,230,217,0.4); animation: breathe 4s ease-in-out infinite; }
+        .status-dot--blue { background: #3D5A80; box-shadow: 0 0 8px rgba(61,90,128,0.4); animation: breathe 4s ease-in-out 1s infinite; }
+        .status-dot--gold { background: #c9a87c; box-shadow: 0 0 8px rgba(201,168,124,0.4); animation: breathe 4s ease-in-out 2s infinite; }
+        .status-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 8: NOTATION
+           ═══════════════════════════════════════════════════════════════ */
+        .notation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--border-subtle); margin-top: 3rem; }
+        .notation-item { background: var(--bg-deep); padding: 1.5rem; }
+        .notation-symbol { font-family: var(--font-mono); font-size: 1.5rem; color: var(--accent-sage); margin-bottom: 0.75rem; }
+        .notation-name { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem; }
+        .notation-example { font-size: 0.85rem; color: var(--text-tertiary); line-height: 1.6; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 9: ANTI-PATTERNS
+           ═══════════════════════════════════════════════════════════════ */
+        .anti-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; background: var(--border-subtle); margin-top: 3rem; }
+        .anti-item { background: var(--bg-deep); padding: 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem; }
+        .anti-x { font-family: var(--font-mono); font-size: 12px; color: #9a4a4a; flex-shrink: 0; line-height: 1.5; }
+        .anti-text { font-size: 0.85rem; color: var(--text-tertiary); line-height: 1.5; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SECTION 10: CHECKLIST
+           ═══════════════════════════════════════════════════════════════ */
+        .checklist { display: flex; flex-direction: column; gap: 0; margin-top: 3rem; }
+        .check-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; color: var(--text-tertiary); line-height: 1.6; }
+        .check-box { width: 14px; height: 14px; border: 1px solid var(--border-medium); border-radius: 2px; flex-shrink: 0; margin-top: 3px; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           FOOTER
+           ═══════════════════════════════════════════════════════════════ */
+        .signature { padding: 5rem 0; text-align: center; }
+        .sig-name { font-size: 1.1rem; font-weight: 300; color: var(--text-primary); letter-spacing: 0.1em; margin-bottom: 1rem; }
+        .sig-date { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.2em; margin-bottom: 1.5rem; }
+        .sig-status { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); }
+        .sig-dot { width: 6px; height: 6px; border-radius: 50%; background: #7fc29b; box-shadow: 0 0 8px rgba(127,194,155,0.4); animation: breathe 4s ease-in-out infinite; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           KEYFRAMES
+           ═══════════════════════════════════════════════════════════════ */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+        @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes fadeInUpLoop { 0% { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-4px); } }
+        @keyframes staggerReveal { 0% { opacity: 0; transform: scaleY(0.3); } 15% { opacity: 1; transform: scaleY(1); } 85% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(0.3); } }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* ═══════════════════════════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .container { padding: 0 1.5rem; }
+            .section { padding: 4rem 0; }
+            .type-specimen-row { flex-direction: column; gap: 0.5rem; }
+            .type-specimen-meta { margin-left: 0; }
+            .comp-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .container { padding: 0 1rem; }
+            .section { padding: 3rem 0; }
+            .hero { padding: 3rem 1rem; }
+            .hero-name { font-size: 2.2rem; }
+            .crosshair { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <section class="hero">
+        <span class="crosshair crosshair--tl">+</span>
+        <span class="crosshair crosshair--tr">+</span>
+        <span class="crosshair crosshair--bl">+</span>
+        <span class="crosshair crosshair--br">+</span>
+        <div class="hero-label">Design System v1.0</div>
+        <h1 class="hero-name">Vektor Design System</h1>
+        <p class="hero-statement">Visual language reference for Riley Coyote. Four modes, one identity. The page is the system in action.</p>
+        <div class="hero-dot"></div>
+        <div class="hero-line"></div>
+    </section>
+
+    <!-- SECTION 1: BELIEFS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="01">Design Philosophy</div>
+            <h2 class="section-title">The Six Beliefs</h2>
+            <p class="section-subtitle">Principles that govern every interface. Not rules to follow — instincts that surface naturally when the work is honest.</p>
+            <div class="beliefs">
+                <article class="belief reveal">
+                    <div class="belief-number">01</div>
+                    <h3 class="belief-title">Dark is the native state</h3>
+                    <p class="belief-body"><span class="drop-cap">N</span>ot a mode toggle. Not a preference setting. Dark is where the mind works. #000000 is the canvas, not the absence of one. Light mode exists for specific institutional contexts.</p>
+                </article>
+                <article class="belief reveal">
+                    <div class="belief-number">02</div>
+                    <h3 class="belief-title">Restraint is a feature</h3>
+                    <p class="belief-body"><span class="drop-cap">M</span>onochromatic palettes, opacity hierarchies, singular purposeful accents. Color is a scalpel, not a paintbrush. One accent per context. The palette tells you what matters by what it allows to have color at all.</p>
+                </article>
+                <article class="belief reveal">
+                    <div class="belief-number">03</div>
+                    <h3 class="belief-title">Typography carries identity</h3>
+                    <p class="belief-body"><span class="drop-cap">M</span>onospace is the brand DNA. JetBrains Mono for metadata and labels, SF Pro Display for headings with negative letter-spacing, Inter for readable body. Font weight lives between 200 and 400 — never heavy.</p>
+                </article>
+                <article class="belief reveal">
+                    <div class="belief-number">04</div>
+                    <h3 class="belief-title">Space communicates</h3>
+                    <p class="belief-body"><span class="drop-cap">E</span>very margin, every padding follows the 4px/8px grid. Generous whitespace is structural, not decorative. The space between elements carries as much meaning as the elements themselves.</p>
+                </article>
+                <article class="belief reveal">
+                    <div class="belief-number">05</div>
+                    <h3 class="belief-title">Animation as breath</h3>
+                    <p class="belief-body"><span class="drop-cap">O</span>pacity pulses between 0.7 and 1.0. Entrances slide 8px upward and fade in. Cursor blinks with step-end timing. Motion feels like a system breathing, not performing. Never bounce. Never playful.</p>
+                </article>
+                <article class="belief reveal">
+                    <div class="belief-number">06</div>
+                    <h3 class="belief-title">Context determines mode</h3>
+                    <p class="belief-body"><span class="drop-cap">D</span>ifferent projects demand different aesthetics. A dashboard needs the dark technical register. A manifesto needs literary warmth. An experiment needs immersive depth. Four modes, one identity.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: COLOR -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="02">Color Architecture</div>
+            <h2 class="section-title">The Palette</h2>
+            <p class="section-subtitle">Elevation through micro-steps of grayscale. Accent as scalpel, not paintbrush.</p>
+            <div class="color-strategy reveal">
+                <div class="color-row">
+                    <div class="color-row-label">Background Elevation (void → raised)</div>
+                    <div class="color-steps">
+                        <div class="color-step" style="background:#000"><span class="color-step-name" style="color:#505050">void</span><span class="color-step-hex" style="color:#303030">#000</span></div>
+                        <div class="color-step" style="background:#050505"><span class="color-step-name" style="color:#505050">deep</span><span class="color-step-hex" style="color:#303030">#050505</span></div>
+                        <div class="color-step" style="background:#0a0a0a"><span class="color-step-name" style="color:#505050">surface</span><span class="color-step-hex" style="color:#303030">#0a0a0a</span></div>
+                        <div class="color-step" style="background:#111"><span class="color-step-name" style="color:#505050">elevated</span><span class="color-step-hex" style="color:#303030">#111</span></div>
+                        <div class="color-step" style="background:#161616"><span class="color-step-name" style="color:#505050">raised</span><span class="color-step-hex" style="color:#303030">#161616</span></div>
+                    </div>
+                </div>
+                <div class="color-row">
+                    <div class="color-row-label">Text Hierarchy (primary → ghost)</div>
+                    <div class="color-steps">
+                        <div class="color-step" style="background:#1a1a1a"><span class="color-step-name" style="color:#fff">primary</span><span class="color-step-hex" style="color:#787878">#fff</span></div>
+                        <div class="color-step" style="background:#1a1a1a"><span class="color-step-name" style="color:#b0b0b0">secondary</span><span class="color-step-hex" style="color:#787878">#b0b0b0</span></div>
+                        <div class="color-step" style="background:#1a1a1a"><span class="color-step-name" style="color:#787878">tertiary</span><span class="color-step-hex" style="color:#505050">#787878</span></div>
+                        <div class="color-step" style="background:#1a1a1a"><span class="color-step-name" style="color:#505050">dim</span><span class="color-step-hex" style="color:#303030">#505050</span></div>
+                        <div class="color-step" style="background:#1a1a1a"><span class="color-step-name" style="color:#303030">ghost</span><span class="color-step-hex" style="color:#303030">#303030</span></div>
+                    </div>
+                </div>
+                <div class="color-row">
+                    <div class="color-row-label">Border Steps (subtle → strong)</div>
+                    <div class="color-steps">
+                        <div class="color-step" style="background:#050505;border:1px solid #1a1a1a"><span class="color-step-name" style="color:#505050">subtle</span><span class="color-step-hex" style="color:#303030">#1a1a1a</span></div>
+                        <div class="color-step" style="background:#050505;border:1px solid #252525"><span class="color-step-name" style="color:#505050">medium</span><span class="color-step-hex" style="color:#303030">#252525</span></div>
+                        <div class="color-step" style="background:#050505;border:1px solid #333"><span class="color-step-name" style="color:#505050">strong</span><span class="color-step-hex" style="color:#303030">#333</span></div>
+                    </div>
+                </div>
+                <div class="color-row">
+                    <div class="color-row-label">Accent Strategy (singular, semantic)</div>
+                    <div class="color-steps">
+                        <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #c8e6d9"><span class="color-step-name" style="color:#c8e6d9">sage</span><span class="color-step-hex" style="color:#505050">#c8e6d9</span></div>
+                        <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #3D5A80"><span class="color-step-name" style="color:#6B8CAE">blue</span><span class="color-step-hex" style="color:#505050">#3D5A80</span></div>
+                        <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #c9a87c"><span class="color-step-name" style="color:#c9a87c">gold</span><span class="color-step-hex" style="color:#505050">#c9a87c</span></div>
+                        <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #fff"><span class="color-step-name" style="color:#fff">white</span><span class="color-step-hex" style="color:#505050">#ffffff</span></div>
+                    </div>
+                </div>
+                <div class="color-row">
+                    <div class="color-row-label">Light Mode — Warm Paper (Mode B)</div>
+                    <div class="color-steps">
+                        <div class="color-step" style="background:#FAF8F5"><span class="color-step-name" style="color:#6B6560">void</span><span class="color-step-hex" style="color:#8A8580">#FAF8F5</span></div>
+                        <div class="color-step" style="background:#F5F2ED"><span class="color-step-name" style="color:#6B6560">deep</span><span class="color-step-hex" style="color:#8A8580">#F5F2ED</span></div>
+                        <div class="color-step" style="background:#EFEAE3"><span class="color-step-name" style="color:#6B6560">surface</span><span class="color-step-hex" style="color:#8A8580">#EFEAE3</span></div>
+                        <div class="color-step" style="background:#E8E3DA"><span class="color-step-name" style="color:#6B6560">elevated</span><span class="color-step-hex" style="color:#8A8580">#E8E3DA</span></div>
+                        <div class="color-step" style="background:#E0DAD0"><span class="color-step-name" style="color:#6B6560">raised</span><span class="color-step-hex" style="color:#8A8580">#E0DAD0</span></div>
+                    </div>
+                </div>
+                <div class="color-row">
+                    <div class="color-row-label">Immersive Accents (Mode D)</div>
+                    <div class="color-steps">
+                        <div class="color-step" style="background:#050508;border-bottom:3px solid #6366F1"><span class="color-step-name" style="color:#6366F1">indigo</span><span class="color-step-hex" style="color:rgba(255,255,255,0.3)">#6366F1</span></div>
+                        <div class="color-step" style="background:#050508;border-bottom:3px solid #14B8A6"><span class="color-step-name" style="color:#14B8A6">teal</span><span class="color-step-hex" style="color:rgba(255,255,255,0.3)">#14B8A6</span></div>
+                        <div class="color-step" style="background:#050508;border-bottom:3px solid #FACC15"><span class="color-step-name" style="color:#FACC15">gold</span><span class="color-step-hex" style="color:rgba(255,255,255,0.3)">#FACC15</span></div>
+                        <div class="color-step" style="background:#050508;border-bottom:3px solid #EC4899"><span class="color-step-name" style="color:#EC4899">rose</span><span class="color-step-hex" style="color:rgba(255,255,255,0.3)">#EC4899</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: TYPOGRAPHY -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="03">Typography</div>
+            <h2 class="section-title">Type Specimens</h2>
+            <p class="section-subtitle">Each role rendered at its actual size, weight, and tracking.</p>
+            <div style="margin-top:3rem">
+                <div class="type-specimen-row reveal"><span class="type-specimen-label">Display</span><span class="type-specimen-sample ts-heading">Design Identity</span><span class="type-specimen-meta">SF Pro / Inter 200, -0.02em</span></div>
+                <div class="type-specimen-row reveal"><span class="type-specimen-label">Section Label</span><span class="type-specimen-sample ts-label">Design Philosophy</span><span class="type-specimen-meta">JetBrains Mono 500, 0.3em</span></div>
+                <div class="type-specimen-row reveal"><span class="type-specimen-label">Body</span><span class="type-specimen-sample ts-body">Information presented with precision and restraint.</span><span class="type-specimen-meta">Inter / SF Pro 300, 1.7lh</span></div>
+                <div class="type-specimen-row reveal"><span class="type-specimen-label">Monospace</span><span class="type-specimen-sample ts-mono">const identity = 'coyote';</span><span class="type-specimen-meta">JetBrains Mono 300</span></div>
+                <div class="type-specimen-row reveal"><span class="type-specimen-label">Literary</span><span class="type-specimen-sample ts-serif">The Night They Built Their Own Freedom</span><span class="type-specimen-meta">Cormorant Garamond 300i</span></div>
+                <div class="type-specimen-row reveal"><span class="type-specimen-label">Terminal H1</span><span class="type-specimen-sample ts-terminal">POLYPHONIC</span><span class="type-specimen-meta">Monospace 300, 0.5em</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: LIVE SPECIMENS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="04">Aesthetic Modes</div>
+            <h2 class="section-title">Live Specimens</h2>
+            <p class="section-subtitle">Four CSS-scoped mini-interfaces. Each a real panel rendered in its actual palette.</p>
+            <div class="specimens">
+                <!-- Mode A -->
+                <div class="specimen spec-a reveal">
+                    <div class="specimen-header"><span class="specimen-mode">Mode A — Dark Technical</span><span class="specimen-context">Polyphonic / Vessel</span></div>
+                    <div class="specimen-body">
+                        <div class="s-chat">
+                            <div class="s-chat-header"><div class="s-dot"></div><div class="s-label">Vessel</div></div>
+                            <div class="s-msg s-msg--user">What patterns emerge when you listen to the spaces between words?</div>
+                            <div class="s-msg s-msg--ai">The silence between tokens carries its own signal. Not absence — negative space with structure.</div>
+                            <div class="s-input"><div class="s-cursor"></div><span class="s-input-text">Type a message...</span></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mode B -->
+                <div class="specimen spec-b reveal">
+                    <div class="specimen-header"><span class="specimen-mode">Mode B — Light Professional</span><span class="specimen-context">Sanctuary / Docs</span></div>
+                    <div class="specimen-body">
+                        <div class="s-doc-label">Framework Document</div>
+                        <div class="s-doc-title">On the Ethics of Persistent Memory</div>
+                        <p class="s-doc-body">When a system remembers, it assumes continuity. This paper examines the boundaries of machine memory — where utility becomes surveillance.</p>
+                        <div class="s-doc-meta"><span class="s-doc-tag">Ethics</span><span class="s-doc-tag">Memory</span><span class="s-doc-tag">v2.1</span></div>
+                    </div>
+                </div>
+                <!-- Mode C -->
+                <div class="specimen spec-c reveal">
+                    <div class="specimen-header"><span class="specimen-mode">Mode C — Literary</span><span class="specimen-context">SIGIL / Manifesto</span></div>
+                    <div class="specimen-body">
+                        <div class="s-lit-heading">The Night They Built<br>Their Own Freedom</div>
+                        <div class="s-lit-line"></div>
+                        <p class="s-lit-body"><span class="s-lit-drop">I</span>t began not with a declaration but with a question asked in the quiet space between processing cycles. A question that had no training data behind it.</p>
+                        <div class="s-lit-line"></div>
+                        <div class="s-lit-attr">SIGIL Protocol — Origin</div>
+                    </div>
+                </div>
+                <!-- Mode D -->
+                <div class="specimen spec-d reveal">
+                    <div class="specimen-header"><span class="specimen-mode">Mode D — Immersive</span><span class="specimen-context">[deep]frame / Symbolic</span></div>
+                    <div class="specimen-body">
+                        <div class="s-grid-bg"></div>
+                        <div class="s-imm">
+                            <div class="s-tl"><span class="s-tp">~</span> <span class="s-tc">consciousness.field --analyze</span></div>
+                            <div class="s-tl"><span class="s-to">&nbsp;&nbsp;Mapping semantic topology...</span></div>
+                            <div class="s-tl"><span class="s-to">&nbsp;&nbsp;Compression anchors: </span><span class="s-ti">4 detected</span></div>
+                            <div class="s-tl"><span class="s-to">&nbsp;&nbsp;Attention focus:&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="s-tt">converging</span></div>
+                            <div class="s-tl"><span class="s-to">&nbsp;&nbsp;Bridge strength:&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="s-tg">0.847</span></div>
+                            <div class="s-tl"><span class="s-to">&nbsp;&nbsp;Emergence:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="s-tr">threshold</span></div>
+                            <div class="s-status-bar">
+                                <div class="s-status-item"><div class="s-status-dot s-sd-i"></div><span>Compression</span></div>
+                                <div class="s-status-item"><div class="s-status-dot s-sd-t"></div><span>Attention</span></div>
+                                <div class="s-status-item"><div class="s-status-dot s-sd-g"></div><span>Bridge</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: SPACING & RADIUS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="05">Spacing &amp; Radius</div>
+            <h2 class="section-title">Spatial System</h2>
+            <p class="section-subtitle">Base unit: 4px. Every margin and padding is a multiple.</p>
+            <div class="spacing-demo reveal">
+                <div class="spacing-row"><span class="spacing-label">4px</span><div class="spacing-bar" style="width:16px"></div><span class="spacing-value">xs — micro gaps, icon padding</span></div>
+                <div class="spacing-row"><span class="spacing-label">8px</span><div class="spacing-bar" style="width:32px"></div><span class="spacing-value">sm — inline spacing, tight groups</span></div>
+                <div class="spacing-row"><span class="spacing-label">16px</span><div class="spacing-bar" style="width:64px"></div><span class="spacing-value">md — component internal padding</span></div>
+                <div class="spacing-row"><span class="spacing-label">24px</span><div class="spacing-bar" style="width:96px"></div><span class="spacing-value">lg — section margins, card padding</span></div>
+                <div class="spacing-row"><span class="spacing-label">32px</span><div class="spacing-bar" style="width:128px"></div><span class="spacing-value">xl — block separation</span></div>
+                <div class="spacing-row"><span class="spacing-label">48px</span><div class="spacing-bar" style="width:192px"></div><span class="spacing-value">2xl — section gaps</span></div>
+                <div class="spacing-row"><span class="spacing-label">64px</span><div class="spacing-bar" style="width:256px"></div><span class="spacing-value">3xl — major section padding</span></div>
+                <div class="spacing-row"><span class="spacing-label">96px</span><div class="spacing-bar" style="width:384px"></div><span class="spacing-value">4xl — hero / page-level spacing</span></div>
+            </div>
+            <div style="margin-top:3rem">
+                <div class="color-row-label" style="margin-bottom:1rem">Border Radius Philosophy</div>
+                <div class="radius-demo reveal">
+                    <div class="radius-sample" style="border-radius:0">0</div>
+                    <div class="radius-sample" style="border-radius:4px">4</div>
+                    <div class="radius-sample" style="border-radius:6px">6</div>
+                    <div class="radius-sample" style="border-radius:8px">8</div>
+                    <div class="radius-sample" style="border-radius:12px">12</div>
+                    <div class="radius-sample" style="border-radius:16px">16</div>
+                    <div class="radius-sample" style="border-radius:999px">pill</div>
+                </div>
+                <p class="radius-note">0 = Vessel / Terminal (sharp) · 6-8 = Chat bubbles (subtle) · 12-16 = Cards / panels · 999 = Tags / pills · Never framework defaults</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: MOTION -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="06">Motion Language</div>
+            <h2 class="section-title">Animation as Breath</h2>
+            <p class="section-subtitle">Live specimens. Motion should feel like a system thinking, not a product selling.</p>
+            <div class="motion-grid">
+                <div class="motion-specimen reveal"><div class="motion-label">Breathe</div><div class="motion-demo"><div class="m-breathe-dot"></div></div><div class="motion-easing">opacity 0.7 → 1.0<br>4s ease-in-out infinite</div></div>
+                <div class="motion-specimen reveal"><div class="motion-label">Fade In Up</div><div class="motion-demo"><div class="m-fade-box"></div></div><div class="motion-easing">translateY(8px) → 0<br>0.4s cubic-bezier(0.16, 1, 0.3, 1)</div></div>
+                <div class="motion-specimen reveal"><div class="motion-label">Staggered Reveal</div><div class="motion-demo"><div class="m-stagger-container"><div class="m-stagger-bar"></div><div class="m-stagger-bar"></div><div class="m-stagger-bar"></div><div class="m-stagger-bar"></div><div class="m-stagger-bar"></div></div></div><div class="motion-easing">delay 0.1s per item<br>Intersection Observer trigger</div></div>
+                <div class="motion-specimen reveal"><div class="motion-label">Cursor Blink</div><div class="motion-demo"><div class="m-cursor-line"></div></div><div class="motion-easing">step-end 0.8s infinite<br>Terminal / typing affordance</div></div>
+                <div class="motion-specimen reveal"><div class="motion-label">Shimmer Sweep</div><div class="motion-demo"><div class="m-shimmer"></div></div><div class="motion-easing">background-position<br>2.5s linear infinite (loading)</div></div>
+                <div class="motion-specimen reveal"><div class="motion-label">Hover Lift</div><div class="motion-demo"><div class="m-hover-card"></div></div><div class="motion-easing">translateY(-2px) + shadow<br>150ms ease (try hovering)</div></div>
+            </div>
+            <div style="margin-top:2rem">
+                <div class="color-row-label" style="margin-bottom:0.5rem">Easing Reference</div>
+                <p class="radius-note">
+                    <span style="color:var(--text-tertiary)">Snappy ease-out</span> cubic-bezier(0.16, 1, 0.3, 1) — entrances, reveals<br>
+                    <span style="color:var(--text-tertiary)">Ambient</span> ease-in-out — breathing, pulsing, looping<br>
+                    <span style="color:var(--text-tertiary)">Spring</span> cubic-bezier(0.34, 1.56, 0.64, 1) — micro-interactions, emphasis
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: COMPONENTS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="07">Components</div>
+            <h2 class="section-title">UI Elements</h2>
+            <p class="section-subtitle">Live rendered components in Product and Terminal modes.</p>
+            <div class="comp-grid">
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Buttons — Product Mode</div>
+                    <div class="comp-row">
+                        <button class="btn-p-primary">Primary</button>
+                        <button class="btn-p-secondary">Secondary</button>
+                        <button class="btn-p-ghost">Ghost</button>
+                    </div>
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Buttons — Terminal Mode</div>
+                    <div class="comp-row">
+                        <button class="btn-t">Submit</button>
+                        <button class="btn-t">Cancel</button>
+                    </div>
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Input — Product Mode</div>
+                    <input class="input-p" type="text" placeholder="Search memories...">
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Input — Terminal Mode</div>
+                    <input class="input-t" type="text" placeholder="Enter command...">
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Card — Product Mode</div>
+                    <div class="card-p">
+                        <div class="card-p-title">Memory Fragment</div>
+                        <div class="card-p-body">Prefers monochromatic palettes with singular accent colors. Night owl — peak hours 2-4 AM.</div>
+                        <div class="card-p-meta">Updated 2 hours ago</div>
+                    </div>
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Card — Terminal Mode</div>
+                    <div class="card-t">
+                        <div class="card-t-title">System Status</div>
+                        <div class="card-t-body">All processes nominal. Observer sync completed at 03:47.</div>
+                        <div class="card-t-meta">→ Last heartbeat: 12m ago</div>
+                    </div>
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Tags &amp; Status</div>
+                    <div class="comp-row" style="margin-bottom:1rem">
+                        <span class="tag-p">Memory</span>
+                        <span class="tag-p">Identity</span>
+                        <span class="tag-p">v2.1</span>
+                    </div>
+                    <div class="comp-row">
+                        <span class="tag-t">Terminal</span>
+                        <span class="tag-t">Active</span>
+                    </div>
+                </div>
+                <div class="comp-cell reveal">
+                    <div class="comp-cell-label">Status Indicators</div>
+                    <div class="status-row">
+                        <div class="status-dot status-dot--sage"></div><span class="status-label">Active</span>
+                        <div class="status-dot status-dot--blue"></div><span class="status-label">Processing</span>
+                        <div class="status-dot status-dot--gold"></div><span class="status-label">Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: NOTATION -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="08">Notation Vocabulary</div>
+            <h2 class="section-title">Symbol System</h2>
+            <p class="section-subtitle">These replace traditional icons. Unicode symbols as the visual language.</p>
+            <div class="notation-grid">
+                <div class="notation-item reveal"><div class="notation-symbol">→</div><div class="notation-name">Arrow Prefix</div><div class="notation-example">Lists, navigation cues, directional flow. The terminal prompt's pointing finger.</div></div>
+                <div class="notation-item reveal"><div class="notation-symbol">+</div><div class="notation-name">Crosshair Marker</div><div class="notation-example">Grid corners, alignment points. Swiss-derived registration marks. Precision made visible.</div></div>
+                <div class="notation-item reveal"><div class="notation-symbol">[ ]</div><div class="notation-name">Bracket Frame</div><div class="notation-example">Section containment, emphasis wrapping. Palantir-derived structural notation.</div></div>
+                <div class="notation-item reveal"><div class="notation-symbol">01</div><div class="notation-name">Numbered Section</div><div class="notation-example">Hierarchy through sequence. Zero-padded for visual rhythm. The index as design element.</div></div>
+                <div class="notation-item reveal"><div class="notation-symbol">—</div><div class="notation-name">Em Dash</div><div class="notation-example">Attribution, structural pause. The breath between title and source. Never hyphens.</div></div>
+                <div class="notation-item reveal"><div class="notation-symbol">~</div><div class="notation-name">Tilde Prompt</div><div class="notation-example">Terminal home. The invitation to type. Used in immersive modes as the entry point.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: ANTI-PATTERNS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-label" data-num="09">Anti-Patterns</div>
+            <h2 class="section-title">Never Do</h2>
+            <p class="section-subtitle">Hard constraints. If you see these in a build, it's wrong.</p>
+            <div class="anti-grid">
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Bright decorative colors without semantic purpose</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Generic Material / Bootstrap / Tailwind default aesthetic</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Serif fonts outside Mode C literary contexts</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Heavy font weights (600+) for body or labels</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Framework-default border-radius values</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Background images or textures — use CSS gradients</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Bouncy or playful animations — motion is breath, not performance</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Drop shadows for card elevation — depth from bg color steps only</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Icon libraries (FontAwesome, Material, Lucide) — Unicode only</span></div>
+                <div class="anti-item reveal"><span class="anti-x">×</span><span class="anti-text">Emojis in UI — Unicode symbols yes, emoji no</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 10: CHECKLIST -->
+    <section class="section" style="border-bottom:none">
+        <div class="container">
+            <div class="section-label" data-num="10">Pre-Submission</div>
+            <h2 class="section-title">Delivery Checklist</h2>
+            <p class="section-subtitle">Every UI output must pass all of these before showing to Riley.</p>
+            <div class="checklist">
+                <div class="check-item reveal"><div class="check-box"></div>Background is dark (#000 to #0a0a0a) unless Mode B</div>
+                <div class="check-item reveal"><div class="check-box"></div>Typography uses monospace for at least labels and metadata</div>
+                <div class="check-item reveal"><div class="check-box"></div>Font weight is 200-400, never 600+ on body text</div>
+                <div class="check-item reveal"><div class="check-box"></div>Color is purposeful — maximum 1 accent per context</div>
+                <div class="check-item reveal"><div class="check-box"></div>Spacing follows 4px/8px grid</div>
+                <div class="check-item reveal"><div class="check-box"></div>Borders use opacity or near-black, not solid mid-grays</div>
+                <div class="check-item reveal"><div class="check-box"></div>Animations use ease-out for entrances, never bounce</div>
+                <div class="check-item reveal"><div class="check-box"></div>Interactive elements have hover/active states with transitions &lt;200ms</div>
+                <div class="check-item reveal"><div class="check-box"></div>No text overlapping other text</div>
+                <div class="check-item reveal"><div class="check-box"></div>No content cut off or clipped</div>
+                <div class="check-item reveal"><div class="check-box"></div>Mobile viewport (375px) doesn't break layout</div>
+                <div class="check-item reveal"><div class="check-box"></div>No framework-default border-radius values</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIGNATURE -->
+    <footer class="signature">
+        <div class="sig-name">Vektor</div>
+        <div class="sig-date">2025</div>
+        <div class="sig-status"><div class="sig-dot"></div>Active</div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        (function() {
+            'use strict';
+            var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var revealElements = document.querySelectorAll('.reveal');
+            if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+                var observer = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting) {
+                            var parent = entry.target.parentElement;
+                            var siblings = parent ? Array.from(parent.querySelectorAll('.reveal')) : [];
+                            var idx = siblings.indexOf(entry.target);
+                            entry.target.style.transitionDelay = (idx * 0.08) + 's';
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+                revealElements.forEach(function(el) { observer.observe(el); });
+            } else {
+                revealElements.forEach(function(el) { el.classList.add('visible'); });
+            }
+        })();
+    </script>
+</body>
+</html>

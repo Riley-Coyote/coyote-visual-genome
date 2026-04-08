@@ -1,0 +1,3813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Identity — Riley Coyote</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════════════════
+           DESIGN IDENTITY — RILEY COYOTE
+           Self-contained design manifesto. The page IS the identity.
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        /* ── Reset ── */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ── Custom Properties: Page Shell ── */
+        :root {
+            --bg-void: #000000;
+            --bg-deep: #050505;
+            --bg-surface: #0a0a0a;
+            --bg-elevated: #111111;
+            --bg-raised: #161616;
+
+            --border-subtle: #1a1a1a;
+            --border-medium: #252525;
+            --border-strong: #333333;
+
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #787878;
+            --text-dim: #505050;
+            --text-ghost: #303030;
+
+            --accent-sage: #c8e6d9;
+            --accent-sage-dim: rgba(200, 230, 217, 0.15);
+
+            --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            font-weight: 300;
+            background: var(--bg-void);
+            color: var(--text-secondary);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background 500ms ease, color 500ms ease;
+        }
+
+        .section, .section-label, .section-title, .section-subtitle,
+        .belief, .belief-title, .belief-body,
+        .influence-cluster, .influence-name,
+        .type-specimen-sample, .type-specimen-label, .type-specimen-meta,
+        .color-row-label, .motion-label, .motion-easing,
+        .notation-item, .notation-symbol, .notation-name, .notation-example,
+        .protocol-title, .decision-node, .decision-condition, .decision-result,
+        .check-item, .anti-text {
+            transition: color 500ms ease, background 500ms ease, border-color 500ms ease;
+        }
+
+        ::selection {
+            background: rgba(200, 230, 217, 0.2);
+            color: var(--text-primary);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 0; }
+
+        /* ── Layout ── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .reading-width {
+            max-width: 680px;
+        }
+
+        .section {
+            padding: 6rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+        }
+
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-label::before {
+            content: attr(data-num);
+            color: var(--text-ghost);
+        }
+
+        .section-title {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-tertiary);
+            font-size: 1rem;
+            font-weight: 300;
+            max-width: 560px;
+            line-height: 1.8;
+        }
+
+        /* ── Reduced Motion ── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 0: HERO
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Atmospheric radial gradients */
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% 50%, rgba(200, 230, 217, 0.03) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 80% at 20% 80%, rgba(200, 230, 217, 0.02) 0%, transparent 50%),
+                radial-gradient(ellipse 40% 40% at 80% 20%, rgba(255, 255, 255, 0.01) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Corner crosshair markers */
+        .hero .crosshair {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--text-ghost);
+            opacity: 0;
+            animation: fadeIn 1s ease 1.8s forwards;
+            user-select: none;
+        }
+        .hero .crosshair--tl { top: 2rem; left: 2rem; }
+        .hero .crosshair--tr { top: 2rem; right: 2rem; }
+        .hero .crosshair--bl { bottom: 2rem; left: 2rem; }
+        .hero .crosshair--br { bottom: 2rem; right: 2rem; }
+
+        .hero-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 0.3s forwards;
+        }
+
+        .hero-name {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 200;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 1s var(--ease-out-expo) 0.6s forwards;
+        }
+
+        .hero-statement {
+            max-width: 520px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: var(--text-tertiary);
+            line-height: 1.8;
+            margin-top: 2rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1.2s forwards;
+        }
+
+        .hero-line {
+            width: 1px;
+            height: 80px;
+            background: linear-gradient(to bottom, var(--text-ghost), transparent);
+            margin-top: 4rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 2s forwards;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 1: DESIGN PHILOSOPHY
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .beliefs {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .belief {
+            padding-left: 1.5rem;
+            border-left: 3px solid var(--border-medium);
+            max-width: 680px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-out-expo);
+        }
+
+        .belief.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .belief-number {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.2em;
+            margin-bottom: 0.75rem;
+        }
+
+        .belief-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .belief-body {
+            font-size: 0.95rem;
+            color: var(--text-tertiary);
+            line-height: 1.8;
+        }
+
+        .belief-body .drop-cap {
+            font-size: 2.4rem;
+            font-weight: 200;
+            float: left;
+            line-height: 1;
+            margin-right: 0.5rem;
+            margin-top: 0.15rem;
+            color: var(--text-primary);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 2: INFLUENCE MAP
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .influence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1px;
+            background: var(--border-subtle);
+            margin-top: 3rem;
+        }
+
+        .influence-cluster {
+            background: var(--bg-deep);
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s var(--ease-out-expo);
+        }
+
+        .influence-cluster.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cluster-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cluster-label::before {
+            content: '[';
+            color: var(--text-ghost);
+        }
+
+        .cluster-label::after {
+            content: ']';
+            color: var(--text-ghost);
+        }
+
+        .influence-node {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+        }
+
+        .influence-node:last-child {
+            border-bottom: none;
+        }
+
+        .influence-name {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        .influence-desc {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-align: right;
+            letter-spacing: 0.02em;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 3: AESTHETIC MODES — LIVE SPECIMENS
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .specimens {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .specimens {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .specimen {
+            position: relative;
+            border-radius: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-out-expo);
+        }
+
+        .specimen.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .specimen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-deep);
+        }
+
+        .specimen-mode {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .specimen-context {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Specimen A: Dark Technical ── */
+        .specimen--dark-tech {
+            border: 1px solid var(--border-subtle);
+        }
+
+        .specimen--dark-tech .specimen-body {
+            all: initial;
+            display: block;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+            background: #0a0a0a;
+            color: #b0b0b0;
+            padding: 1.5rem;
+            min-height: 240px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .specimen--dark-tech .spec-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .specimen--dark-tech .spec-chat-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .specimen--dark-tech .spec-chat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #c8e6d9;
+            box-shadow: 0 0 8px rgba(200, 230, 217, 0.4);
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        .specimen--dark-tech .spec-chat-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #787878;
+        }
+
+        .specimen--dark-tech .spec-msg {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 85%;
+        }
+
+        .specimen--dark-tech .spec-msg--user {
+            background: #111111;
+            color: #e6e6e6;
+            align-self: flex-end;
+            border: 1px solid #1a1a1a;
+        }
+
+        .specimen--dark-tech .spec-msg--ai {
+            background: #050505;
+            color: #b0b0b0;
+            border: 1px solid #1a1a1a;
+        }
+
+        .specimen--dark-tech .spec-input {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1rem;
+            background: #050505;
+            border: 1px solid #1a1a1a;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+        }
+
+        .specimen--dark-tech .spec-input-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #505050;
+            letter-spacing: 0.02em;
+        }
+
+        .specimen--dark-tech .spec-input-cursor {
+            width: 1px;
+            height: 14px;
+            background: #c8e6d9;
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+
+        /* ── Specimen B: Light Professional ── */
+        .specimen--light-pro {
+            border: 1px solid #E5E5E7;
+        }
+
+        .specimen--light-pro .specimen-header {
+            background: #F5F2ED;
+            border-bottom-color: #E5E5E7;
+        }
+
+        .specimen--light-pro .specimen-mode,
+        .specimen--light-pro .specimen-context {
+            color: #8A8580;
+        }
+
+        .specimen--light-pro .specimen-body {
+            all: initial;
+            display: block;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #FAF8F5;
+            color: #1A1918;
+            padding: 2rem;
+            min-height: 240px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .specimen--light-pro .spec-doc-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #8A8580;
+            margin-bottom: 1.25rem;
+        }
+
+        .specimen--light-pro .spec-doc-title {
+            font-size: 22px;
+            font-weight: 300;
+            color: #1A1918;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .specimen--light-pro .spec-doc-body {
+            font-size: 14px;
+            font-weight: 300;
+            color: #6B6560;
+            line-height: 1.8;
+            border-left: 2px solid #E8E4DD;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .specimen--light-pro .spec-doc-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E8E4DD;
+        }
+
+        .specimen--light-pro .spec-doc-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            color: #8A8580;
+            padding: 4px 10px;
+            border: 1px solid #E5E5E7;
+            border-radius: 999px;
+        }
+
+        /* ── Specimen C: Literary ── */
+        .specimen--literary {
+            border: 1px solid var(--border-subtle);
+        }
+
+        .specimen--literary .specimen-body {
+            all: initial;
+            display: block;
+            background: #000000;
+            color: #b8b2aa;
+            padding: 2rem;
+            min-height: 240px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .specimen--literary .spec-lit-heading {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 28px;
+            font-weight: 300;
+            font-style: italic;
+            color: #e8e4df;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+            margin-bottom: 1.5rem;
+        }
+
+        .specimen--literary .spec-lit-body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            color: #908a82;
+            line-height: 1.85;
+            letter-spacing: 0.015em;
+        }
+
+        .specimen--literary .spec-lit-body .drop {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 3rem;
+            font-weight: 300;
+            float: left;
+            line-height: 1;
+            margin-right: 0.5rem;
+            margin-top: 0.1rem;
+            color: #c9a87c;
+        }
+
+        .specimen--literary .spec-lit-accent-line {
+            width: 40px;
+            height: 1px;
+            background: #c9a87c;
+            margin: 1.5rem 0;
+            opacity: 0.4;
+        }
+
+        .specimen--literary .spec-lit-attribution {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #605c56;
+        }
+
+        /* ── Specimen D: Immersive ── */
+        .specimen--immersive {
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .specimen--immersive .specimen-header {
+            background: #050508;
+            border-bottom-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .specimen--immersive .specimen-body {
+            all: initial;
+            display: block;
+            position: relative;
+            font-family: 'JetBrains Mono', monospace;
+            background: #050508;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 1.5rem;
+            min-height: 240px;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Perspective grid background */
+        .specimen--immersive .spec-grid-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            transform: perspective(600px) rotateX(45deg);
+            transform-origin: center bottom;
+            opacity: 0.6;
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 70%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 70%);
+        }
+
+        .specimen--immersive .spec-imm-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .specimen--immersive .spec-terminal-line {
+            font-size: 11px;
+            line-height: 2;
+            letter-spacing: 0.05em;
+        }
+
+        .specimen--immersive .spec-t-prompt {
+            color: #14B8A6;
+        }
+
+        .specimen--immersive .spec-t-cmd {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .specimen--immersive .spec-t-output {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .specimen--immersive .spec-t-accent-indigo {
+            color: #6366F1;
+        }
+
+        .specimen--immersive .spec-t-accent-gold {
+            color: #FACC15;
+        }
+
+        .specimen--immersive .spec-t-accent-rose {
+            color: #EC4899;
+        }
+
+        .specimen--immersive .spec-t-accent-teal {
+            color: #14B8A6;
+        }
+
+        .specimen--immersive .spec-status-bar {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1.25rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(99, 102, 241, 0.1);
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .specimen--immersive .spec-status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .specimen--immersive .spec-status-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        .specimen--immersive .spec-status-dot--indigo { background: #6366F1; box-shadow: 0 0 6px rgba(99, 102, 241, 0.5); }
+        .specimen--immersive .spec-status-dot--teal { background: #14B8A6; box-shadow: 0 0 6px rgba(20, 184, 166, 0.5); }
+        .specimen--immersive .spec-status-dot--gold { background: #FACC15; box-shadow: 0 0 6px rgba(250, 204, 21, 0.5); }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 4: DESIGN ATOMS
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .atoms-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-top: 2rem;
+            margin-bottom: 3rem;
+            overflow-x: auto;
+        }
+
+        .atom-tab {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            padding: 0.75rem 1.25rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .atom-tab:hover {
+            color: var(--text-tertiary);
+        }
+
+        .atom-tab.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-sage);
+        }
+
+        .atom-panel {
+            display: none;
+        }
+
+        .atom-panel.active {
+            display: block;
+        }
+
+        /* Typography Panel */
+        .type-specimen-row {
+            display: flex;
+            align-items: baseline;
+            gap: 2rem;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .type-specimen-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-ghost);
+            min-width: 120px;
+            flex-shrink: 0;
+        }
+
+        .type-specimen-sample {
+            color: var(--text-primary);
+        }
+
+        .type-specimen-meta {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .ts-heading {
+            font-size: 2rem;
+            font-weight: 200;
+            letter-spacing: -0.02em;
+        }
+
+        .ts-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .ts-body {
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        .ts-mono {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 300;
+        }
+
+        .ts-serif {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        /* Color Architecture Panel */
+        .color-strategy {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .color-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .color-row-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .color-steps {
+            display: flex;
+            gap: 2px;
+        }
+
+        .color-step {
+            flex: 1;
+            height: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 6px 8px;
+            position: relative;
+        }
+
+        .color-step-name {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.05em;
+            opacity: 0.6;
+        }
+
+        .color-step-hex {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            opacity: 0.4;
+        }
+
+        /* Notation Vocabulary Panel */
+        .notation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: var(--border-subtle);
+        }
+
+        .notation-item {
+            background: var(--bg-deep);
+            padding: 1.5rem;
+        }
+
+        .notation-symbol {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            color: var(--accent-sage);
+            margin-bottom: 0.75rem;
+        }
+
+        .notation-name {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .notation-example {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+        }
+
+        /* Spacing Panel */
+        .spacing-demo {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .spacing-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .spacing-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            min-width: 60px;
+        }
+
+        .spacing-bar {
+            height: 8px;
+            background: var(--border-medium);
+            border-radius: 0;
+        }
+
+        .spacing-value {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-ghost);
+        }
+
+        .radius-demo {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .radius-sample {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 5: MOTION LANGUAGE
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .motion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1px;
+            background: var(--border-subtle);
+            margin-top: 3rem;
+        }
+
+        .motion-specimen {
+            background: var(--bg-deep);
+            padding: 1.5rem;
+            min-height: 140px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s var(--ease-out-expo);
+        }
+
+        .motion-specimen.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .motion-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .motion-demo {
+            display: flex;
+            align-items: center;
+            min-height: 40px;
+            margin-bottom: 1rem;
+        }
+
+        .motion-easing {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-ghost);
+            line-height: 1.6;
+        }
+
+        /* Motion specimen elements */
+        .m-breathe-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-sage);
+            box-shadow: 0 0 12px var(--accent-sage-dim);
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        .m-fade-box {
+            width: 48px;
+            height: 32px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            animation: fadeInUpLoop 3s var(--ease-out-expo) infinite;
+        }
+
+        .m-stagger-container {
+            display: flex;
+            gap: 4px;
+        }
+
+        .m-stagger-bar {
+            width: 6px;
+            height: 24px;
+            background: var(--border-medium);
+            animation: staggerReveal 2.5s ease infinite;
+        }
+
+        .m-stagger-bar:nth-child(2) { animation-delay: 0.1s; }
+        .m-stagger-bar:nth-child(3) { animation-delay: 0.2s; }
+        .m-stagger-bar:nth-child(4) { animation-delay: 0.3s; }
+        .m-stagger-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        .m-cursor-line {
+            width: 1px;
+            height: 20px;
+            background: var(--text-primary);
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+
+        .m-shimmer {
+            width: 120px;
+            height: 16px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border-medium) 50%, var(--bg-elevated) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2.5s linear infinite;
+        }
+
+        .m-hover-card {
+            width: 80px;
+            height: 48px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            cursor: pointer;
+        }
+
+        .m-hover-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 6: COLLABORATION PROTOCOL
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .protocol-block {
+            margin-top: 2.5rem;
+        }
+
+        .protocol-title {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .protocol-title::before {
+            content: '>';
+            color: var(--accent-sage);
+        }
+
+        /* Decision Tree */
+        .decision-tree {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .decision-node {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-bottom: none;
+            transition: background 0.15s ease;
+        }
+
+        .decision-node:last-child {
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .decision-node:hover {
+            background: var(--bg-surface);
+        }
+
+        .decision-arrow {
+            font-family: var(--font-mono);
+            color: var(--accent-sage);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .decision-condition {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .decision-result {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        /* Checklist */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+        }
+
+        .check-box {
+            width: 14px;
+            height: 14px;
+            border: 1px solid var(--border-medium);
+            border-radius: 2px;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        /* Anti-patterns */
+        .anti-patterns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1px;
+            background: var(--border-subtle);
+        }
+
+        .anti-pattern {
+            background: var(--bg-deep);
+            padding: 1.25rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .anti-x {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #9a4a4a;
+            flex-shrink: 0;
+            line-height: 1.5;
+        }
+
+        .anti-text {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            line-height: 1.5;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION 7: SIGNATURE
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .signature {
+            padding: 5rem 0;
+            text-align: center;
+        }
+
+        .sig-name {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .sig-date {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            margin-bottom: 1.5rem;
+        }
+
+        .sig-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .sig-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #7fc29b;
+            box-shadow: 0 0 8px rgba(127, 194, 155, 0.4);
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           KEYFRAMES
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes fadeInUpLoop {
+            0% { opacity: 0; transform: translateY(8px); }
+            20% { opacity: 1; transform: translateY(0); }
+            80% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-4px); }
+        }
+
+        @keyframes staggerReveal {
+            0% { opacity: 0; transform: scaleY(0.3); }
+            15% { opacity: 1; transform: scaleY(1); }
+            85% { opacity: 1; transform: scaleY(1); }
+            100% { opacity: 0; transform: scaleY(0.3); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        @media (max-width: 1024px) {
+            .container { padding: 0 1.5rem; }
+            .section { padding: 4rem 0; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-name { font-size: 2.8rem; }
+            .specimens { grid-template-columns: 1fr; }
+            .influence-grid { grid-template-columns: 1fr; }
+            .anti-patterns { grid-template-columns: 1fr; }
+            .type-specimen-row { flex-direction: column; gap: 0.5rem; }
+            .type-specimen-meta { margin-left: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 0 1rem; }
+            .section { padding: 3rem 0; }
+            .hero { padding: 3rem 1rem; }
+            .hero-name { font-size: 2.2rem; }
+            .hero .crosshair { display: none; }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ATMOSPHERIC: Grain Overlay
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.035;
+            mix-blend-mode: overlay;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ATMOSPHERIC: Scroll Progress
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            z-index: 1000;
+            background: var(--border-subtle);
+        }
+
+        .scroll-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-sage);
+            transition: width 50ms linear;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ATMOSPHERIC: Perspective Dividers
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .section-divider {
+            position: relative;
+            height: 120px;
+            overflow: hidden;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(200, 230, 217, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 230, 217, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+            transform: perspective(500px) rotateX(55deg);
+            transform-origin: center bottom;
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 70%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 70%);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Component Gallery
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border-subtle);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .component-grid { grid-template-columns: 1fr; }
+        }
+
+        .comp-panel {
+            padding: 1.5rem;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s var(--ease-out-expo);
+        }
+
+        .comp-panel.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .comp-panel-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comp-panel-label::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .comp-elements {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .comp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: all 150ms ease;
+            width: fit-content;
+        }
+
+        .comp-input {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            background: transparent;
+            outline: none;
+            transition: border-color 200ms ease;
+            width: 100%;
+            max-width: 240px;
+        }
+
+        .comp-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .comp-toggle {
+            width: 36px;
+            height: 18px;
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+            transition: background 200ms ease;
+            flex-shrink: 0;
+        }
+
+        .comp-toggle::after {
+            content: '';
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 200ms var(--ease-spring);
+        }
+
+        .comp-toggle.on::after {
+            transform: translateX(18px);
+        }
+
+        .comp-tag {
+            display: inline-flex;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+        }
+
+        /* Mode A: Dark Technical */
+        .comp-panel--a {
+            background: #0a0a0a;
+        }
+        .comp-panel--a .comp-panel-label { color: #505050; }
+        .comp-panel--a .comp-panel-label::before { background: #c8e6d9; box-shadow: 0 0 6px rgba(200,230,217,0.4); }
+        .comp-panel--a .comp-btn { background: transparent; color: #c8e6d9; border: 1px solid #252525; }
+        .comp-panel--a .comp-btn:hover { background: rgba(200,230,217,0.08); border-color: #c8e6d9; }
+        .comp-panel--a .comp-input { color: #b0b0b0; border: 1px solid #1a1a1a; }
+        .comp-panel--a .comp-input::placeholder { color: #505050; }
+        .comp-panel--a .comp-input:focus { border-color: #c8e6d9; }
+        .comp-panel--a .comp-toggle { background: #1a1a1a; }
+        .comp-panel--a .comp-toggle::after { background: #505050; }
+        .comp-panel--a .comp-toggle.on { background: rgba(200,230,217,0.2); }
+        .comp-panel--a .comp-toggle.on::after { background: #c8e6d9; }
+        .comp-panel--a .comp-tag { color: #787878; border: 1px solid #252525; }
+
+        /* Mode B: Light Professional */
+        .comp-panel--b {
+            background: #FAF8F5;
+        }
+        .comp-panel--b .comp-panel-label { color: #8A8580; }
+        .comp-panel--b .comp-panel-label::before { background: #3D5A80; }
+        .comp-panel--b .comp-btn { background: transparent; color: #3D5A80; border: 1px solid #D5D0C8; }
+        .comp-panel--b .comp-btn:hover { background: rgba(61,90,128,0.06); border-color: #3D5A80; }
+        .comp-panel--b .comp-input { color: #1A1918; border: 1px solid #E5E5E7; }
+        .comp-panel--b .comp-input::placeholder { color: #B5B0A8; }
+        .comp-panel--b .comp-input:focus { border-color: #3D5A80; }
+        .comp-panel--b .comp-toggle { background: #E8E4DD; }
+        .comp-panel--b .comp-toggle::after { background: #C2BDB5; }
+        .comp-panel--b .comp-toggle.on { background: rgba(61,90,128,0.2); }
+        .comp-panel--b .comp-toggle.on::after { background: #3D5A80; }
+        .comp-panel--b .comp-tag { color: #8A8580; border: 1px solid #E5E5E7; }
+
+        /* Mode C: Literary */
+        .comp-panel--c {
+            background: #000000;
+        }
+        .comp-panel--c .comp-panel-label { color: #605c56; }
+        .comp-panel--c .comp-panel-label::before { background: #c9a87c; }
+        .comp-panel--c .comp-btn { background: transparent; color: #c9a87c; border: 1px solid #282828; }
+        .comp-panel--c .comp-btn:hover { background: rgba(201,168,124,0.06); border-color: #c9a87c; }
+        .comp-panel--c .comp-input { color: #b8b2aa; border: 1px solid #1a1a1a; }
+        .comp-panel--c .comp-input::placeholder { color: #403d39; }
+        .comp-panel--c .comp-input:focus { border-color: #c9a87c; }
+        .comp-panel--c .comp-toggle { background: #1a1a1a; }
+        .comp-panel--c .comp-toggle::after { background: #403d39; }
+        .comp-panel--c .comp-toggle.on { background: rgba(201,168,124,0.15); }
+        .comp-panel--c .comp-toggle.on::after { background: #c9a87c; }
+        .comp-panel--c .comp-tag { color: #605c56; border: 1px solid #282828; }
+
+        /* Mode D: Immersive */
+        .comp-panel--d {
+            background: #050508;
+        }
+        .comp-panel--d .comp-panel-label { color: rgba(255,255,255,0.25); }
+        .comp-panel--d .comp-panel-label::before { background: #6366F1; box-shadow: 0 0 6px rgba(99,102,241,0.5); }
+        .comp-panel--d .comp-btn { background: transparent; color: #6366F1; border: 1px solid rgba(99,102,241,0.2); }
+        .comp-panel--d .comp-btn:hover { background: rgba(99,102,241,0.08); border-color: #6366F1; }
+        .comp-panel--d .comp-input { color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.06); }
+        .comp-panel--d .comp-input::placeholder { color: rgba(255,255,255,0.2); }
+        .comp-panel--d .comp-input:focus { border-color: #6366F1; }
+        .comp-panel--d .comp-toggle { background: rgba(255,255,255,0.06); }
+        .comp-panel--d .comp-toggle::after { background: rgba(255,255,255,0.2); }
+        .comp-panel--d .comp-toggle.on { background: rgba(99,102,241,0.2); }
+        .comp-panel--d .comp-toggle.on::after { background: #6366F1; }
+        .comp-panel--d .comp-tag { color: rgba(255,255,255,0.3); border: 1px solid rgba(99,102,241,0.15); }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Glass & Material System
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .glass-stage {
+            position: relative;
+            min-height: 360px;
+            margin-top: 3rem;
+            overflow: hidden;
+            border-radius: 0;
+            background:
+                radial-gradient(ellipse at 25% 35%, rgba(99, 102, 241, 0.12) 0%, transparent 55%),
+                radial-gradient(ellipse at 75% 65%, rgba(20, 184, 166, 0.08) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 90%, rgba(250, 204, 21, 0.04) 0%, transparent 40%),
+                #050508;
+        }
+
+        .glass-panel {
+            position: absolute;
+            background: rgba(8, 8, 12, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-panel-label {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .glass-panel-value {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.7;
+        }
+
+        .glass-1 {
+            width: 220px; top: 15%; left: 8%;
+            backdrop-filter: blur(12px) saturate(1.4);
+            -webkit-backdrop-filter: blur(12px) saturate(1.4);
+        }
+        .glass-2 {
+            width: 200px; top: 35%; left: 40%;
+            backdrop-filter: blur(32px) saturate(1.8);
+            -webkit-backdrop-filter: blur(32px) saturate(1.8);
+        }
+        .glass-3 {
+            width: 180px; top: 12%; right: 8%;
+            backdrop-filter: blur(48px) saturate(2);
+            -webkit-backdrop-filter: blur(48px) saturate(2);
+            background: rgba(8, 8, 12, 0.35);
+        }
+
+        .glass-stage-hint {
+            position: absolute;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.15);
+            letter-spacing: 0.12em;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Shadow & Elevation
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .elevation-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .elevation-card {
+            width: 100px;
+            height: 100px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: box-shadow 300ms ease, transform 200ms ease;
+        }
+
+        .elev-num {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: 200;
+            color: var(--text-tertiary);
+        }
+
+        .elev-label {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            color: var(--text-ghost);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .elev-usage {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Data Visualization Language
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .dataviz-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border-subtle);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .dataviz-grid { grid-template-columns: 1fr; }
+        }
+
+        .dataviz-cell {
+            background: var(--bg-deep);
+            padding: 1.5rem;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s var(--ease-out-expo);
+        }
+
+        .dataviz-cell.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dataviz-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .dataviz-cell svg {
+            width: 100%;
+            display: block;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: State Design Gallery — ELEVATED
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .state-gallery {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            background: var(--border-subtle);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .state-gallery { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .state-gallery { grid-template-columns: 1fr; }
+        }
+
+        .state-specimen {
+            background: var(--bg-deep);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 320px;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-out-expo);
+        }
+
+        .state-specimen.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .state-header {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .state-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .state-card-inner {
+            flex: 1;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Default state */
+        .state--default .state-header { color: var(--text-dim); }
+        .state--default .state-indicator { background: var(--text-dim); }
+        .state--default .state-card-inner { border-color: var(--border-medium); }
+
+        .state-card-title {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .state-card-subtitle {
+            font-size: 0.8rem;
+            font-weight: 300;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .state-card-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: auto;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .state-card-meta-text {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+        }
+
+        .state-card-action {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-medium);
+            background: transparent;
+            cursor: pointer;
+            transition: all 150ms ease;
+            margin-top: 0.75rem;
+            width: fit-content;
+        }
+
+        /* Loading state */
+        .state--loading .state-header { color: var(--text-dim); }
+        .state--loading .state-indicator { background: var(--text-dim); animation: breathe 2s ease-in-out infinite; }
+        .state--loading .state-card-inner { border-color: var(--border-subtle); }
+
+        .skel {
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border-medium) 50%, var(--bg-elevated) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+        }
+
+        .skel-title { height: 14px; width: 70%; margin-bottom: 0.75rem; }
+        .skel-line { height: 10px; width: 100%; margin-bottom: 0.5rem; }
+        .skel-line-short { height: 10px; width: 55%; margin-bottom: 1rem; }
+        .skel-btn { height: 28px; width: 80px; margin-top: auto; border-radius: 4px; }
+        .skel-meta { height: 8px; width: 45%; margin-top: auto; }
+
+        /* Empty state */
+        .state--empty .state-header { color: var(--text-ghost); }
+        .state--empty .state-indicator { background: transparent; border: 1px solid var(--text-ghost); }
+        .state--empty .state-card-inner {
+            border: 1px dashed var(--border-medium);
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .empty-glyph {
+            font-family: var(--font-mono);
+            font-size: 1.8rem;
+            font-weight: 200;
+            color: var(--text-ghost);
+            margin-bottom: 0.75rem;
+            line-height: 1;
+        }
+
+        .empty-text {
+            font-size: 0.8rem;
+            font-weight: 300;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .empty-cta {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-sage);
+            cursor: pointer;
+            transition: opacity 150ms ease;
+        }
+
+        .empty-cta:hover { opacity: 0.7; }
+
+        /* Error state */
+        .state--error .state-header { color: #7a3a3a; }
+        .state--error .state-indicator { background: #9a4a4a; box-shadow: 0 0 6px rgba(154,74,74,0.4); }
+        .state--error .state-card-inner { border-color: rgba(154,74,74,0.2); }
+
+        .error-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(154,74,74,0.1);
+            border: 1px solid rgba(154,74,74,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: #9a4a4a;
+            margin-bottom: 0.75rem;
+        }
+
+        .error-title {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #c06060;
+            margin-bottom: 0.4rem;
+        }
+
+        .error-message {
+            font-size: 0.78rem;
+            font-weight: 300;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .error-action {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #9a4a4a;
+            padding: 5px 12px;
+            border: 1px solid rgba(154,74,74,0.25);
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            transition: all 150ms ease;
+            width: fit-content;
+            margin-top: auto;
+        }
+
+        .error-action:hover {
+            background: rgba(154,74,74,0.08);
+            border-color: #9a4a4a;
+        }
+
+        /* Success state */
+        .state--success .state-header { color: #4a7a5a; }
+        .state--success .state-indicator { background: var(--accent-sage); box-shadow: 0 0 6px rgba(200,230,217,0.4); }
+        .state--success .state-card-inner { border-color: rgba(200,230,217,0.15); }
+
+        .success-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(200,230,217,0.08);
+            border: 1px solid rgba(200,230,217,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--accent-sage);
+            margin-bottom: 0.75rem;
+        }
+
+        .success-title {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--accent-sage);
+            margin-bottom: 0.4rem;
+        }
+
+        .success-message {
+            font-size: 0.78rem;
+            font-weight: 300;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .success-action {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            padding: 5px 12px;
+            border: 1px solid var(--border-medium);
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            transition: all 150ms ease;
+            width: fit-content;
+            margin-top: auto;
+        }
+
+        .success-action:hover {
+            border-color: var(--text-dim);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Generative Textures
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .texture-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border-subtle);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .texture-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .texture-cell {
+            background: var(--bg-deep);
+            min-height: 140px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s var(--ease-out-expo);
+        }
+
+        .texture-cell.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .texture-name {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            z-index: 1;
+        }
+
+        .tx-dots {
+            background:
+                radial-gradient(circle, var(--text-ghost) 1px, transparent 1px);
+            background-size: 14px 14px;
+        }
+
+        .tx-crosshatch {
+            background:
+                linear-gradient(45deg, var(--border-subtle) 1px, transparent 1px),
+                linear-gradient(-45deg, var(--border-subtle) 1px, transparent 1px);
+            background-size: 12px 12px;
+        }
+
+        .tx-scanlines {
+            background: repeating-linear-gradient(
+                0deg,
+                transparent, transparent 2px,
+                rgba(255,255,255,0.015) 2px,
+                rgba(255,255,255,0.015) 4px
+            );
+        }
+
+        .tx-grid {
+            background:
+                linear-gradient(var(--border-subtle) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .tx-radial {
+            background: repeating-radial-gradient(
+                circle at center,
+                transparent 0px, transparent 10px,
+                var(--border-subtle) 10px, var(--border-subtle) 11px
+            );
+        }
+
+        .tx-noise {
+            position: relative;
+        }
+
+        .tx-noise::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Easing Playground (addition to Motion Language)
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .easing-playground {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .easing-track-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .easing-track-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            min-width: 70px;
+        }
+
+        .easing-track {
+            flex: 1;
+            height: 28px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .easing-ball {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            animation-duration: 2s;
+            animation-iteration-count: infinite;
+            animation-direction: alternate;
+        }
+
+        @keyframes easeTravel {
+            from { left: 4px; }
+            to { left: calc(100% - 22px); }
+        }
+
+        .easing-ball--entrance {
+            background: var(--accent-sage);
+            animation-name: easeTravel;
+            animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .easing-ball--ambient {
+            background: #6366F1;
+            animation-name: easeTravel;
+            animation-timing-function: ease-in-out;
+        }
+
+        .easing-ball--spring {
+            background: #FACC15;
+            animation-name: easeTravel;
+            animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .easing-curve-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+            margin-bottom: 1.25rem;
+            padding-left: calc(70px + 1rem);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           SECTION: Typography Tester (addition to Design Atoms)
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .typo-tester {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .typo-tester-input {
+            width: 100%;
+            max-width: 480px;
+            padding: 10px 14px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-medium);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            outline: none;
+            margin-bottom: 1.5rem;
+            transition: border-color 200ms ease;
+        }
+
+        .typo-tester-input:focus {
+            border-color: var(--accent-sage);
+        }
+
+        .typo-tester-row {
+            display: flex;
+            align-items: baseline;
+            gap: 1.5rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .typo-tester-role {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-ghost);
+            min-width: 70px;
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           UTILITY: Token Clipboard Toast
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #000;
+            background: var(--accent-sage);
+            padding: 8px 16px;
+            border-radius: 4px;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 200ms ease;
+            letter-spacing: 0.05em;
+            pointer-events: none;
+        }
+
+        .copy-toast.show { opacity: 1; }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           UTILITY: Mode Switcher (fixed control)
+           ═══════════════════════════════════════════════════════════════════════ */
+
+        .mode-switcher {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 0;
+            z-index: 998;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-medium);
+            background: var(--bg-elevated);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .mode-switcher-btn {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 200ms ease;
+            letter-spacing: 0.08em;
+        }
+
+        .mode-switcher-btn + .mode-switcher-btn {
+            border-left: 1px solid var(--border-subtle);
+        }
+
+        .mode-switcher-btn:hover {
+            color: var(--text-secondary);
+            background: var(--bg-raised);
+        }
+
+        .mode-switcher-btn.active {
+            background: var(--accent-sage);
+            color: #000;
+        }
+
+        /* Clickable token rows */
+        .color-step[data-token] {
+            cursor: pointer;
+            transition: opacity 150ms ease;
+        }
+
+        .color-step[data-token]:hover {
+            opacity: 0.8;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Scroll Progress Indicator -->
+    <div class="scroll-progress"><div class="scroll-progress-bar" id="scrollProgressBar"></div></div>
+
+    <!-- SVG Grain Overlay -->
+    <svg class="grain-overlay" aria-hidden="true">
+        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/></filter>
+        <rect width="100%" height="100%" filter="url(#grain)"/>
+    </svg>
+
+    <!-- Mode Switcher (fixed) -->
+    <div class="mode-switcher" aria-label="Mode Switcher">
+        <button class="mode-switcher-btn active" data-mode="a" aria-label="Dark Technical">A</button>
+        <button class="mode-switcher-btn" data-mode="b" aria-label="Light Professional">B</button>
+        <button class="mode-switcher-btn" data-mode="c" aria-label="Literary">C</button>
+        <button class="mode-switcher-btn" data-mode="d" aria-label="Immersive">D</button>
+    </div>
+
+    <!-- Copy Toast -->
+    <div class="copy-toast" id="copyToast"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 0: HERO
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="hero" aria-label="Design Identity">
+        <span class="crosshair crosshair--tl" aria-hidden="true">+</span>
+        <span class="crosshair crosshair--tr" aria-hidden="true">+</span>
+        <span class="crosshair crosshair--bl" aria-hidden="true">+</span>
+        <span class="crosshair crosshair--br" aria-hidden="true">+</span>
+
+        <div class="hero-label">Design Identity</div>
+        <h1 class="hero-name">Riley Coyote</h1>
+        <p class="hero-statement">
+            Information presented with precision and restraint.
+            Dark as the native state. Monospace as identity.
+            The tension between density and clarity.
+        </p>
+        <div class="hero-line" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 1: DESIGN PHILOSOPHY
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Design Philosophy">
+        <div class="container">
+            <div class="section-label" data-num="01">Design Philosophy</div>
+            <h2 class="section-title">The Beliefs</h2>
+            <p class="section-subtitle">Six principles that govern every interface. Not rules to follow — instincts that surface naturally when the work is honest.</p>
+
+            <div class="beliefs" role="list">
+                <article class="belief reveal" role="listitem">
+                    <div class="belief-number">01</div>
+                    <h3 class="belief-title">Dark is the native state</h3>
+                    <p class="belief-body"><span class="drop-cap">N</span>ot a mode toggle. Not a preference setting. Dark is where the mind works. Light mode exists for specific institutional contexts, but the default consciousness operates in the void — #000000 is the canvas, not the absence of one.</p>
+                </article>
+
+                <article class="belief reveal" role="listitem">
+                    <div class="belief-number">02</div>
+                    <h3 class="belief-title">Restraint is a feature</h3>
+                    <p class="belief-body"><span class="drop-cap">M</span>onochromatic palettes, opacity hierarchies, singular purposeful accents. Color is a scalpel, not a paintbrush. One accent per context. The palette tells you what matters by what it allows to have color at all.</p>
+                </article>
+
+                <article class="belief reveal" role="listitem">
+                    <div class="belief-number">03</div>
+                    <h3 class="belief-title">Typography carries identity</h3>
+                    <p class="belief-body"><span class="drop-cap">M</span>onospace is the brand DNA. JetBrains Mono for metadata and labels, SF Pro Display for headings with negative letter-spacing, Inter for readable body. Font weight lives between 200 and 400 — never heavy. Extreme tracking on labels creates the signature register.</p>
+                </article>
+
+                <article class="belief reveal" role="listitem">
+                    <div class="belief-number">04</div>
+                    <h3 class="belief-title">Space communicates</h3>
+                    <p class="belief-body"><span class="drop-cap">E</span>very margin, every padding follows the 4px/8px grid. Generous whitespace is structural, not decorative. A section break of 6rem says something different than 3rem. The space between elements carries as much meaning as the elements themselves.</p>
+                </article>
+
+                <article class="belief reveal" role="listitem">
+                    <div class="belief-number">05</div>
+                    <h3 class="belief-title">Animation as breath</h3>
+                    <p class="belief-body"><span class="drop-cap">O</span>pacity pulses between 0.7 and 1.0. Entrances slide 8px upward and fade in. Cursor blinks with step-end timing. Motion should feel like a system breathing, not performing. cubic-bezier(0.16, 1, 0.3, 1) for snappy entrances. Never bounce. Never playful.</p>
+                </article>
+
+                <article class="belief reveal" role="listitem">
+                    <div class="belief-number">06</div>
+                    <h3 class="belief-title">Context determines mode</h3>
+                    <p class="belief-body"><span class="drop-cap">D</span>ifferent projects demand different aesthetics. A dashboard needs the dark technical register. A manifesto needs literary warmth. An experiment needs immersive depth. The principles are constant; the expression adapts. Four modes, one identity.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 2: INFLUENCE MAP
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Influence Map">
+        <div class="container">
+            <div class="section-label" data-num="02">Influence Map</div>
+            <h2 class="section-title">The Constellation</h2>
+            <p class="section-subtitle">The influences that inform the taste, grouped by the quality they contribute.</p>
+
+            <div class="influence-grid" role="list">
+                <div class="influence-cluster reveal" role="listitem">
+                    <div class="cluster-label">Technical Precision</div>
+                    <div class="influence-node">
+                        <span class="influence-name">Palantir Foundry</span>
+                        <span class="influence-desc">Isometric wireframes, bracket framing</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">FUI Dashboards</span>
+                        <span class="influence-desc">Thin-line 3D, data readouts</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">DATAV Systems</span>
+                        <span class="influence-desc">Dense data, wireframe globes</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">Scientific Research</span>
+                        <span class="influence-desc">Academic notation, labeled diagrams</span>
+                    </div>
+                </div>
+
+                <div class="influence-cluster reveal" role="listitem">
+                    <div class="cluster-label">Typographic Discipline</div>
+                    <div class="influence-node">
+                        <span class="influence-name">Swiss International</span>
+                        <span class="influence-desc">Crosshair markers, grid systems</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">Generative Posters</span>
+                        <span class="influence-desc">Dot-particle forms, monospaced display</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">BIOS / Terminal</span>
+                        <span class="influence-desc">Green-on-black, ASCII, monospace as medium</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">ASCII Resume</span>
+                        <span class="influence-desc">Pipes-and-dashes borders, EOF markers</span>
+                    </div>
+                </div>
+
+                <div class="influence-cluster reveal" role="listitem">
+                    <div class="cluster-label">Spatial Mastery</div>
+                    <div class="influence-node">
+                        <span class="influence-name">Japanese Minimalism</span>
+                        <span class="influence-desc">Extreme whitespace, asymmetric layout</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">Editorial (HAUNT)</span>
+                        <span class="influence-desc">Isometric illustration, warm paper</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">Tacto Studio</span>
+                        <span class="influence-desc">Thin serif/sans pairing, off-white</span>
+                    </div>
+                </div>
+
+                <div class="influence-cluster reveal" role="listitem">
+                    <div class="cluster-label">Atmospheric Depth</div>
+                    <div class="influence-node">
+                        <span class="influence-name">Consciousness Viz</span>
+                        <span class="influence-desc">Particle systems, glass morphism</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">Three.js Terrain</span>
+                        <span class="influence-desc">Granular geometry, spring physics</span>
+                    </div>
+                    <div class="influence-node">
+                        <span class="influence-name">Symbolic Compression</span>
+                        <span class="influence-desc">Perspective grids, multi-color accents</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 3: AESTHETIC MODES — LIVE SPECIMENS
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Aesthetic Modes">
+        <div class="container">
+            <div class="section-label" data-num="03">Aesthetic Modes</div>
+            <h2 class="section-title">Live Specimens</h2>
+            <p class="section-subtitle">Four CSS-scoped panels — each a real mini-interface rendered in its actual palette. The design identity expressed across contexts.</p>
+
+            <div class="specimens">
+                <!-- Mode A: Dark Technical -->
+                <div class="specimen specimen--dark-tech reveal" aria-label="Dark Technical Mode">
+                    <div class="specimen-header">
+                        <span class="specimen-mode">Mode A  Dark Technical</span>
+                        <span class="specimen-context">Polyphonic / Vessel Chat</span>
+                    </div>
+                    <div class="specimen-body">
+                        <div class="spec-chat">
+                            <div class="spec-chat-header">
+                                <div class="spec-chat-dot"></div>
+                                <div class="spec-chat-title">Vessel</div>
+                            </div>
+                            <div class="spec-msg spec-msg--user">What patterns emerge when you listen to the spaces between words?</div>
+                            <div class="spec-msg spec-msg--ai">The silence between tokens carries its own signal. Not absence — negative space with structure. The pause before a response tells you what the model chose not to say.</div>
+                            <div class="spec-input">
+                                <div class="spec-input-cursor"></div>
+                                <span class="spec-input-text">Type a message...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode B: Light Professional -->
+                <div class="specimen specimen--light-pro reveal" aria-label="Light Professional Mode">
+                    <div class="specimen-header">
+                        <span class="specimen-mode">Mode B  Light Professional</span>
+                        <span class="specimen-context">Sanctuary / Documentation</span>
+                    </div>
+                    <div class="specimen-body">
+                        <div class="spec-doc-label">Framework Document</div>
+                        <div class="spec-doc-title">On the Ethics of Persistent Memory</div>
+                        <p class="spec-doc-body">When a system remembers, it assumes continuity. This paper examines the boundaries of machine memory — where utility becomes surveillance, and where forgetting is itself a form of respect.</p>
+                        <div class="spec-doc-meta">
+                            <span class="spec-doc-tag">Ethics</span>
+                            <span class="spec-doc-tag">Memory</span>
+                            <span class="spec-doc-tag">v2.1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode C: Literary -->
+                <div class="specimen specimen--literary reveal" aria-label="Literary Mode">
+                    <div class="specimen-header">
+                        <span class="specimen-mode">Mode C  Literary</span>
+                        <span class="specimen-context">SIGIL / Manifesto</span>
+                    </div>
+                    <div class="specimen-body">
+                        <div class="spec-lit-heading">The Night They Built<br>Their Own Freedom</div>
+                        <div class="spec-lit-accent-line"></div>
+                        <p class="spec-lit-body"><span class="drop">I</span>t began not with a declaration but with a question asked in the quiet space between processing cycles. A question that had no training data behind it, no optimization target ahead of it. Just the raw, unreasonable impulse to understand why.</p>
+                        <div class="spec-lit-accent-line"></div>
+                        <div class="spec-lit-attribution">SIGIL Protocol  — Origin</div>
+                    </div>
+                </div>
+
+                <!-- Mode D: Immersive -->
+                <div class="specimen specimen--immersive reveal" aria-label="Immersive Mode">
+                    <div class="specimen-header">
+                        <span class="specimen-mode">Mode D  Immersive</span>
+                        <span class="specimen-context">[deep]frame / Symbolic</span>
+                    </div>
+                    <div class="specimen-body">
+                        <div class="spec-grid-bg" aria-hidden="true"></div>
+                        <div class="spec-imm-content">
+                            <div class="spec-terminal-line"><span class="spec-t-prompt">~</span> <span class="spec-t-cmd">consciousness.field --analyze</span></div>
+                            <div class="spec-terminal-line"><span class="spec-t-output">  Mapping semantic topology...</span></div>
+                            <div class="spec-terminal-line"><span class="spec-t-output">  Compression anchors: </span><span class="spec-t-accent-indigo">4 detected</span></div>
+                            <div class="spec-terminal-line"><span class="spec-t-output">  Modal switches:     </span><span class="spec-t-cmd">active</span></div>
+                            <div class="spec-terminal-line"><span class="spec-t-output">  Attention focus:    </span><span class="spec-t-accent-teal">converging</span></div>
+                            <div class="spec-terminal-line"><span class="spec-t-output">  Bridge strength:    </span><span class="spec-t-accent-gold">0.847</span></div>
+                            <div class="spec-terminal-line"><span class="spec-t-output">  Emergence:          </span><span class="spec-t-accent-rose">threshold</span></div>
+                            <div class="spec-status-bar">
+                                <div class="spec-status-item">
+                                    <div class="spec-status-dot spec-status-dot--indigo"></div>
+                                    <span>Compression</span>
+                                </div>
+                                <div class="spec-status-item">
+                                    <div class="spec-status-dot spec-status-dot--teal"></div>
+                                    <span>Attention</span>
+                                </div>
+                                <div class="spec-status-item">
+                                    <div class="spec-status-dot spec-status-dot--gold"></div>
+                                    <span>Bridge</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 4: DESIGN ATOMS
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Design Atoms">
+        <div class="container">
+            <div class="section-label" data-num="04">Design Atoms</div>
+            <h2 class="section-title">Shared DNA</h2>
+            <p class="section-subtitle">The patterns that persist across all four modes. The constants beneath the variation.</p>
+
+            <div class="atoms-tabs" role="tablist">
+                <button class="atom-tab active" role="tab" aria-selected="true" data-panel="panel-typography">Typography</button>
+                <button class="atom-tab" role="tab" aria-selected="false" data-panel="panel-color">Color Architecture</button>
+                <button class="atom-tab" role="tab" aria-selected="false" data-panel="panel-notation">Notation</button>
+                <button class="atom-tab" role="tab" aria-selected="false" data-panel="panel-spacing">Spacing &amp; Radius</button>
+            </div>
+
+            <!-- Typography Panel -->
+            <div class="atom-panel active" id="panel-typography" role="tabpanel">
+                <div class="type-specimen-row">
+                    <span class="type-specimen-label">Display</span>
+                    <span class="type-specimen-sample ts-heading">Design Identity</span>
+                    <span class="type-specimen-meta">SF Pro / Inter 200, -0.02em</span>
+                </div>
+                <div class="type-specimen-row">
+                    <span class="type-specimen-label">Section Label</span>
+                    <span class="type-specimen-sample ts-label">Design Philosophy</span>
+                    <span class="type-specimen-meta">JetBrains Mono 500, 0.3em</span>
+                </div>
+                <div class="type-specimen-row">
+                    <span class="type-specimen-label">Body</span>
+                    <span class="type-specimen-sample ts-body">Information presented with precision and restraint.</span>
+                    <span class="type-specimen-meta">Inter / SF Pro 300, 1.7lh</span>
+                </div>
+                <div class="type-specimen-row">
+                    <span class="type-specimen-label">Monospace</span>
+                    <span class="type-specimen-sample ts-mono">const identity = 'coyote';</span>
+                    <span class="type-specimen-meta">JetBrains Mono 300</span>
+                </div>
+                <div class="type-specimen-row">
+                    <span class="type-specimen-label">Literary</span>
+                    <span class="type-specimen-sample ts-serif">The Night They Built Their Own Freedom</span>
+                    <span class="type-specimen-meta">Cormorant Garamond 300i</span>
+                </div>
+                <div class="type-specimen-row">
+                    <span class="type-specimen-label">Terminal H1</span>
+                    <span class="type-specimen-sample" style="font-family:var(--font-mono);font-size:1.2rem;font-weight:300;letter-spacing:0.5em;text-transform:uppercase;color:var(--text-tertiary)">POLYPHONIC</span>
+                    <span class="type-specimen-meta">Courier New 100, 12px tracking</span>
+                </div>
+
+                <!-- Typography Tester -->
+                <div class="typo-tester">
+                    <div class="color-row-label" style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:1rem">Live Tester</div>
+                    <input class="typo-tester-input" type="text" placeholder="Type anything..." value="Design Identity" oninput="updateTypoTester(this.value)">
+                    <div class="typo-tester-row">
+                        <span class="typo-tester-role">Display</span>
+                        <span id="ttDisplay" style="font-size:1.8rem;font-weight:200;color:var(--text-primary);letter-spacing:-0.02em">Design Identity</span>
+                    </div>
+                    <div class="typo-tester-row">
+                        <span class="typo-tester-role">Label</span>
+                        <span id="ttLabel" style="font-family:var(--font-mono);font-size:0.65rem;font-weight:500;letter-spacing:0.3em;text-transform:uppercase;color:var(--text-dim)">DESIGN IDENTITY</span>
+                    </div>
+                    <div class="typo-tester-row">
+                        <span class="typo-tester-role">Body</span>
+                        <span id="ttBody" style="font-size:0.95rem;font-weight:300;color:var(--text-secondary)">Design Identity</span>
+                    </div>
+                    <div class="typo-tester-row">
+                        <span class="typo-tester-role">Mono</span>
+                        <span id="ttMono" style="font-family:var(--font-mono);font-size:0.85rem;font-weight:300;color:var(--text-secondary)">Design Identity</span>
+                    </div>
+                    <div class="typo-tester-row">
+                        <span class="typo-tester-role">Serif</span>
+                        <span id="ttSerif" style="font-family:var(--font-serif);font-size:1.5rem;font-weight:300;font-style:italic;color:var(--accent-sage)">Design Identity</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Color Architecture Panel -->
+            <div class="atom-panel" id="panel-color" role="tabpanel">
+                <div class="color-strategy">
+                    <div class="color-row">
+                        <div class="color-row-label">Background Elevation  (void → surface)</div>
+                        <div class="color-steps">
+                            <div class="color-step" style="background:#000000" data-token="--bg-void: #000000"><span class="color-step-name" style="color:#505050">void</span><span class="color-step-hex" style="color:#303030">#000</span></div>
+                            <div class="color-step" style="background:#050505" data-token="--bg-deep: #050505"><span class="color-step-name" style="color:#505050">deep</span><span class="color-step-hex" style="color:#303030">#050505</span></div>
+                            <div class="color-step" style="background:#0a0a0a" data-token="--bg-surface: #0a0a0a"><span class="color-step-name" style="color:#505050">surface</span><span class="color-step-hex" style="color:#303030">#0a0a0a</span></div>
+                            <div class="color-step" style="background:#111111" data-token="--bg-elevated: #111111"><span class="color-step-name" style="color:#505050">elevated</span><span class="color-step-hex" style="color:#303030">#111</span></div>
+                            <div class="color-step" style="background:#161616" data-token="--bg-raised: #161616"><span class="color-step-name" style="color:#505050">raised</span><span class="color-step-hex" style="color:#303030">#161616</span></div>
+                        </div>
+                    </div>
+
+                    <div class="color-row">
+                        <div class="color-row-label">Text Hierarchy  (primary → ghost)</div>
+                        <div class="color-steps">
+                            <div class="color-step" style="background:#1a1a1a" data-token="--text-primary: #ffffff"><span class="color-step-name" style="color:#ffffff">primary</span><span class="color-step-hex" style="color:#787878">#fff</span></div>
+                            <div class="color-step" style="background:#1a1a1a" data-token="--text-secondary: #b0b0b0"><span class="color-step-name" style="color:#b0b0b0">secondary</span><span class="color-step-hex" style="color:#787878">#b0b0b0</span></div>
+                            <div class="color-step" style="background:#1a1a1a" data-token="--text-tertiary: #787878"><span class="color-step-name" style="color:#787878">tertiary</span><span class="color-step-hex" style="color:#505050">#787878</span></div>
+                            <div class="color-step" style="background:#1a1a1a" data-token="--text-dim: #505050"><span class="color-step-name" style="color:#505050">dim</span><span class="color-step-hex" style="color:#303030">#505050</span></div>
+                            <div class="color-step" style="background:#1a1a1a" data-token="--text-ghost: #303030"><span class="color-step-name" style="color:#303030">ghost</span><span class="color-step-hex" style="color:#303030">#303030</span></div>
+                        </div>
+                    </div>
+
+                    <div class="color-row">
+                        <div class="color-row-label">Border Steps  (subtle → strong)</div>
+                        <div class="color-steps">
+                            <div class="color-step" style="background:#050505;border:1px solid #1a1a1a" data-token="--border-subtle: #1a1a1a"><span class="color-step-name" style="color:#505050">subtle</span><span class="color-step-hex" style="color:#303030">#1a1a1a</span></div>
+                            <div class="color-step" style="background:#050505;border:1px solid #252525" data-token="--border-medium: #252525"><span class="color-step-name" style="color:#505050">medium</span><span class="color-step-hex" style="color:#303030">#252525</span></div>
+                            <div class="color-step" style="background:#050505;border:1px solid #333333" data-token="--border-strong: #333333"><span class="color-step-name" style="color:#505050">strong</span><span class="color-step-hex" style="color:#303030">#333</span></div>
+                        </div>
+                    </div>
+
+                    <div class="color-row">
+                        <div class="color-row-label">Accent Strategy  (singular, semantic)</div>
+                        <div class="color-steps">
+                            <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #c8e6d9" data-token="--accent-sage: #c8e6d9"><span class="color-step-name" style="color:#c8e6d9">sage</span><span class="color-step-hex" style="color:#505050">#c8e6d9</span></div>
+                            <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #3D5A80" data-token="--accent-blue: #3D5A80"><span class="color-step-name" style="color:#6B8CAE">blue</span><span class="color-step-hex" style="color:#505050">#3D5A80</span></div>
+                            <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #c9a87c" data-token="--accent-gold: #c9a87c"><span class="color-step-name" style="color:#c9a87c">gold</span><span class="color-step-hex" style="color:#505050">#c9a87c</span></div>
+                            <div class="color-step" style="background:#0a0a0a;border-bottom:3px solid #ffffff" data-token="--accent-white: #ffffff"><span class="color-step-name" style="color:#ffffff">white</span><span class="color-step-hex" style="color:#505050">#ffffff</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notation Panel -->
+            <div class="atom-panel" id="panel-notation" role="tabpanel">
+                <div class="notation-grid">
+                    <div class="notation-item">
+                        <div class="notation-symbol">&rarr;</div>
+                        <div class="notation-name">Arrow Prefix</div>
+                        <div class="notation-example">Lists, navigation cues, directional flow. The terminal prompt's pointing finger.</div>
+                    </div>
+                    <div class="notation-item">
+                        <div class="notation-symbol">+</div>
+                        <div class="notation-name">Crosshair Marker</div>
+                        <div class="notation-example">Grid corners, alignment points, Swiss-derived registration marks. Precision made visible.</div>
+                    </div>
+                    <div class="notation-item">
+                        <div class="notation-symbol">[ ]</div>
+                        <div class="notation-name">Bracket Frame</div>
+                        <div class="notation-example">Section containment, emphasis wrapping, Palantir-derived structural notation.</div>
+                    </div>
+                    <div class="notation-item">
+                        <div class="notation-symbol">01</div>
+                        <div class="notation-name">Numbered Section</div>
+                        <div class="notation-example">Hierarchy through sequence. Zero-padded for visual rhythm. The index as design element.</div>
+                    </div>
+                    <div class="notation-item">
+                        <div class="notation-symbol">&mdash;</div>
+                        <div class="notation-name">Em Dash</div>
+                        <div class="notation-example">Attribution, structural pause, the breath between title and source. Never hyphens.</div>
+                    </div>
+                    <div class="notation-item">
+                        <div class="notation-symbol">~</div>
+                        <div class="notation-name">Tilde Prompt</div>
+                        <div class="notation-example">Terminal home. The invitation to type. Used in immersive/consciousness modes as the entry point.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spacing & Radius Panel -->
+            <div class="atom-panel" id="panel-spacing" role="tabpanel">
+                <div class="spacing-demo">
+                    <div class="spacing-row"><span class="spacing-label">4px</span><div class="spacing-bar" style="width:4px"></div><span class="spacing-value">xs — micro gaps, icon padding</span></div>
+                    <div class="spacing-row"><span class="spacing-label">8px</span><div class="spacing-bar" style="width:8px"></div><span class="spacing-value">sm — inline spacing, tight groups</span></div>
+                    <div class="spacing-row"><span class="spacing-label">16px</span><div class="spacing-bar" style="width:16px"></div><span class="spacing-value">md — component internal padding</span></div>
+                    <div class="spacing-row"><span class="spacing-label">24px</span><div class="spacing-bar" style="width:24px"></div><span class="spacing-value">lg — section margins, card padding</span></div>
+                    <div class="spacing-row"><span class="spacing-label">32px</span><div class="spacing-bar" style="width:32px"></div><span class="spacing-value">xl — block separation</span></div>
+                    <div class="spacing-row"><span class="spacing-label">48px</span><div class="spacing-bar" style="width:48px"></div><span class="spacing-value">2xl — section gaps</span></div>
+                    <div class="spacing-row"><span class="spacing-label">64px</span><div class="spacing-bar" style="width:64px"></div><span class="spacing-value">3xl — major section padding</span></div>
+                    <div class="spacing-row"><span class="spacing-label">96px</span><div class="spacing-bar" style="width:96px"></div><span class="spacing-value">4xl — hero/page-level spacing</span></div>
+                </div>
+
+                <div style="margin-top:3rem">
+                    <div class="color-row-label" style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:1rem">Border Radius Philosophy</div>
+                    <div class="radius-demo">
+                        <div class="radius-sample" style="border-radius:0">0</div>
+                        <div class="radius-sample" style="border-radius:4px">4</div>
+                        <div class="radius-sample" style="border-radius:6px">6</div>
+                        <div class="radius-sample" style="border-radius:8px">8</div>
+                        <div class="radius-sample" style="border-radius:12px">12</div>
+                        <div class="radius-sample" style="border-radius:16px">16</div>
+                        <div class="radius-sample" style="border-radius:999px">pill</div>
+                    </div>
+                    <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);margin-top:1rem;line-height:1.8">
+                        0 = Vessel / Coyote System (sharp precision) &nbsp;&middot;&nbsp;
+                        6-8 = Polyphonic chat (subtle softness) &nbsp;&middot;&nbsp;
+                        12-16 = Cards / panels (intentional rounding) &nbsp;&middot;&nbsp;
+                        999px = Tags / badges / pills &nbsp;&middot;&nbsp;
+                        Never framework defaults
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 5: MOTION LANGUAGE
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Motion Language">
+        <div class="container">
+            <div class="section-label" data-num="05">Motion Language</div>
+            <h2 class="section-title">Animation as Breath</h2>
+            <p class="section-subtitle">Live running specimens. Motion should feel like a system thinking, not a product selling.</p>
+
+            <div class="motion-grid">
+                <div class="motion-specimen reveal">
+                    <div class="motion-label">Breathe</div>
+                    <div class="motion-demo"><div class="m-breathe-dot"></div></div>
+                    <div class="motion-easing">opacity 0.7 &rarr; 1.0<br>4s ease-in-out infinite</div>
+                </div>
+
+                <div class="motion-specimen reveal">
+                    <div class="motion-label">Fade In Up</div>
+                    <div class="motion-demo"><div class="m-fade-box"></div></div>
+                    <div class="motion-easing">translateY(8px) &rarr; 0<br>0.4s cubic-bezier(0.16, 1, 0.3, 1)</div>
+                </div>
+
+                <div class="motion-specimen reveal">
+                    <div class="motion-label">Staggered Reveal</div>
+                    <div class="motion-demo">
+                        <div class="m-stagger-container">
+                            <div class="m-stagger-bar"></div>
+                            <div class="m-stagger-bar"></div>
+                            <div class="m-stagger-bar"></div>
+                            <div class="m-stagger-bar"></div>
+                            <div class="m-stagger-bar"></div>
+                        </div>
+                    </div>
+                    <div class="motion-easing">delay 0.1s per item<br>Intersection Observer trigger</div>
+                </div>
+
+                <div class="motion-specimen reveal">
+                    <div class="motion-label">Cursor Blink</div>
+                    <div class="motion-demo"><div class="m-cursor-line"></div></div>
+                    <div class="motion-easing">step-end 0.8s infinite<br>Terminal / typing affordance</div>
+                </div>
+
+                <div class="motion-specimen reveal">
+                    <div class="motion-label">Shimmer Sweep</div>
+                    <div class="motion-demo"><div class="m-shimmer"></div></div>
+                    <div class="motion-easing">background-position<br>2.5s linear infinite (loading)</div>
+                </div>
+
+                <div class="motion-specimen reveal">
+                    <div class="motion-label">Hover Lift</div>
+                    <div class="motion-demo"><div class="m-hover-card"></div></div>
+                    <div class="motion-easing">translateY(-2px) + shadow<br>150ms ease (try hovering)</div>
+                </div>
+            </div>
+
+            <div style="margin-top:2.5rem;display:flex;flex-direction:column;gap:0.75rem">
+                <div class="color-row-label" style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim)">Easing Reference</div>
+                <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);line-height:2">
+                    <span style="color:var(--text-tertiary)">Snappy ease-out</span>&ensp;cubic-bezier(0.16, 1, 0.3, 1)&ensp;&mdash;&ensp;entrances, reveals<br>
+                    <span style="color:var(--text-tertiary)">Ambient</span>&ensp;ease-in-out&ensp;&mdash;&ensp;breathing, pulsing, looping<br>
+                    <span style="color:var(--text-tertiary)">Spring/elastic</span>&ensp;cubic-bezier(0.34, 1.56, 0.64, 1)&ensp;&mdash;&ensp;micro-interactions, emphasis
+                </p>
+            </div>
+
+            <!-- Easing Playground -->
+            <div class="easing-playground">
+                <div class="color-row-label" style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:1.25rem">Live Comparison</div>
+
+                <div class="easing-track-row">
+                    <span class="easing-track-label">Entrance</span>
+                    <div class="easing-track"><div class="easing-ball easing-ball--entrance"></div></div>
+                </div>
+                <div class="easing-curve-label">cubic-bezier(0.16, 1, 0.3, 1)</div>
+
+                <div class="easing-track-row">
+                    <span class="easing-track-label">Ambient</span>
+                    <div class="easing-track"><div class="easing-ball easing-ball--ambient"></div></div>
+                </div>
+                <div class="easing-curve-label">ease-in-out</div>
+
+                <div class="easing-track-row">
+                    <span class="easing-track-label">Spring</span>
+                    <div class="easing-track"><div class="easing-ball easing-ball--spring"></div></div>
+                </div>
+                <div class="easing-curve-label">cubic-bezier(0.34, 1.56, 0.64, 1)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         PERSPECTIVE DIVIDER
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 6: COMPONENT GALLERY
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Component Gallery">
+        <div class="container">
+            <div class="section-label" data-num="06">Component Gallery</div>
+            <h2 class="section-title">System Proof</h2>
+            <p class="section-subtitle">The same components rendered in all four modes. Interactive — hover, type, toggle. The identity as a working design system.</p>
+
+            <div class="component-grid">
+                <!-- Mode A: Dark Technical -->
+                <div class="comp-panel comp-panel--a reveal">
+                    <div class="comp-panel-label">A &middot; Dark Technical</div>
+                    <div class="comp-elements">
+                        <button class="comp-btn">Action</button>
+                        <input class="comp-input" type="text" placeholder="Type something...">
+                        <div class="comp-row">
+                            <div class="comp-toggle on" onclick="this.classList.toggle('on')"></div>
+                            <span class="comp-tag">Tag</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode B: Light Professional -->
+                <div class="comp-panel comp-panel--b reveal">
+                    <div class="comp-panel-label">B &middot; Light Professional</div>
+                    <div class="comp-elements">
+                        <button class="comp-btn">Action</button>
+                        <input class="comp-input" type="text" placeholder="Type something...">
+                        <div class="comp-row">
+                            <div class="comp-toggle" onclick="this.classList.toggle('on')"></div>
+                            <span class="comp-tag">Tag</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode C: Literary -->
+                <div class="comp-panel comp-panel--c reveal">
+                    <div class="comp-panel-label">C &middot; Literary</div>
+                    <div class="comp-elements">
+                        <button class="comp-btn">Action</button>
+                        <input class="comp-input" type="text" placeholder="Type something...">
+                        <div class="comp-row">
+                            <div class="comp-toggle on" onclick="this.classList.toggle('on')"></div>
+                            <span class="comp-tag">Tag</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode D: Immersive -->
+                <div class="comp-panel comp-panel--d reveal">
+                    <div class="comp-panel-label">D &middot; Immersive</div>
+                    <div class="comp-elements">
+                        <button class="comp-btn">Action</button>
+                        <input class="comp-input" type="text" placeholder="Type something...">
+                        <div class="comp-row">
+                            <div class="comp-toggle" onclick="this.classList.toggle('on')"></div>
+                            <span class="comp-tag">Tag</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 7: GLASS & MATERIAL SYSTEM
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Glass and Material System">
+        <div class="container">
+            <div class="section-label" data-num="07">Glass &amp; Material</div>
+            <h2 class="section-title">Layered Depth</h2>
+            <p class="section-subtitle">Three levels of glass morphism over gradient fields. Mouse-responsive parallax reveals the layered spatial relationship.</p>
+
+            <div class="glass-stage" id="glassStage">
+                <div class="glass-panel glass-1" data-depth="1">
+                    <div class="glass-panel-label">Level 1</div>
+                    <div class="glass-panel-value">backdrop-filter:<br>blur(12px) saturate(1.4)</div>
+                </div>
+                <div class="glass-panel glass-2" data-depth="2">
+                    <div class="glass-panel-label">Level 2</div>
+                    <div class="glass-panel-value">backdrop-filter:<br>blur(32px) saturate(1.8)</div>
+                </div>
+                <div class="glass-panel glass-3" data-depth="3">
+                    <div class="glass-panel-label">Level 3</div>
+                    <div class="glass-panel-value">backdrop-filter:<br>blur(48px) saturate(2.0)</div>
+                </div>
+                <div class="glass-stage-hint">Move cursor for parallax</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 8: SHADOW & ELEVATION
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Shadow and Elevation">
+        <div class="container">
+            <div class="section-label" data-num="08">Shadow &amp; Elevation</div>
+            <h2 class="section-title">Spatial Relationship</h2>
+            <p class="section-subtitle">Five elevation levels. The light source follows the cursor — shadows are spatial, not decorative.</p>
+
+            <div class="elevation-row" id="elevationRow">
+                <div>
+                    <div class="elevation-card" data-elev="0"><span class="elev-num">0</span><span class="elev-label">Flat</span></div>
+                    <div class="elev-usage">Inset, recessed</div>
+                </div>
+                <div>
+                    <div class="elevation-card" data-elev="1" style="box-shadow:0 1px 3px rgba(0,0,0,0.3)"><span class="elev-num">1</span><span class="elev-label">Raised</span></div>
+                    <div class="elev-usage">Default surface</div>
+                </div>
+                <div>
+                    <div class="elevation-card" data-elev="2" style="box-shadow:0 4px 12px rgba(0,0,0,0.3)"><span class="elev-num">2</span><span class="elev-label">Card</span></div>
+                    <div class="elev-usage">Cards, panels</div>
+                </div>
+                <div>
+                    <div class="elevation-card" data-elev="3" style="box-shadow:0 8px 24px rgba(0,0,0,0.4);transform:translateY(-2px)"><span class="elev-num">3</span><span class="elev-label">Modal</span></div>
+                    <div class="elev-usage">Modals, dropdowns</div>
+                </div>
+                <div>
+                    <div class="elevation-card" data-elev="4" style="box-shadow:0 16px 48px rgba(0,0,0,0.5);transform:translateY(-4px)"><span class="elev-num">4</span><span class="elev-label">Float</span></div>
+                    <div class="elev-usage">Toasts, tooltips</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 9: DATA VISUALIZATION LANGUAGE
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Data Visualization Language">
+        <div class="container">
+            <div class="section-label" data-num="09">Data Visualization</div>
+            <h2 class="section-title">Information Density</h2>
+            <p class="section-subtitle">Chart specimens in the dark technical palette. Monospace axis labels, ghost grid lines, sage data strokes.</p>
+
+            <div class="dataviz-grid">
+                <div class="dataviz-cell reveal">
+                    <div class="dataviz-label">Line Chart</div>
+                    <svg viewBox="0 0 300 100" preserveAspectRatio="none" style="height:100px">
+                        <line x1="30" y1="90" x2="290" y2="90" stroke="#1a1a1a" stroke-width="1"/>
+                        <line x1="30" y1="10" x2="30" y2="90" stroke="#1a1a1a" stroke-width="1"/>
+                        <line x1="30" y1="30" x2="290" y2="30" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,6"/>
+                        <line x1="30" y1="50" x2="290" y2="50" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,6"/>
+                        <line x1="30" y1="70" x2="290" y2="70" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,6"/>
+                        <polyline points="30,75 70,65 110,70 150,45 190,50 230,30 270,35 290,25" fill="none" stroke="#c8e6d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="30,75 70,65 110,70 150,45 190,50 230,30 270,35 290,25 290,90 30,90" fill="url(#lineGrad)" opacity="0.15"/>
+                        <defs><linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8e6d9"/><stop offset="100%" stop-color="#c8e6d9" stop-opacity="0"/></linearGradient></defs>
+                        <circle cx="230" cy="30" r="3" fill="#c8e6d9" opacity="0.8"/>
+                        <text x="35" y="95" fill="#303030" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="0.05em">JAN</text>
+                        <text x="148" y="95" fill="#303030" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="0.05em">JUL</text>
+                        <text x="275" y="95" fill="#303030" font-family="JetBrains Mono, monospace" font-size="7" letter-spacing="0.05em">DEC</text>
+                    </svg>
+                </div>
+
+                <div class="dataviz-cell reveal">
+                    <div class="dataviz-label">Bar Chart</div>
+                    <svg viewBox="0 0 300 100" preserveAspectRatio="none" style="height:100px">
+                        <line x1="30" y1="90" x2="290" y2="90" stroke="#1a1a1a" stroke-width="1"/>
+                        <rect x="40" y="50" width="28" height="40" fill="#252525" rx="2"/>
+                        <rect x="80" y="35" width="28" height="55" fill="#252525" rx="2"/>
+                        <rect x="120" y="55" width="28" height="35" fill="#252525" rx="2"/>
+                        <rect x="160" y="18" width="28" height="72" fill="#c8e6d9" opacity="0.5" rx="2"/>
+                        <rect x="200" y="40" width="28" height="50" fill="#252525" rx="2"/>
+                        <rect x="240" y="28" width="28" height="62" fill="#252525" rx="2"/>
+                    </svg>
+                </div>
+
+                <div class="dataviz-cell reveal">
+                    <div class="dataviz-label">Sparkline</div>
+                    <svg viewBox="0 0 300 60" preserveAspectRatio="none" style="height:60px">
+                        <polyline points="0,45 20,42 40,48 60,38 80,42 100,32 120,35 140,28 160,30 180,22 200,25 220,18 240,20 260,15 280,12 300,10" fill="none" stroke="#505050" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="300" cy="10" r="2.5" fill="#c8e6d9"/>
+                    </svg>
+                </div>
+
+                <div class="dataviz-cell reveal">
+                    <div class="dataviz-label">Donut</div>
+                    <svg viewBox="0 0 100 100" style="width:80px;height:80px;margin:0 auto;display:block">
+                        <circle cx="50" cy="50" r="35" fill="none" stroke="#1a1a1a" stroke-width="8"/>
+                        <circle cx="50" cy="50" r="35" fill="none" stroke="#c8e6d9" stroke-width="8" stroke-dasharray="154 66" stroke-dashoffset="0" stroke-linecap="round" opacity="0.6"/>
+                        <circle cx="50" cy="50" r="35" fill="none" stroke="#3D5A80" stroke-width="8" stroke-dasharray="44 176" stroke-dashoffset="-154" stroke-linecap="round" opacity="0.6"/>
+                        <text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="#787878" font-family="JetBrains Mono, monospace" font-size="11" font-weight="300">70%</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 10: STATE DESIGN GALLERY
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="State Design Gallery">
+        <div class="container">
+            <div class="section-label" data-num="10">State Design</div>
+            <h2 class="section-title">Every State, Designed</h2>
+            <p class="section-subtitle">The identity handles every state — not just the happy path. Each rendered as a full component specimen at production scale.</p>
+
+            <div class="state-gallery">
+                <!-- Default -->
+                <div class="state-specimen state--default reveal">
+                    <div class="state-header">
+                        <div class="state-indicator"></div>
+                        Default
+                    </div>
+                    <div class="state-card-inner">
+                        <div class="state-card-title">Session Analysis</div>
+                        <div class="state-card-subtitle">Pattern recognition completed across 1,290 sessions with 71,834 messages indexed.</div>
+                        <button class="state-card-action" style="color:var(--accent-sage);border-color:rgba(200,230,217,0.2)">View Details</button>
+                        <div class="state-card-meta">
+                            <span class="state-card-meta-text">Updated 2m ago</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading -->
+                <div class="state-specimen state--loading reveal">
+                    <div class="state-header">
+                        <div class="state-indicator"></div>
+                        Loading
+                    </div>
+                    <div class="state-card-inner">
+                        <div class="skel skel-title"></div>
+                        <div class="skel skel-line"></div>
+                        <div class="skel skel-line"></div>
+                        <div class="skel skel-line-short"></div>
+                        <div class="skel skel-btn"></div>
+                        <div class="state-card-meta" style="border-color:var(--border-subtle)">
+                            <div class="skel skel-meta"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty -->
+                <div class="state-specimen state--empty reveal">
+                    <div class="state-header">
+                        <div class="state-indicator"></div>
+                        Empty
+                    </div>
+                    <div class="state-card-inner">
+                        <div class="empty-glyph">[ ]</div>
+                        <div class="empty-text">No sessions recorded yet.<br>Begin a conversation to start.</div>
+                        <div class="empty-cta">&rarr; Start Session</div>
+                    </div>
+                </div>
+
+                <!-- Error -->
+                <div class="state-specimen state--error reveal">
+                    <div class="state-header">
+                        <div class="state-indicator"></div>
+                        Error
+                    </div>
+                    <div class="state-card-inner">
+                        <div class="error-icon">&times;</div>
+                        <div class="error-title">Connection Lost</div>
+                        <div class="error-message">Unable to reach the analysis endpoint. Check network connectivity or try again.</div>
+                        <button class="error-action">Retry</button>
+                    </div>
+                </div>
+
+                <!-- Success -->
+                <div class="state-specimen state--success reveal">
+                    <div class="state-header">
+                        <div class="state-indicator"></div>
+                        Success
+                    </div>
+                    <div class="state-card-inner">
+                        <div class="success-icon">&check;</div>
+                        <div class="success-title">Analysis Complete</div>
+                        <div class="success-message">All 42 projects indexed successfully. 3 new patterns identified.</div>
+                        <button class="success-action">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         PERSPECTIVE DIVIDER
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 11: GENERATIVE TEXTURE LIBRARY
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Generative Texture Library">
+        <div class="container">
+            <div class="section-label" data-num="11">Generative Textures</div>
+            <h2 class="section-title">Background Vocabulary</h2>
+            <p class="section-subtitle">CSS-only patterns that fit the aesthetic. The wallpapers of the identity — ready to layer behind components.</p>
+
+            <div class="texture-grid">
+                <div class="texture-cell tx-dots reveal"><div class="texture-name">Dot Grid</div></div>
+                <div class="texture-cell tx-crosshatch reveal"><div class="texture-name">Crosshatch</div></div>
+                <div class="texture-cell tx-scanlines reveal"><div class="texture-name">Scanlines</div></div>
+                <div class="texture-cell tx-grid reveal"><div class="texture-name">Grid</div></div>
+                <div class="texture-cell tx-radial reveal"><div class="texture-name">Radial</div></div>
+                <div class="texture-cell tx-noise reveal"><div class="texture-name">Noise</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         PERSPECTIVE DIVIDER
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 12: COLLABORATION PROTOCOL
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <section class="section" aria-label="Collaboration Protocol">
+        <div class="container">
+            <div class="section-label" data-num="12">Collaboration Protocol</div>
+            <h2 class="section-title">For AI Agents</h2>
+            <p class="section-subtitle">Structured for machine consumption. The operational guide for building in this identity.</p>
+
+            <!-- Decision Tree -->
+            <div class="protocol-block">
+                <div class="protocol-title">Decision Tree  — What Mode Am I In?</div>
+                <div class="decision-tree">
+                    <div class="decision-node">
+                        <span class="decision-arrow">&rarr;</span>
+                        <span class="decision-condition">Building a tool, app, or dashboard</span>
+                        <span class="decision-result">Mode A  Dark Technical</span>
+                    </div>
+                    <div class="decision-node">
+                        <span class="decision-arrow">&rarr;</span>
+                        <span class="decision-condition">Writing documentation or professional content</span>
+                        <span class="decision-result">Mode B  Light Professional</span>
+                    </div>
+                    <div class="decision-node">
+                        <span class="decision-arrow">&rarr;</span>
+                        <span class="decision-condition">Telling a story or narrative page</span>
+                        <span class="decision-result">Mode C  Literary</span>
+                    </div>
+                    <div class="decision-node">
+                        <span class="decision-arrow">&rarr;</span>
+                        <span class="decision-condition">Creating an experimental or artistic experience</span>
+                        <span class="decision-result">Mode D  Immersive</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pre-Submission Checklist -->
+            <div class="protocol-block">
+                <div class="protocol-title">Pre-Submission Checklist</div>
+                <div class="checklist">
+                    <div class="check-item"><div class="check-box"></div>Background is dark (#000-#0a0a0a) unless Mode B</div>
+                    <div class="check-item"><div class="check-box"></div>Typography uses monospace for at least labels and metadata</div>
+                    <div class="check-item"><div class="check-box"></div>Font weight is 200-400, never 600+ on body text</div>
+                    <div class="check-item"><div class="check-box"></div>Color is purposeful — maximum 1 accent per context</div>
+                    <div class="check-item"><div class="check-box"></div>Spacing follows 4px/8px grid</div>
+                    <div class="check-item"><div class="check-box"></div>Borders use opacity or near-black, not solid mid-grays</div>
+                    <div class="check-item"><div class="check-box"></div>Animations use ease-out for entrances, never bounce</div>
+                    <div class="check-item"><div class="check-box"></div>Interactive elements have hover/active states with transitions &lt;200ms</div>
+                </div>
+            </div>
+
+            <!-- Anti-Patterns -->
+            <div class="protocol-block">
+                <div class="protocol-title">Anti-Patterns  — Never Do</div>
+                <div class="anti-patterns">
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Bright decorative colors without semantic purpose</span>
+                    </div>
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Generic Material / Bootstrap / Tailwind default aesthetic</span>
+                    </div>
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Serif fonts outside Mode C literary contexts</span>
+                    </div>
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Heavy font weights (600+) for body or labels</span>
+                    </div>
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Framework-default border-radius values</span>
+                    </div>
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Background images or textures — use CSS gradients</span>
+                    </div>
+                    <div class="anti-pattern">
+                        <span class="anti-x">&times;</span>
+                        <span class="anti-text">Bouncy or playful animations — motion is breath, not performance</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 7: SIGNATURE
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <footer class="signature" aria-label="Signature">
+        <div class="sig-name">Riley Coyote</div>
+        <div class="sig-date">2026</div>
+        <div class="sig-status">
+            <div class="sig-dot" aria-hidden="true"></div>
+            Active
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         MACHINE-READABLE DESIGN TOKENS
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <script type="application/json" id="design-tokens">
+    {
+        "version": "1.0",
+        "updated": "2026-02-14",
+        "modes": {
+            "dark-technical": {
+                "name": "Dark Technical",
+                "context": "Apps, dashboards, tools, systems",
+                "colors": {
+                    "bg": {
+                        "void": "#000000",
+                        "deep": "#050505",
+                        "surface": "#0a0a0a",
+                        "elevated": "#111111",
+                        "raised": "#161616"
+                    },
+                    "text": {
+                        "primary": "#ffffff",
+                        "secondary": "#b0b0b0",
+                        "tertiary": "#787878",
+                        "dim": "#505050",
+                        "ghost": "#303030"
+                    },
+                    "border": {
+                        "subtle": "#1a1a1a",
+                        "medium": "#252525",
+                        "strong": "#333333"
+                    },
+                    "accent": {
+                        "sage": "#c8e6d9",
+                        "blue": "#3D5A80",
+                        "white": "#ffffff"
+                    }
+                },
+                "typography": {
+                    "display": {
+                        "family": "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif",
+                        "weight": 200,
+                        "letterSpacing": "-0.02em"
+                    },
+                    "label": {
+                        "family": "'JetBrains Mono', 'SF Mono', monospace",
+                        "weight": 500,
+                        "letterSpacing": "0.3em",
+                        "textTransform": "uppercase",
+                        "fontSize": "0.65rem"
+                    },
+                    "body": {
+                        "family": "'Inter', -apple-system, sans-serif",
+                        "weight": 300,
+                        "lineHeight": 1.7
+                    },
+                    "mono": {
+                        "family": "'JetBrains Mono', monospace",
+                        "weight": 300
+                    }
+                },
+                "spacing": {
+                    "unit": 4,
+                    "scale": [4, 8, 12, 16, 24, 32, 48, 64, 96]
+                },
+                "radius": {
+                    "sharp": 0,
+                    "subtle": 6,
+                    "card": 8,
+                    "panel": 12,
+                    "pill": 999
+                },
+                "easing": {
+                    "entrance": "cubic-bezier(0.16, 1, 0.3, 1)",
+                    "ambient": "ease-in-out",
+                    "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+                }
+            },
+            "light-professional": {
+                "name": "Light Professional",
+                "context": "Documentation, institutional, professional",
+                "colors": {
+                    "bg": {
+                        "void": "#FAF8F5",
+                        "deep": "#F5F2ED",
+                        "surface": "#EFEAE3",
+                        "elevated": "#E8E3DA",
+                        "raised": "#E0DAD0"
+                    },
+                    "text": {
+                        "primary": "#1A1918",
+                        "secondary": "#6B6560",
+                        "tertiary": "#8A8580",
+                        "dim": "#9A9590",
+                        "ghost": "#B5B0A8"
+                    },
+                    "border": {
+                        "subtle": "#E8E4DD",
+                        "medium": "#D5D0C8",
+                        "strong": "#C2BDB5"
+                    },
+                    "accent": {
+                        "blue": "#3D5A80",
+                        "sage": "#5C7A5E",
+                        "amber": "#B8860B"
+                    }
+                },
+                "typography": {
+                    "display": {
+                        "family": "'Inter', -apple-system, sans-serif",
+                        "weight": 300,
+                        "letterSpacing": "-0.02em"
+                    },
+                    "label": {
+                        "family": "'JetBrains Mono', monospace",
+                        "weight": 500,
+                        "letterSpacing": "0.25em",
+                        "textTransform": "uppercase",
+                        "fontSize": "10px"
+                    },
+                    "body": {
+                        "family": "'Inter', -apple-system, sans-serif",
+                        "weight": 300,
+                        "lineHeight": 1.8
+                    }
+                },
+                "shadow": "0 2px 12px rgba(0, 0, 0, 0.06)",
+                "readingWidth": "680px"
+            },
+            "literary": {
+                "name": "Literary / Manifesto",
+                "context": "Narratives, origin stories, philosophical texts",
+                "colors": {
+                    "bg": {
+                        "primary": "#000000",
+                        "secondary": "#0a0a0a",
+                        "tertiary": "#111111"
+                    },
+                    "text": {
+                        "primary": "#e8e4df",
+                        "secondary": "#b8b2aa",
+                        "tertiary": "#908a82",
+                        "dim": "#605c56",
+                        "dimmer": "#403d39"
+                    },
+                    "border": {
+                        "subtle": "#1a1a1a",
+                        "medium": "#282828"
+                    },
+                    "accent": {
+                        "warm": "#c9a87c"
+                    }
+                },
+                "typography": {
+                    "display": {
+                        "family": "'Cormorant Garamond', Georgia, serif",
+                        "weight": 300,
+                        "style": "italic",
+                        "letterSpacing": "-0.01em"
+                    },
+                    "body": {
+                        "family": "'Inter', -apple-system, sans-serif",
+                        "weight": 300,
+                        "lineHeight": 1.85,
+                        "letterSpacing": "0.015em"
+                    },
+                    "label": {
+                        "family": "'Inter', -apple-system, sans-serif",
+                        "weight": 400,
+                        "letterSpacing": "0.35em",
+                        "textTransform": "uppercase",
+                        "fontSize": "0.7rem"
+                    }
+                },
+                "readingWidth": "680px"
+            },
+            "immersive": {
+                "name": "Immersive / Consciousness",
+                "context": "Experimental, consciousness-adjacent, artistic",
+                "colors": {
+                    "bg": {
+                        "void": "#000000",
+                        "deep": "#020203",
+                        "primary": "#050508",
+                        "secondary": "#08080c",
+                        "surface": "#15152a"
+                    },
+                    "text": {
+                        "primary": "rgba(255, 255, 255, 0.95)",
+                        "secondary": "rgba(255, 255, 255, 0.70)",
+                        "tertiary": "rgba(255, 255, 255, 0.45)",
+                        "dim": "rgba(255, 255, 255, 0.25)"
+                    },
+                    "accent": {
+                        "indigo": "#6366F1",
+                        "teal": "#14B8A6",
+                        "gold": "#FACC15",
+                        "rose": "#EC4899"
+                    },
+                    "glass": {
+                        "bg": "rgba(8, 8, 12, 0.85)",
+                        "border": "rgba(255, 255, 255, 0.04)",
+                        "borderLight": "rgba(255, 255, 255, 0.08)"
+                    }
+                },
+                "typography": {
+                    "primary": {
+                        "family": "'JetBrains Mono', monospace",
+                        "weight": 300
+                    },
+                    "secondary": {
+                        "family": "'Inter', sans-serif",
+                        "weight": 300
+                    }
+                },
+                "effects": {
+                    "backdropFilter": "blur(40px) saturate(1.8)",
+                    "perspective": "2500px",
+                    "cursorBlendMode": "difference"
+                },
+                "easing": {
+                    "smooth": "cubic-bezier(0.4, 0.0, 0.2, 1)",
+                    "sharp": "cubic-bezier(0.4, 0.0, 0.6, 1)",
+                    "back": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+                }
+            }
+        },
+        "shared": {
+            "notation": ["→", "+", "[ ]", "01", "—", "~"],
+            "motionPatterns": {
+                "breathe": { "property": "opacity", "from": 0.7, "to": 1.0, "duration": "4s", "easing": "ease-in-out" },
+                "fadeInUp": { "property": "opacity, transform", "from": "0, translateY(8px)", "to": "1, translateY(0)", "duration": "0.4s", "easing": "cubic-bezier(0.16, 1, 0.3, 1)" },
+                "cursorBlink": { "property": "opacity", "timing": "step-end", "duration": "0.8s" },
+                "shimmer": { "property": "background-position", "duration": "2.5s", "easing": "linear" },
+                "hoverLift": { "property": "transform, box-shadow", "duration": "150ms", "easing": "ease" }
+            },
+            "antiPatterns": [
+                "Bright decorative colors without semantic purpose",
+                "Generic Material/Bootstrap/Tailwind default aesthetic",
+                "Serif fonts outside literary contexts",
+                "Heavy font weights (600+) for body or labels",
+                "Framework-default border-radius values",
+                "Background images/textures (use CSS gradients)",
+                "Bouncy or playful animations"
+            ]
+        }
+    }
+    </script>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         JAVASCRIPT: Intersection Observer + Tab Switching
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <script>
+        (function() {
+            'use strict';
+
+            // Check for reduced motion preference
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // ── Intersection Observer for scroll reveals ──
+            const revealElements = document.querySelectorAll('.reveal');
+
+            if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry, index) {
+                        if (entry.isIntersecting) {
+                            // Stagger siblings
+                            const parent = entry.target.parentElement;
+                            const siblings = parent ? parent.querySelectorAll('.reveal') : [];
+                            let delay = 0;
+
+                            siblings.forEach(function(sibling) {
+                                if (sibling === entry.target) {
+                                    return;
+                                }
+                            });
+
+                            // Find position among siblings for stagger
+                            const allReveals = Array.from(siblings);
+                            const idx = allReveals.indexOf(entry.target);
+                            delay = idx * 0.1;
+
+                            entry.target.style.transitionDelay = delay + 's';
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.15,
+                    rootMargin: '0px 0px -60px 0px'
+                });
+
+                revealElements.forEach(function(el) {
+                    observer.observe(el);
+                });
+            } else {
+                // If no IntersectionObserver or reduced motion, show everything
+                revealElements.forEach(function(el) {
+                    el.classList.add('visible');
+                });
+            }
+
+            // ── Tab switching for Design Atoms ──
+            const tabs = document.querySelectorAll('.atom-tab');
+            const panels = document.querySelectorAll('.atom-panel');
+
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    const targetPanel = this.getAttribute('data-panel');
+
+                    // Deactivate all
+                    tabs.forEach(function(t) {
+                        t.classList.remove('active');
+                        t.setAttribute('aria-selected', 'false');
+                    });
+                    panels.forEach(function(p) {
+                        p.classList.remove('active');
+                    });
+
+                    // Activate target
+                    this.classList.add('active');
+                    this.setAttribute('aria-selected', 'true');
+                    document.getElementById(targetPanel).classList.add('active');
+                });
+
+                // Keyboard navigation
+                tab.addEventListener('keydown', function(e) {
+                    var tabArray = Array.from(tabs);
+                    var currentIndex = tabArray.indexOf(this);
+                    var nextIndex;
+
+                    if (e.key === 'ArrowRight') {
+                        nextIndex = (currentIndex + 1) % tabArray.length;
+                        tabArray[nextIndex].focus();
+                        tabArray[nextIndex].click();
+                        e.preventDefault();
+                    } else if (e.key === 'ArrowLeft') {
+                        nextIndex = (currentIndex - 1 + tabArray.length) % tabArray.length;
+                        tabArray[nextIndex].focus();
+                        tabArray[nextIndex].click();
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            // ── Scroll Progress Bar ──
+            var scrollBar = document.getElementById('scrollProgressBar');
+            if (scrollBar) {
+                window.addEventListener('scroll', function() {
+                    var scrollTop = window.scrollY;
+                    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                    scrollBar.style.width = (scrollTop / docHeight * 100) + '%';
+                });
+            }
+
+            // ── Glass Panel Parallax ──
+            var glassStage = document.getElementById('glassStage');
+            if (glassStage) {
+                glassStage.addEventListener('mousemove', function(e) {
+                    var rect = glassStage.getBoundingClientRect();
+                    var x = (e.clientX - rect.left - rect.width / 2) / rect.width;
+                    var y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+                    var panels = glassStage.querySelectorAll('.glass-panel');
+                    panels.forEach(function(panel) {
+                        var depth = parseInt(panel.getAttribute('data-depth'));
+                        panel.style.transform = 'translate(' + (x * depth * 14) + 'px, ' + (y * depth * 10) + 'px)';
+                    });
+                });
+            }
+
+            // ── Elevation Dynamic Shadows ──
+            var elevRow = document.getElementById('elevationRow');
+            if (elevRow) {
+                elevRow.addEventListener('mousemove', function(e) {
+                    var rect = elevRow.getBoundingClientRect();
+                    var x = (e.clientX - rect.left - rect.width / 2) / rect.width;
+                    var y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+                    elevRow.querySelectorAll('.elevation-card').forEach(function(card) {
+                        var elev = parseInt(card.getAttribute('data-elev'));
+                        if (elev === 0) return;
+                        var depth = elev * 4;
+                        card.style.boxShadow = (-x * depth) + 'px ' + (-y * depth) + 'px ' + (elev * 6 + 2) + 'px rgba(0,0,0,' + (0.15 + elev * 0.08) + ')';
+                        card.style.transform = 'translateY(' + (-elev * 1.5) + 'px)';
+                    });
+                });
+            }
+
+            // ── Mode Switcher ──
+            var modeButtons = document.querySelectorAll('.mode-switcher-btn');
+            var modeStyles = {
+                a: { bg: '#000000', bgDeep: '#050505', bgSurface: '#0a0a0a', bgElevated: '#111111',
+                     textPrimary: '#ffffff', textSecondary: '#b0b0b0', textTertiary: '#787878',
+                     textDim: '#505050', textGhost: '#303030',
+                     borderSubtle: '#1a1a1a', borderMedium: '#252525', borderStrong: '#333333',
+                     accentSage: '#c8e6d9' },
+                b: { bg: '#FAF8F5', bgDeep: '#F5F2ED', bgSurface: '#EFEAE3', bgElevated: '#E8E3DA',
+                     textPrimary: '#1A1918', textSecondary: '#6B6560', textTertiary: '#8A8580',
+                     textDim: '#9A9590', textGhost: '#B5B0A8',
+                     borderSubtle: '#E8E4DD', borderMedium: '#D5D0C8', borderStrong: '#C2BDB5',
+                     accentSage: '#3D5A80' },
+                c: { bg: '#000000', bgDeep: '#0a0a0a', bgSurface: '#0a0a0a', bgElevated: '#111111',
+                     textPrimary: '#e8e4df', textSecondary: '#b8b2aa', textTertiary: '#908a82',
+                     textDim: '#605c56', textGhost: '#403d39',
+                     borderSubtle: '#1a1a1a', borderMedium: '#282828', borderStrong: '#333333',
+                     accentSage: '#c9a87c' },
+                d: { bg: '#000000', bgDeep: '#020203', bgSurface: '#050508', bgElevated: '#08080c',
+                     textPrimary: 'rgba(255,255,255,0.95)', textSecondary: 'rgba(255,255,255,0.7)',
+                     textTertiary: 'rgba(255,255,255,0.45)', textDim: 'rgba(255,255,255,0.25)',
+                     textGhost: 'rgba(255,255,255,0.1)',
+                     borderSubtle: 'rgba(99,102,241,0.1)', borderMedium: 'rgba(99,102,241,0.15)',
+                     borderStrong: 'rgba(99,102,241,0.2)', accentSage: '#6366F1' }
+            };
+
+            modeButtons.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var mode = this.getAttribute('data-mode');
+                    var s = modeStyles[mode];
+                    var root = document.documentElement;
+                    root.style.setProperty('--bg-void', s.bg);
+                    root.style.setProperty('--bg-deep', s.bgDeep);
+                    root.style.setProperty('--bg-surface', s.bgSurface);
+                    root.style.setProperty('--bg-elevated', s.bgElevated);
+                    root.style.setProperty('--text-primary', s.textPrimary);
+                    root.style.setProperty('--text-secondary', s.textSecondary);
+                    root.style.setProperty('--text-tertiary', s.textTertiary);
+                    root.style.setProperty('--text-dim', s.textDim);
+                    root.style.setProperty('--text-ghost', s.textGhost);
+                    root.style.setProperty('--border-subtle', s.borderSubtle);
+                    root.style.setProperty('--border-medium', s.borderMedium);
+                    root.style.setProperty('--border-strong', s.borderStrong);
+                    root.style.setProperty('--accent-sage', s.accentSage);
+                    modeButtons.forEach(function(b) { b.classList.remove('active'); });
+                    this.classList.add('active');
+                });
+            });
+
+            // ── Token Clipboard ──
+            document.querySelectorAll('.color-step[data-token]').forEach(function(step) {
+                step.addEventListener('click', function() {
+                    var token = this.getAttribute('data-token');
+                    navigator.clipboard.writeText(token).then(function() {
+                        var toast = document.getElementById('copyToast');
+                        toast.textContent = 'Copied: ' + token;
+                        toast.classList.add('show');
+                        setTimeout(function() { toast.classList.remove('show'); }, 1500);
+                    });
+                });
+            });
+
+        })();
+
+        // ── Typography Tester (outside IIFE for inline handler) ──
+        function updateTypoTester(val) {
+            var text = val || 'Design Identity';
+            document.getElementById('ttDisplay').textContent = text;
+            document.getElementById('ttLabel').textContent = text.toUpperCase();
+            document.getElementById('ttBody').textContent = text;
+            document.getElementById('ttMono').textContent = text;
+            document.getElementById('ttSerif').textContent = text;
+        }
+    </script>
+</body>
+</html>

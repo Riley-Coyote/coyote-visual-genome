@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDE Features v2 — Luca Terminal Mockup</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap');
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(220, 219, 216, 0.12); }
+
+:root {
+  /* Polyphonic surfaces + original Luca soft text/accents */
+  --bg-void: #060606;
+  --bg-deep: #0a0a0a;
+  --bg-primary: #0e0e0e;
+  --bg-elevated: #141414;
+  --bg-surface: rgba(220,219,216,0.032);
+  --bg-surface-hover: rgba(220,219,216,0.05);
+  --bg-surface-active: rgba(220,219,216,0.07);
+  --bg-glass: rgba(10,10,10,0.84);
+  --bg-glass-strong: rgba(6,6,6,0.92);
+
+  --text-primary: rgba(244,243,240,0.88);
+  --text-secondary: rgba(194,192,188,0.56);
+  --text-tertiary: rgba(161,159,155,0.34);
+  --text-ghost: rgba(132,130,126,0.18);
+  --text-whisper: rgba(126,123,119,0.10);
+
+  --border: rgba(220,219,216,0.08);
+  --border-subtle: rgba(220,219,216,0.045);
+  --border-focus: rgba(228,225,220,0.18);
+
+  --green: #4ade80; --green-soft: rgba(74,222,128,0.12); --green-dim: rgba(74,222,128,0.06);
+  --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.12);
+  --red: #f87171; --red-soft: rgba(248,113,113,0.12); --red-dim: rgba(248,113,113,0.06);
+  --blue: #60a5fa; --blue-soft: rgba(96,165,250,0.12);
+  --purple: #a78bfa;
+
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', monospace;
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+  --ease-premium: cubic-bezier(0.22,1,0.36,1);
+  --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+
+  --rail-width: 48px;
+  --explorer-width: 240px;
+  --terminal-height: 280px;
+  --canvas-width: 420px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font-sans); background: var(--bg-void); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(220,219,216,0.06); border-radius: 2px; }
+
+/* ═══ TITLEBAR ═══ */
+.titlebar { height: 36px; background: var(--bg-deep); display: flex; align-items: center; padding: 0 16px; position: relative; z-index: 100; }
+.traffic-lights { display: flex; gap: 8px; }
+.traffic-light { width: 12px; height: 12px; border-radius: 50%; }
+.tl-close { background: #ff5f57; } .tl-min { background: #febc2e; } .tl-max { background: #28c840; }
+.titlebar-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--text-tertiary); font-weight: 450; }
+
+/* ═══ APP ═══ */
+.app { display: flex; height: calc(100vh - 36px); background: var(--bg-primary); }
+
+/* ═══ RAIL ═══ */
+.rail { width: var(--rail-width); min-width: var(--rail-width); height: 100%; background: var(--bg-deep); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 2px; z-index: 10; flex-shrink: 0; }
+.rail-logo { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary); margin-bottom: 12px; cursor: pointer; transition: all 180ms var(--ease-out); position: relative; }
+.rail-logo-ring { position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid transparent; pointer-events: none; transition: all 600ms ease-in-out; }
+/* Ring states */
+.ring-idle .rail-logo-ring { border-color: rgba(220,219,216,0.06); animation: breathe 4s ease-in-out infinite; }
+.ring-active .rail-logo-ring { border-color: rgba(220,219,216,0.12); animation: breathe 1.5s ease-in-out infinite; }
+.ring-success .rail-logo-ring { border-color: rgba(74,222,128,0.4); animation: ringFlash 2s ease-out forwards; }
+.ring-error .rail-logo-ring { border-color: rgba(248,113,113,0.4); animation: ringFlash 3s ease-out forwards; }
+.ring-thinking .rail-logo-ring { border-color: rgba(220,219,216,0.15); animation: ringSpin 2s linear infinite; border-style: dashed; }
+.ring-server .rail-logo-ring { border-color: rgba(220,219,216,0.06); animation: breathe 4s ease-in-out infinite; }
+.ring-server .rail-logo::after { content: ''; position: absolute; bottom: -4px; right: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--bg-deep); z-index: 2; }
+
+@keyframes breathe { 0%,100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.12); opacity: 0.8; } }
+@keyframes ringFlash { 0% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 0; border-color: transparent; } }
+@keyframes ringSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+.rail-threads { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; width: 100%; padding: 0 8px; overflow-y: auto; }
+.rail-threads::-webkit-scrollbar { display: none; }
+.rail-thread { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 180ms; color: var(--text-tertiary); }
+.rail-thread:hover { background: var(--bg-surface-hover); }
+.rail-thread.active { background: var(--bg-surface); }
+.rail-thread-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.rail-thread.active .rail-thread-dot { color: var(--text-primary); }
+.rail-divider { width: 20px; height: 1px; background: var(--border-subtle); margin: 6px 0; }
+.rail-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-tertiary); transition: all 180ms; }
+.rail-icon:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+.rail-icon.active { background: var(--bg-surface); color: var(--text-primary); }
+.rail-icon svg { width: 14px; height: 14px; }
+.rail-new { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); font-size: 16px; font-weight: 300; transition: all 180ms; margin-top: 6px; }
+.rail-new:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+
+/* ═══ EXPLORER ═══ */
+.explorer-panel { width: 0; background: var(--bg-deep); border-right: 1px solid transparent; display: flex; flex-direction: column; flex-shrink: 0; transition: width 500ms var(--ease-premium), border-color 300ms; overflow: hidden; }
+.explorer-panel.open { width: var(--explorer-width); border-right-color: var(--border-subtle); }
+.explorer-header { height: 36px; min-height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--border-subtle); }
+.explorer-title { font-size: 10px; font-weight: 500; color: var(--text-tertiary); letter-spacing: 0.08em; text-transform: uppercase; }
+.explorer-actions { display: flex; gap: 2px; }
+.explorer-action { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); background: none; border: none; transition: all 150ms; }
+.explorer-action:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+.explorer-action svg { width: 11px; height: 11px; }
+
+/* Breadcrumbs */
+.explorer-breadcrumbs { display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; color: var(--text-ghost); border-bottom: 1px solid var(--border-subtle); overflow: hidden; white-space: nowrap; }
+.breadcrumb { cursor: pointer; transition: color 150ms; }
+.breadcrumb:hover { color: var(--text-tertiary); }
+.breadcrumb.current { color: var(--text-secondary); }
+.breadcrumb-sep { color: var(--text-whisper); font-size: 9px; }
+
+/* Open Editors */
+.open-editors { border-bottom: 1px solid var(--border-subtle); }
+.open-editors-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; cursor: pointer; }
+.open-editors-label { font-size: 10px; font-weight: 500; color: var(--text-ghost); letter-spacing: 0.06em; text-transform: uppercase; }
+.open-editor-item { height: 24px; display: flex; align-items: center; padding: 0 12px 0 20px; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer; transition: background 120ms; }
+.open-editor-item:hover { background: var(--bg-surface-hover); }
+.open-editor-item .unsaved-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-secondary); margin-left: auto; flex-shrink: 0; }
+
+.explorer-search { padding: 8px 10px; }
+.explorer-search-input { width: 100%; height: 28px; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 8px; outline: none; }
+.explorer-search-input::placeholder { color: var(--text-ghost); }
+
+.explorer-tree { flex: 1; overflow-y: auto; padding: 0 4px; }
+.tree-item { height: 26px; display: flex; align-items: center; padding: 0 8px; border-radius: 4px; cursor: pointer; transition: background 120ms; white-space: nowrap; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.tree-item:hover { background: var(--bg-surface-hover); }
+.tree-item.selected { background: var(--bg-surface-active); color: var(--text-primary); }
+.tree-item.highlight { background: var(--blue-soft); border: 1px solid rgba(96,165,250,0.2); }
+.tree-chevron { width: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-ghost); font-size: 9px; transition: transform 200ms var(--ease-out); }
+.tree-chevron.expanded { transform: rotate(90deg); }
+.tree-icon { width: 14px; height: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.tree-icon svg { width: 12px; height: 12px; }
+.tree-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tree-name.italic { font-style: italic; }
+.tree-name.amber { color: rgba(251,191,36,0.7); }
+.tree-git-badge { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-left: auto; }
+.tree-staged { font-size: 8px; color: var(--green); margin-left: auto; font-weight: 600; }
+.git-modified { background: var(--amber); opacity: 0.7; }
+.git-untracked { background: var(--green); opacity: 0.7; }
+.icon-folder { color: var(--text-tertiary); }
+.icon-js { color: #f7df1e; } .icon-css { color: #42a5f5; } .icon-html { color: #ef6530; }
+.icon-json { color: #fbbf24; } .icon-generic { color: var(--text-ghost); }
+
+/* File preview tooltip */
+.file-tooltip { position: absolute; left: calc(var(--explorer-width) + 8px); top: 100px; width: 320px; background: var(--bg-glass-strong); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--text-secondary); z-index: 200; pointer-events: none; box-shadow: 0 8px 32px rgba(0,0,0,0.5); display: none; }
+.file-tooltip.visible { display: block; animation: tooltipIn 200ms var(--ease-out); }
+@keyframes tooltipIn { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+.file-tooltip .tt-header { font-size: 10px; color: var(--text-ghost); margin-bottom: 6px; letter-spacing: 0.04em; }
+.file-tooltip .tt-line { display: flex; gap: 8px; }
+.file-tooltip .tt-num { color: var(--text-ghost); width: 20px; text-align: right; flex-shrink: 0; }
+
+/* ═══ APP CENTER ═══ */
+.app-center { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ═══ MAIN ═══ */
+.main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.header { height: 40px; min-height: 40px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid var(--border-subtle); }
+.header-title { font-size: 12px; font-weight: 450; color: var(--text-secondary); }
+
+.messages { flex: 1; overflow-y: auto; padding: 24px; }
+.message { max-width: 680px; margin-bottom: 20px; }
+.message-role { font-size: 10px; font-weight: 500; color: var(--text-ghost); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.message-body { font-size: 13.5px; line-height: 1.6; color: var(--text-primary); }
+.message-body.assistant { color: rgba(210,208,204,0.72); }
+.message-code { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; margin: 10px 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text-primary); position: relative; }
+.code-run-btn { position: absolute; top: 8px; right: 8px; padding: 3px 10px; font-size: 10px; font-family: var(--font-mono); color: var(--text-tertiary); background: var(--bg-surface-hover); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; transition: all 150ms; display: none; }
+.code-run-btn:hover { color: var(--text-primary); background: var(--bg-surface-active); }
+.message-code:hover .code-run-btn { display: block; }
+/* Clickable file references in chat */
+.file-ref { color: var(--blue); text-decoration: underline; text-decoration-color: rgba(96,165,250,0.3); cursor: pointer; transition: all 150ms; }
+.file-ref:hover { text-decoration-color: rgba(96,165,250,0.6); }
+
+.input-area { padding: 16px 24px 20px; border-top: 1px solid var(--border-subtle); }
+.input-wrapper { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; }
+.input-field { width: 100%; min-height: 40px; font-family: var(--font-sans); font-size: 13px; color: var(--text-primary); background: transparent; border: none; padding: 10px 14px; outline: none; resize: none; }
+.input-field::placeholder { color: var(--text-ghost); }
+.input-footer { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; }
+.input-meta { font-size: 11px; color: var(--text-ghost); display: flex; align-items: center; gap: 8px; }
+.input-send { width: 28px; height: 28px; border-radius: var(--radius-sm); background: transparent; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-tertiary); }
+.input-send svg { width: 14px; height: 14px; }
+
+/* ═══ TERMINAL ═══ */
+.terminal-resize-handle { height: 4px; background: var(--border-subtle); cursor: row-resize; flex-shrink: 0; position: relative; }
+.terminal-resize-handle::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 32px; height: 2px; border-radius: 1px; background: var(--text-ghost); opacity: 0; transition: opacity 180ms; }
+.terminal-resize-handle:hover { background: var(--border-focus); }
+.terminal-resize-handle:hover::after { opacity: 1; }
+
+.terminal-panel { height: 0; overflow: hidden; background: var(--bg-deep); display: flex; flex-direction: column; flex-shrink: 0; transition: height 500ms var(--ease-premium); }
+.terminal-panel.open { height: var(--terminal-height); border-top: 1px solid var(--border-subtle); overflow: visible; }
+.terminal-resize-handle.hidden { height: 0; overflow: hidden; }
+.terminal-header { height: 32px; min-height: 32px; display: flex; align-items: center; padding: 0 8px; background: var(--bg-deep); border-bottom: 1px solid var(--border-subtle); }
+.terminal-tabs { display: flex; align-items: center; flex: 1; overflow-x: auto; }
+.terminal-tabs::-webkit-scrollbar { display: none; }
+.terminal-tab { height: 32px; display: flex; align-items: center; padding: 0 12px; gap: 6px; font-size: 11px; color: var(--text-tertiary); cursor: pointer; transition: all 180ms; border-right: 1px solid var(--border-subtle); white-space: nowrap; }
+.terminal-tab:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.terminal-tab.active { color: var(--text-primary); background: var(--bg-primary); }
+.terminal-tab-close { width: 14px; height: 14px; border-radius: 3px; display: flex; align-items: center; justify-content: center; color: var(--text-ghost); font-size: 10px; cursor: pointer; opacity: 0; }
+.terminal-tab:hover .terminal-tab-close { opacity: 1; }
+/* Tab status dots */
+.tab-status { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.tab-running { background: var(--green); animation: pulse 2s ease-in-out infinite; }
+.tab-error { background: var(--red); }
+.tab-idle { display: none; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.terminal-actions { display: flex; gap: 2px; padding: 0 4px; }
+.terminal-action-btn { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); background: transparent; border: none; transition: all 180ms; }
+.terminal-action-btn:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+.terminal-action-btn svg { width: 12px; height: 12px; }
+
+.terminal-body { flex: 1; position: relative; overflow: hidden; background: var(--bg-deep); }
+.term-content { position: absolute; inset: 0; padding: 8px 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text-primary); overflow-y: auto; }
+.term-content.hidden { display: none; }
+
+/* Terminal blocks */
+.term-block { border-left: 2px solid var(--border-subtle); margin: 4px 0; padding: 0 0 0 10px; transition: all 200ms; position: relative; }
+.term-block:hover { border-left-color: var(--border-focus); background: rgba(220,219,216,0.012); }
+.term-block.error-block { border-left-color: rgba(248,113,113,0.3); }
+.term-block.error-block:hover { border-left-color: rgba(248,113,113,0.5); }
+.term-block.success-block { border-left-color: rgba(74,222,128,0.2); }
+.term-block-header { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-ghost); margin-bottom: 2px; }
+.term-block-meta { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.exit-badge { font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 500; }
+.exit-0 { background: var(--green-dim); color: var(--green); }
+.exit-1 { background: var(--red-dim); color: var(--red); }
+.term-block-actions { display: flex; gap: 2px; opacity: 0; transition: opacity 150ms; }
+.term-block:hover .term-block-actions { opacity: 1; }
+.term-block-action { width: 20px; height: 20px; border-radius: 3px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); font-size: 10px; background: none; border: none; transition: all 120ms; }
+.term-block-action:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+
+.term-prompt { color: var(--text-secondary); }
+.term-cmd { color: var(--text-primary); }
+.term-output { color: rgba(194,192,188,0.48); }
+.term-success { color: var(--green); }
+.term-error { color: var(--red); }
+.term-path { color: var(--blue); }
+.term-clickable { color: var(--blue); text-decoration: underline; text-decoration-color: rgba(96,165,250,0.3); cursor: pointer; }
+.term-clickable:hover { text-decoration-color: rgba(96,165,250,0.6); }
+.term-cursor { display: inline-block; width: 1px; height: 14px; background: var(--text-secondary); animation: blink 1.2s step-end infinite; vertical-align: text-bottom; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Ghost command */
+.ghost-command { opacity: 0.2; font-style: italic; display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.ghost-hint { font-size: 10px; color: var(--text-ghost); background: var(--bg-surface); padding: 2px 6px; border-radius: 3px; font-style: normal; }
+
+/* AI error banner */
+.ai-error-banner { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 6px 0; background: var(--red-dim); border: 1px solid rgba(248,113,113,0.15); border-radius: var(--radius-sm); font-size: 12px; color: var(--text-secondary); }
+.ai-error-banner .ai-icon { width: 18px; height: 18px; border-radius: 50%; background: var(--bg-surface); display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--text-tertiary); flex-shrink: 0; }
+.ai-error-btn { padding: 4px 10px; font-size: 11px; font-family: var(--font-sans); color: var(--text-primary); background: var(--bg-surface-active); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; margin-left: auto; transition: all 150ms; flex-shrink: 0; }
+.ai-error-btn:hover { background: var(--bg-elevated); }
+
+/* Port detection toast */
+.port-toast { position: absolute; bottom: 12px; right: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg-glass-strong); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,0.4); animation: toastIn 400ms var(--ease-spring); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+.port-toast .port-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s ease-in-out infinite; }
+.port-toast-btn { padding: 4px 10px; font-size: 11px; color: var(--blue); background: var(--blue-soft); border: 1px solid rgba(96,165,250,0.2); border-radius: 4px; cursor: pointer; transition: all 150ms; }
+.port-toast-btn:hover { background: rgba(96,165,250,0.2); }
+.port-toast-close { color: var(--text-ghost); cursor: pointer; font-size: 14px; margin-left: 4px; }
+
+/* Scrollback pill */
+.scrollback-pill { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 4px 14px; font-size: 11px; color: var(--text-tertiary); background: var(--bg-glass-strong); border: 1px solid var(--border); border-radius: 20px; cursor: pointer; z-index: 10; display: none; }
+
+/* ═══ CANVAS ═══ */
+.canvas-resize-handle { width: 4px; background: var(--border-subtle); cursor: col-resize; flex-shrink: 0; }
+.canvas-resize-handle:hover { background: var(--border-focus); }
+.canvas-panel { width: 0; overflow: hidden; background: var(--bg-primary); border-left: 1px solid transparent; display: flex; flex-direction: column; flex-shrink: 0; transition: width 500ms var(--ease-premium), border-color 300ms; }
+.canvas-panel.open { width: var(--canvas-width); border-left-color: var(--border-subtle); overflow: visible; }
+.canvas-resize-handle.hidden { width: 0; overflow: hidden; }
+.canvas-header { border-bottom: 1px solid var(--border-subtle); }
+.canvas-header-top { height: 36px; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
+.canvas-title { font-size: 12px; font-weight: 450; color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.canvas-close { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); background: none; border: none; }
+.canvas-tab-bar { display: flex; padding: 0 12px; }
+.canvas-tab { padding: 6px 12px; font-size: 11px; color: var(--text-tertiary); cursor: pointer; transition: all 180ms; border-bottom: 2px solid transparent; background: none; border-top: none; border-left: none; border-right: none; }
+.canvas-tab:hover { color: var(--text-secondary); }
+.canvas-tab.active { color: var(--text-primary); border-bottom-color: var(--text-secondary); }
+.canvas-body { flex: 1; overflow: hidden; position: relative; }
+
+/* Canvas: Code view */
+.canvas-code { position: absolute; inset: 0; padding: 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--text-primary); overflow: auto; background: var(--bg-deep); }
+.code-line { display: flex; }
+.code-line.highlighted { background: var(--blue-soft); }
+.line-num { display: inline-block; width: 28px; text-align: right; margin-right: 12px; color: var(--text-ghost); user-select: none; flex-shrink: 0; }
+
+/* Canvas: Diff view */
+.canvas-diff { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-deep); overflow: hidden; }
+.diff-file-selector { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); }
+.diff-file-select { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 4px 8px; }
+.diff-stats { font-size: 11px; margin-left: auto; }
+.diff-stats .added { color: var(--green); }
+.diff-stats .removed { color: var(--red); }
+.diff-body { flex: 1; overflow: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+.diff-hunk { margin: 4px 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+.diff-hunk-header { display: flex; align-items: center; padding: 4px 10px; background: var(--bg-surface); font-size: 11px; color: var(--text-ghost); }
+.diff-hunk-actions { margin-left: auto; display: flex; gap: 4px; }
+.diff-hunk-btn { width: 22px; height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; transition: all 150ms; }
+.diff-accept { background: var(--green-dim); color: var(--green); }
+.diff-accept:hover { background: var(--green-soft); }
+.diff-reject { background: var(--red-dim); color: var(--red); }
+.diff-reject:hover { background: var(--red-soft); }
+.diff-line { display: flex; padding: 0 10px; }
+.diff-line .line-num { width: 24px; }
+.diff-line.added { background: var(--green-dim); color: var(--green); }
+.diff-line.removed { background: var(--red-dim); color: var(--red); }
+.diff-line.context { color: var(--text-secondary); }
+.diff-marker { width: 16px; flex-shrink: 0; text-align: center; font-weight: 600; }
+
+/* Canvas: Browser view */
+.canvas-browser { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.browser-toolbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--bg-deep); border-bottom: 1px solid var(--border-subtle); }
+.browser-nav-btn { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); background: transparent; border: none; transition: all 180ms; }
+.browser-nav-btn:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+.browser-nav-btn.disabled { opacity: 0.3; pointer-events: none; }
+.browser-nav-btn svg { width: 12px; height: 12px; }
+.browser-url { flex: 1; height: 26px; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 10px; outline: none; }
+.browser-live-badge { font-size: 9px; color: var(--green); background: var(--green-dim); padding: 2px 6px; border-radius: 3px; font-weight: 500; }
+.browser-viewport { flex: 1; background: #fafafa; display: flex; align-items: center; justify-content: center; position: relative; }
+.browser-page-mock { text-align: center; }
+.browser-page-mock h1 { font-family: var(--font-sans); font-size: 20px; font-weight: 600; color: #1a1a1a; }
+.browser-page-mock p { font-family: var(--font-sans); font-size: 13px; color: #888; margin-top: 4px; }
+.browser-page-mock .server-badge { display: inline-block; margin-top: 12px; padding: 4px 12px; background: #e8f5e9; color: #2e7d32; border-radius: 16px; font-size: 11px; font-family: var(--font-mono); }
+/* Browser console */
+.browser-console { height: 0; overflow: hidden; background: var(--bg-deep); border-top: 1px solid var(--border-subtle); transition: height 300ms var(--ease-out); }
+.browser-console.open { height: 100px; }
+.browser-console-header { display: flex; align-items: center; padding: 4px 10px; font-size: 10px; color: var(--text-ghost); }
+.browser-console-body { padding: 4px 10px; font-family: var(--font-mono); font-size: 11px; }
+.console-log { color: var(--text-secondary); }
+.console-error { color: var(--red); }
+.console-warn { color: var(--amber); }
+/* Responsive badge */
+.responsive-badge { position: absolute; bottom: 6px; right: 6px; font-size: 10px; font-family: var(--font-mono); color: var(--text-ghost); background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 3px; }
+
+/* ═══ COMMAND PALETTE ═══ */
+.palette-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 500; display: none; justify-content: center; padding-top: 20vh; }
+.palette-overlay.visible { display: flex; animation: fadeIn 150ms; }
+@keyframes fadeIn { from { opacity: 0; } }
+.palette { width: 560px; max-height: 400px; background: var(--bg-glass-strong); backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,0.5); animation: paletteIn 250ms var(--ease-spring); display: flex; flex-direction: column; }
+@keyframes paletteIn { from { opacity: 0; transform: scale(0.96) translateY(-8px); } }
+.palette-input-row { display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border-subtle); }
+.palette-prefix { font-family: var(--font-mono); font-size: 14px; color: var(--blue); width: 20px; text-align: center; }
+.palette-input { flex: 1; height: 48px; font-family: var(--font-sans); font-size: 14px; color: var(--text-primary); background: transparent; border: none; outline: none; padding: 0 8px; }
+.palette-input::placeholder { color: var(--text-ghost); }
+.palette-results { flex: 1; overflow-y: auto; padding: 6px; }
+.palette-group { margin-bottom: 4px; }
+.palette-group-label { font-size: 10px; font-weight: 500; color: var(--text-ghost); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px 4px; }
+.palette-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer; transition: background 120ms; }
+.palette-item:hover, .palette-item.selected { background: var(--bg-surface-hover); }
+.palette-item-icon { width: 20px; height: 20px; border-radius: 4px; background: var(--bg-surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.palette-item-icon svg { width: 12px; height: 12px; color: var(--text-tertiary); }
+.palette-item-label { flex: 1; font-size: 13px; color: var(--text-primary); }
+.palette-item-desc { font-size: 11px; color: var(--text-ghost); }
+.palette-kbd { font-family: var(--font-mono); font-size: 10px; color: var(--text-ghost); background: var(--bg-surface); padding: 2px 6px; border-radius: 3px; }
+.palette-footer { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--border-subtle); font-size: 10px; color: var(--text-ghost); }
+.palette-footer kbd { font-family: var(--font-mono); background: var(--bg-surface); padding: 1px 4px; border-radius: 2px; }
+
+/* ═══ FEATURE NAV ═══ */
+.feature-nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; background: var(--bg-glass-strong); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px; z-index: 1000; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.feature-tab { height: 30px; padding: 0 14px; font-family: var(--font-sans); font-size: 11px; color: var(--text-tertiary); background: transparent; border: none; border-radius: var(--radius-sm); cursor: pointer; transition: all 180ms; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.feature-tab:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.feature-tab.active { color: var(--text-primary); background: var(--bg-surface-active); }
+.feature-tab .priority { font-size: 8px; padding: 1px 4px; border-radius: 3px; background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.feature-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+
+/* ═══ RING DEMO ═══ */
+.ring-demo { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; z-index: 50; display: none; }
+.ring-demo.visible { display: flex; }
+.ring-demo-btn { padding: 3px 8px; font-size: 9px; font-family: var(--font-mono); color: var(--text-ghost); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 3px; cursor: pointer; transition: all 150ms; }
+.ring-demo-btn:hover { color: var(--text-tertiary); border-color: var(--border); }
+.ring-demo-btn.active { color: var(--text-primary); background: var(--bg-surface-active); }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="traffic-lights"><div class="traffic-light tl-close"></div><div class="traffic-light tl-min"></div><div class="traffic-light tl-max"></div></div>
+  <span class="titlebar-title">luca terminal</span>
+</div>
+
+<div class="app">
+  <!-- Rail -->
+  <div class="rail">
+    <div class="rail-logo ring-idle" id="railLogo">L<div class="rail-logo-ring"></div></div>
+    <div class="rail-threads">
+      <div class="rail-thread active"><div class="rail-thread-dot"></div></div>
+      <div class="rail-thread"><div class="rail-thread-dot" style="opacity:0.5"></div></div>
+      <div class="rail-thread"><div class="rail-thread-dot" style="opacity:0.3"></div></div>
+    </div>
+    <div class="rail-divider"></div>
+    <div class="rail-icon" id="railExplorer" title="Explorer" onclick="toggleExplorer()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 3h4.5l1.5 2H14v8H2z"/></svg></div>
+    <div class="rail-icon" id="railTerminal" title="Terminal" onclick="toggleTerminal()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><polyline points="4.5,7 7,9.5 4.5,12"/><line x1="9" y1="12" x2="12" y2="12"/></svg></div>
+    <div class="rail-icon" id="railBrowser" title="Browser" onclick="toggleCanvas()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.5" ry="6"/><line x1="2" y1="8" x2="14" y2="8"/></svg></div>
+    <div class="rail-icon" title="Inner Life"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="4" r="1.25"/><circle cx="8" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="8" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></div>
+    <div class="rail-icon" title="System"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/></svg></div>
+    <div class="rail-new">+</div>
+  </div>
+
+  <!-- Explorer -->
+  <div class="explorer-panel" id="explorerPanel">
+    <div class="explorer-header">
+      <span class="explorer-title">Explorer</span>
+      <div class="explorer-actions">
+        <button class="explorer-action" title="Collapse All"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,3 8,7 12,3"/><polyline points="4,9 8,13 12,9"/></svg></button>
+        <button class="explorer-action" title="Refresh"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 019.5-2M13 2v4h-4"/></svg></button>
+      </div>
+    </div>
+    <div class="explorer-breadcrumbs">
+      <span class="breadcrumb">luca-terminal</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb">public</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb current">js</span>
+    </div>
+    <div class="open-editors">
+      <div class="open-editors-header"><span class="open-editors-label">Open Editors</span></div>
+      <div class="open-editor-item"><span style="color:#f7df1e; font-size:10px;">JS</span> <span>connection.js</span><span class="unsaved-dot"></span></div>
+      <div class="open-editor-item"><span style="color:#f7df1e; font-size:10px;">JS</span> <span>app.js</span></div>
+    </div>
+    <div class="explorer-search"><input type="text" class="explorer-search-input" placeholder="Filter files..."></div>
+    <div class="explorer-tree" id="explorerTree"></div>
+  </div>
+
+  <!-- File preview tooltip (hidden by default) -->
+  <div class="file-tooltip" id="fileTooltip">
+    <div class="tt-header">connection.js</div>
+    <div class="tt-line"><span class="tt-num">1</span> <span style="color:var(--text-ghost)">/**</span></div>
+    <div class="tt-line"><span class="tt-num">2</span> <span style="color:var(--text-ghost)"> * Connection — WebSocket manager</span></div>
+    <div class="tt-line"><span class="tt-num">3</span> <span style="color:var(--text-ghost)"> */</span></div>
+    <div class="tt-line"><span class="tt-num">4</span> <span style="color:#c586c0">import</span> { state } <span style="color:#c586c0">from</span> <span style="color:#ce9178">'./state.js'</span>;</div>
+    <div class="tt-line"><span class="tt-num">5</span></div>
+    <div class="tt-line"><span class="tt-num">6</span> <span style="color:#c586c0">let</span> ws = <span style="color:#569cd6">null</span>;</div>
+  </div>
+
+  <!-- App Center -->
+  <div class="app-center">
+    <div class="main">
+      <div class="header"><span class="header-title" id="headerTitle">debugging connection issue</span></div>
+      <div class="messages" id="messagesArea">
+        <div class="message">
+          <div class="message-role">you</div>
+          <div class="message-body">the websocket keeps disconnecting. can you look at <span class="file-ref" onclick="highlightFile('connection.js')">connection.js</span> and add reconnection logic?</div>
+        </div>
+        <div class="message">
+          <div class="message-role">luca</div>
+          <div class="message-body assistant">
+            looking at <span class="file-ref" onclick="highlightFile('connection.js')">connection.js:42</span> — the websocket has no reconnection handler. i'll add exponential backoff with a max of 5 retries.
+            <div class="message-code">
+              <button class="code-run-btn" onclick="showGhostCommand()">Run in Terminal</button>
+<span style="color:var(--text-ghost)">// try this to test the fix:</span>
+npm run dev &amp;&amp; curl -s localhost:8089/health</div>
+            after the fix, run <code>npm test</code> to verify the reconnection logic works.
+          </div>
+        </div>
+      </div>
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea class="input-field" placeholder="Write something..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="input-meta"><span>luca</span><span style="color:var(--text-whisper)">shift+enter for newline</span></div>
+            <button class="input-send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal Resize Handle -->
+    <div class="terminal-resize-handle hidden" id="termResizeHandle"></div>
+
+    <!-- Terminal -->
+    <div class="terminal-panel" id="terminalPanel">
+      <div class="terminal-header">
+        <div class="terminal-tabs">
+          <div class="terminal-tab active" onclick="switchTermTab(1)"><span class="tab-status tab-idle"></span>zsh<span class="terminal-tab-close">&times;</span></div>
+          <div class="terminal-tab" onclick="switchTermTab(2)"><span class="tab-status tab-running"></span>npm test<span class="terminal-tab-close">&times;</span></div>
+          <div class="terminal-tab" onclick="switchTermTab(3)"><span class="tab-status tab-error"></span>dev server<span class="terminal-tab-close">&times;</span></div>
+        </div>
+        <div class="terminal-actions">
+          <button class="terminal-action-btn" title="Search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4"/><line x1="10" y1="10" x2="14" y2="14"/></svg></button>
+          <button class="terminal-action-btn" title="Split"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="1.5"/><line x1="8" y1="2" x2="8" y2="14"/></svg></button>
+          <button class="terminal-action-btn" title="New"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg></button>
+        </div>
+      </div>
+      <div class="terminal-body">
+        <!-- Tab 1: zsh with context bridge features -->
+        <div class="term-content" id="term1">
+          <div class="term-block success-block">
+            <div class="term-block-header">
+              <span class="term-prompt">~/clawd-luca/luca-terminal</span>
+              <div class="term-block-meta">
+                <span style="color:var(--text-ghost)">2.1s</span>
+                <span class="exit-badge exit-0">0</span>
+                <div class="term-block-actions">
+                  <button class="term-block-action" title="Copy output">&#x2398;</button>
+                  <button class="term-block-action" title="Re-run">&#x21bb;</button>
+                </div>
+              </div>
+            </div>
+            <div><span class="term-cmd">$ git status</span></div>
+            <div class="term-output">On branch main</div>
+            <div class="term-output">  <span style="color:var(--red)">modified: <span class="term-clickable" onclick="highlightFile('connection.js')">public/js/connection.js</span></span></div>
+            <div class="term-output">  <span style="color:var(--green)">new file: <span class="term-clickable">public/js/terminal.js</span></span></div>
+          </div>
+
+          <div class="term-block error-block" id="errorBlock">
+            <div class="term-block-header">
+              <span class="term-prompt">~/clawd-luca/luca-terminal</span>
+              <div class="term-block-meta">
+                <span style="color:var(--text-ghost)">0.8s</span>
+                <span class="exit-badge exit-1">1</span>
+                <div class="term-block-actions">
+                  <button class="term-block-action" title="Copy">&#x2398;</button>
+                  <button class="term-block-action" title="Re-run">&#x21bb;</button>
+                  <button class="term-block-action" title="Explain with Luca">L</button>
+                </div>
+              </div>
+            </div>
+            <div><span class="term-cmd">$ npm test</span></div>
+            <div class="term-error">FAIL tests/connection.test.js</div>
+            <div class="term-output">  <span class="term-error">TypeError: Cannot read property 'readyState' of null</span></div>
+            <div class="term-output">    at <span class="term-clickable" onclick="highlightFile('connection.js', 42)">connection.js:42:18</span></div>
+            <div class="term-output">    at <span class="term-clickable">reconnect (connection.js:67:5)</span></div>
+            <div class="term-output">  Test Suites: <span class="term-error">1 failed</span>, 3 passed, 4 total</div>
+          </div>
+
+          <!-- AI Error Banner -->
+          <div class="ai-error-banner" id="aiBanner">
+            <div class="ai-icon">L</div>
+            <span>luca noticed an error in <strong>connection.js:42</strong> — null reference on websocket readyState</span>
+            <button class="ai-error-btn">Ask for help</button>
+          </div>
+
+          <div class="ghost-command" id="ghostCmd" style="display:none">
+            <span class="term-prompt">$</span>
+            <span>npm run dev && curl -s localhost:8089/health</span>
+            <span class="ghost-hint">Tab to run</span>
+          </div>
+
+          <div><span class="term-prompt">~/clawd-luca/luca-terminal</span> <span class="term-path">main</span></div>
+          <div><span class="term-cmd">$ </span><span class="term-cursor"></span></div>
+
+          <!-- Port toast -->
+          <div class="port-toast" id="portToast" style="display:none">
+            <span class="port-dot"></span>
+            <span>Server detected on <strong>port 3000</strong></span>
+            <button class="port-toast-btn">Open in Browser</button>
+            <span class="port-toast-close" onclick="document.getElementById('portToast').style.display='none'">&times;</span>
+          </div>
+        </div>
+
+        <!-- Tab 2 -->
+        <div class="term-content hidden" id="term2">
+          <div class="term-block">
+            <div><span class="term-cmd">$ npm test -- --watch</span></div>
+            <div class="term-output">Watching for changes...</div>
+            <div class="term-success">PASS tests/threads.test.js (3 tests)</div>
+            <div class="term-success">PASS tests/agents.test.js (5 tests)</div>
+            <div class="term-error">FAIL tests/connection.test.js (1 failed)</div>
+          </div>
+        </div>
+
+        <!-- Tab 3 -->
+        <div class="term-content hidden" id="term3">
+          <div class="term-block">
+            <div><span class="term-cmd">$ npx serve ./dist -l 3000</span></div>
+            <div class="term-success">  Serving on http://localhost:3000</div>
+            <div class="term-output" style="color:var(--text-ghost)">  GET / 200 2ms</div>
+            <div class="term-output" style="color:var(--text-ghost)">  GET /style.css 200 1ms</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas Resize Handle -->
+  <div class="canvas-resize-handle hidden" id="canvasResizeHandle"></div>
+
+  <!-- Canvas -->
+  <div class="canvas-panel" id="canvasPanel">
+    <div class="canvas-header">
+      <div class="canvas-header-top">
+        <span class="canvas-title" id="canvasTitle">connection.js</span>
+      </div>
+      <div class="canvas-tab-bar">
+        <button class="canvas-tab" data-mode="preview" onclick="switchCanvasMode(this)">Preview</button>
+        <button class="canvas-tab active" data-mode="code" onclick="switchCanvasMode(this)">Code</button>
+        <button class="canvas-tab" data-mode="diff" onclick="switchCanvasMode(this)">Diff</button>
+        <button class="canvas-tab" data-mode="browser" onclick="switchCanvasMode(this)">Browser</button>
+      </div>
+    </div>
+    <div class="canvas-body">
+      <!-- Code view -->
+      <div class="canvas-code" id="canvasCode">
+        <div class="code-line"><span class="line-num">38</span><span style="color:var(--text-ghost)">  // reconnection handler</span></div>
+        <div class="code-line"><span class="line-num">39</span><span style="color:#c586c0">  function</span> <span style="color:#dcdcaa">checkConnection</span>() {</div>
+        <div class="code-line"><span class="line-num">40</span>    <span style="color:#c586c0">if</span> (!ws) {</div>
+        <div class="code-line"><span class="line-num">41</span>      <span style="color:#dcdcaa">reconnect</span>();</div>
+        <div class="code-line highlighted"><span class="line-num">42</span>      <span style="color:#c586c0">return</span> ws.<span style="color:#dcdcaa">readyState</span>; <span style="color:var(--red)">// &larr; ws is null here</span></div>
+        <div class="code-line"><span class="line-num">43</span>    }</div>
+        <div class="code-line"><span class="line-num">44</span>    <span style="color:#c586c0">return</span> ws.<span style="color:#dcdcaa">readyState</span>;</div>
+        <div class="code-line"><span class="line-num">45</span>  }</div>
+        <div class="code-line"><span class="line-num">46</span></div>
+        <div class="code-line"><span class="line-num">47</span><span style="color:var(--text-ghost)">  // exponential backoff</span></div>
+        <div class="code-line"><span class="line-num">48</span>  <span style="color:#c586c0">let</span> retryDelay = <span style="color:#b5cea8">1000</span>;</div>
+      </div>
+
+      <!-- Diff view -->
+      <div class="canvas-diff" id="canvasDiff" style="display:none">
+        <div class="diff-file-selector">
+          <select class="diff-file-select">
+            <option>connection.js</option>
+            <option>server.mjs</option>
+            <option>app.js</option>
+          </select>
+          <div class="diff-stats"><span class="added">+12</span> <span class="removed">-3</span></div>
+        </div>
+        <div class="diff-body">
+          <div class="diff-hunk">
+            <div class="diff-hunk-header">
+              <span>@@ -40,4 +40,12 @@ function checkConnection()</span>
+              <div class="diff-hunk-actions">
+                <button class="diff-hunk-btn diff-accept" title="Accept">&#10003;</button>
+                <button class="diff-hunk-btn diff-reject" title="Reject">&#10005;</button>
+              </div>
+            </div>
+            <div class="diff-line context"><span class="line-num">40</span><span class="diff-marker"> </span>    if (!ws) {</div>
+            <div class="diff-line context"><span class="line-num">41</span><span class="diff-marker"> </span>      reconnect();</div>
+            <div class="diff-line removed"><span class="line-num">42</span><span class="diff-marker">-</span>      return ws.readyState;</div>
+            <div class="diff-line added"><span class="line-num">42</span><span class="diff-marker">+</span>      return ws?.readyState ?? WebSocket.CLOSED;</div>
+            <div class="diff-line context"><span class="line-num">43</span><span class="diff-marker"> </span>    }</div>
+          </div>
+          <div class="diff-hunk">
+            <div class="diff-hunk-header">
+              <span>@@ -65,2 +66,13 @@ let retryDelay = 1000;</span>
+              <div class="diff-hunk-actions">
+                <button class="diff-hunk-btn diff-accept" title="Accept">&#10003;</button>
+                <button class="diff-hunk-btn diff-reject" title="Reject">&#10005;</button>
+              </div>
+            </div>
+            <div class="diff-line context"><span class="line-num">65</span><span class="diff-marker"> </span>  let retryDelay = 1000;</div>
+            <div class="diff-line added"><span class="line-num">66</span><span class="diff-marker">+</span>  const MAX_RETRIES = 5;</div>
+            <div class="diff-line added"><span class="line-num">67</span><span class="diff-marker">+</span>  let retryCount = 0;</div>
+            <div class="diff-line added"><span class="line-num">68</span><span class="diff-marker">+</span></div>
+            <div class="diff-line added"><span class="line-num">69</span><span class="diff-marker">+</span>  function reconnect() {</div>
+            <div class="diff-line added"><span class="line-num">70</span><span class="diff-marker">+</span>    if (retryCount >= MAX_RETRIES) return;</div>
+            <div class="diff-line added"><span class="line-num">71</span><span class="diff-marker">+</span>    retryCount++;</div>
+            <div class="diff-line added"><span class="line-num">72</span><span class="diff-marker">+</span>    setTimeout(() => {</div>
+            <div class="diff-line added"><span class="line-num">73</span><span class="diff-marker">+</span>      ws = new WebSocket(url);</div>
+            <div class="diff-line added"><span class="line-num">74</span><span class="diff-marker">+</span>      ws.onopen = () => retryCount = 0;</div>
+            <div class="diff-line added"><span class="line-num">75</span><span class="diff-marker">+</span>      retryDelay = Math.min(retryDelay * 2, 16000);</div>
+            <div class="diff-line added"><span class="line-num">76</span><span class="diff-marker">+</span>    }, retryDelay);</div>
+            <div class="diff-line added"><span class="line-num">77</span><span class="diff-marker">+</span>  }</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Browser view -->
+      <div class="canvas-browser" id="canvasBrowserView" style="display:none">
+        <div class="browser-toolbar">
+          <button class="browser-nav-btn disabled"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="10,3 5,8 10,13"/></svg></button>
+          <button class="browser-nav-btn disabled"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6,3 11,8 6,13"/></svg></button>
+          <button class="browser-nav-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 019.5-2M13 2v4h-4"/></svg></button>
+          <input type="text" class="browser-url" value="http://localhost:3000">
+          <span class="browser-live-badge">Live</span>
+          <button class="browser-nav-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="1.5"/><line x1="2" y1="5.5" x2="14" y2="5.5"/><line x1="6" y1="5.5" x2="6" y2="14"/></svg></button>
+        </div>
+        <div class="browser-viewport">
+          <div class="browser-page-mock"><h1>My App</h1><p>Development server running</p><div class="server-badge">localhost:3000</div></div>
+          <div class="responsive-badge">1440 &times; 900</div>
+        </div>
+        <div class="browser-console" id="browserConsole">
+          <div class="browser-console-header">Console (3)</div>
+          <div class="browser-console-body">
+            <div class="console-log">[HMR] connected</div>
+            <div class="console-warn">Warning: Each child should have a unique "key" prop</div>
+            <div class="console-error">Uncaught TypeError: fetch is not a function at <span class="term-clickable">app.js:12</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Command Palette -->
+<div class="palette-overlay" id="paletteOverlay" onclick="if(event.target===this)closePalette()">
+  <div class="palette">
+    <div class="palette-input-row">
+      <span class="palette-prefix" id="palettePrefix"></span>
+      <input type="text" class="palette-input" id="paletteInput" placeholder="Search commands, files, threads..." oninput="filterPalette()">
+    </div>
+    <div class="palette-results" id="paletteResults"></div>
+    <div class="palette-footer">
+      <span><kbd>&#8593;&#8595;</kbd> navigate</span>
+      <span><kbd>&#9166;</kbd> select</span>
+      <span><kbd>></kbd> commands</span>
+      <span><kbd>:</kbd> files</span>
+      <span><kbd>@</kbd> agents</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- Activity Ring Demo -->
+<div class="ring-demo" id="ringDemo">
+  <button class="ring-demo-btn active" onclick="setRing('idle')">Idle</button>
+  <button class="ring-demo-btn" onclick="setRing('active')">Active</button>
+  <button class="ring-demo-btn" onclick="setRing('success')">Success</button>
+  <button class="ring-demo-btn" onclick="setRing('error')">Error</button>
+  <button class="ring-demo-btn" onclick="setRing('thinking')">AI Think</button>
+  <button class="ring-demo-btn" onclick="setRing('server')">Server</button>
+</div>
+
+<!-- Feature Nav -->
+<div class="feature-nav">
+  <button class="feature-tab" id="btnExplorer" onclick="toggleExplorer()">Explorer</button>
+  <button class="feature-tab" id="btnTerminal" onclick="toggleTerminal()">Terminal</button>
+  <button class="feature-tab" id="btnCanvas" onclick="toggleCanvas()">Browser/Canvas</button>
+  <button class="feature-tab" id="btnAll" onclick="toggleAll()">All Panels</button>
+  <div class="feature-sep"></div>
+  <button class="feature-tab active" onclick="showFeature('bridge')">Context Bridge <span class="priority">P1</span></button>
+  <button class="feature-tab" onclick="showFeature('palette')">Command Palette <span class="priority">P1</span></button>
+  <button class="feature-tab" onclick="showFeature('diff')">Diff + Ring <span class="priority">P1</span></button>
+  <div class="feature-sep"></div>
+  <button class="feature-tab" onclick="showFeature('terminal')">Terminal v2</button>
+  <button class="feature-tab" onclick="showFeature('explorer')">Explorer v2</button>
+  <button class="feature-tab" onclick="showFeature('browser')">Browser v2</button>
+</div>
+
+<script>
+// ═══ PANEL TOGGLES ═══
+const panels = { explorer: false, terminal: false, canvas: false };
+
+function toggleExplorer() {
+  panels.explorer = !panels.explorer;
+  document.getElementById('explorerPanel').classList.toggle('open', panels.explorer);
+  document.getElementById('railExplorer').classList.toggle('active', panels.explorer);
+  document.getElementById('btnExplorer').classList.toggle('active', panels.explorer);
+}
+function toggleTerminal() {
+  panels.terminal = !panels.terminal;
+  document.getElementById('terminalPanel').classList.toggle('open', panels.terminal);
+  document.getElementById('termResizeHandle').classList.toggle('hidden', !panels.terminal);
+  document.getElementById('railTerminal').classList.toggle('active', panels.terminal);
+  document.getElementById('btnTerminal').classList.toggle('active', panels.terminal);
+}
+function toggleCanvas() {
+  panels.canvas = !panels.canvas;
+  document.getElementById('canvasPanel').classList.toggle('open', panels.canvas);
+  document.getElementById('canvasResizeHandle').classList.toggle('hidden', !panels.canvas);
+  document.getElementById('railBrowser').classList.toggle('active', panels.canvas);
+  document.getElementById('btnCanvas').classList.toggle('active', panels.canvas);
+}
+function toggleAll() {
+  const anyOpen = panels.explorer || panels.terminal || panels.canvas;
+  if (anyOpen) {
+    if (panels.explorer) toggleExplorer();
+    if (panels.terminal) toggleTerminal();
+    if (panels.canvas) toggleCanvas();
+  } else {
+    toggleExplorer(); toggleTerminal(); toggleCanvas();
+  }
+}
+
+// Ensure panels open for feature demos
+function openAllPanels() {
+  if (!panels.explorer) toggleExplorer();
+  if (!panels.terminal) toggleTerminal();
+  if (!panels.canvas) toggleCanvas();
+}
+
+// File tree data
+const treeData = [
+  { name: 'electron', type: 'dir', depth: 0, expanded: true },
+  { name: 'main.js', type: 'file', ext: 'js', depth: 1, git: 'modified' },
+  { name: 'preload.js', type: 'file', ext: 'js', depth: 1, git: 'untracked' },
+  { name: 'pty-manager.js', type: 'file', ext: 'js', depth: 1, git: 'untracked' },
+  { name: 'public', type: 'dir', depth: 0, expanded: true },
+  { name: 'css', type: 'dir', depth: 1, expanded: false },
+  { name: 'js', type: 'dir', depth: 1, expanded: true },
+  { name: 'app.js', type: 'file', ext: 'js', depth: 2, git: 'modified' },
+  { name: 'connection.js', type: 'file', ext: 'js', depth: 2, git: 'modified', id: 'connection.js' },
+  { name: 'state.js', type: 'file', ext: 'js', depth: 2, git: 'modified' },
+  { name: 'terminal.js', type: 'file', ext: 'js', depth: 2, git: 'untracked' },
+  { name: 'explorer.js', type: 'file', ext: 'js', depth: 2, git: 'untracked' },
+  { name: 'messages.js', type: 'file', ext: 'js', depth: 2 },
+  { name: 'vendor', type: 'dir', depth: 1, expanded: false },
+  { name: 'index.html', type: 'file', ext: 'html', depth: 1, git: 'modified' },
+  { name: 'server.mjs', type: 'file', ext: 'js', depth: 0, git: 'modified' },
+  { name: 'package.json', type: 'file', ext: 'json', depth: 0, git: 'modified' },
+];
+
+function renderTree() {
+  const container = document.getElementById('explorerTree');
+  container.innerHTML = treeData.map(item => {
+    const indent = item.depth * 16 + 8;
+    const chevron = item.type === 'dir'
+      ? `<span class="tree-chevron ${item.expanded ? 'expanded' : ''}">&#9654;</span>`
+      : '<span class="tree-chevron" style="visibility:hidden">&#9654;</span>';
+    const iconColor = { js: 'icon-js', css: 'icon-css', html: 'icon-html', json: 'icon-json' }[item.ext] || 'icon-generic';
+    const icon = item.type === 'dir'
+      ? `<span class="tree-icon"><svg class="icon-folder" viewBox="0 0 16 16" fill="currentColor" opacity="0.5"><path d="M1.5 3.5h4l1.5 1.5h7.5v8h-13z"/></svg></span>`
+      : `<span class="tree-icon"><svg class="${iconColor}" viewBox="0 0 16 16" fill="currentColor" opacity="0.7"><path d="M4 1.5h5l3.5 3.5v9.5h-8.5z"/></svg></span>`;
+    const nameClass = item.git === 'untracked' ? 'tree-name italic' : item.git === 'modified' ? 'tree-name amber' : 'tree-name';
+    const badge = item.git === 'modified' ? '<span class="tree-git-badge git-modified"></span>'
+      : item.git === 'untracked' ? '<span class="tree-git-badge git-untracked"></span>' : '';
+    const staged = item.git === 'modified' && item.name === 'app.js' ? '<span class="tree-staged">S</span>' : '';
+    const dataId = item.id ? `data-id="${item.id}"` : '';
+    return `<div class="tree-item" style="padding-left:${indent}px" ${dataId}>${chevron}${icon}<span class="${nameClass}">${item.name}</span>${staged}${badge}</div>`;
+  }).join('');
+}
+
+// File highlighting (context bridge)
+function highlightFile(name, line) {
+  document.querySelectorAll('.tree-item.highlight').forEach(el => el.classList.remove('highlight'));
+  const item = document.querySelector(`.tree-item[data-id="${name}"]`);
+  if (item) {
+    item.classList.add('highlight');
+    setTimeout(() => item.classList.remove('highlight'), 3000);
+  }
+  // Show file tooltip
+  const tooltip = document.getElementById('fileTooltip');
+  tooltip.classList.add('visible');
+  setTimeout(() => tooltip.classList.remove('visible'), 2500);
+}
+
+function showGhostCommand() {
+  document.getElementById('ghostCmd').style.display = 'flex';
+}
+
+// Terminal tabs
+function switchTermTab(n) {
+  document.querySelectorAll('.terminal-tab').forEach((t, i) => t.classList.toggle('active', i === n - 1));
+  document.querySelectorAll('.term-content').forEach(c => c.classList.add('hidden'));
+  document.getElementById('term' + n).classList.remove('hidden');
+  // Show port toast for tab 3
+  if (n === 3) document.getElementById('portToast').style.display = 'flex';
+}
+
+// Canvas modes
+function switchCanvasMode(el) {
+  document.querySelectorAll('.canvas-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const mode = el.dataset.mode;
+  document.getElementById('canvasCode').style.display = mode === 'code' ? 'block' : 'none';
+  document.getElementById('canvasDiff').style.display = mode === 'diff' ? 'flex' : 'none';
+  document.getElementById('canvasBrowserView').style.display = mode === 'browser' ? 'flex' : 'none';
+  document.getElementById('canvasTitle').textContent = mode === 'diff' ? 'connection.js (diff)' : mode === 'browser' ? 'localhost:3000' : 'connection.js';
+}
+
+// Command palette
+const paletteItems = {
+  recent: [
+    { icon: '&#x23F0;', label: 'Toggle Terminal', kbd: 'Ctrl+`' },
+    { icon: '&#x1F4C2;', label: 'Toggle Explorer', kbd: '&#8984;E' },
+  ],
+  commands: [
+    { icon: '&#x25B6;', label: 'Toggle Terminal', kbd: 'Ctrl+`', desc: 'Show/hide terminal panel' },
+    { icon: '&#x1F4C2;', label: 'Toggle Explorer', kbd: '&#8984;E', desc: 'Show/hide file explorer' },
+    { icon: '&#x1F310;', label: 'Toggle Browser', kbd: '&#8984;&#8679;B', desc: 'Show/hide browser panel' },
+    { icon: '&#x2795;', label: 'New Thread', kbd: '&#8984;N', desc: 'Create new chat thread' },
+    { icon: '&#x1F504;', label: 'Reload Window', kbd: '', desc: 'Reload the application' },
+    { icon: '&#x2699;', label: 'Open Settings', kbd: '', desc: 'Configure Luca Terminal' },
+  ],
+  files: [
+    { icon: 'JS', label: 'connection.js', desc: 'public/js/connection.js' },
+    { icon: 'JS', label: 'app.js', desc: 'public/js/app.js' },
+    { icon: 'JS', label: 'server.mjs', desc: 'server.mjs' },
+    { icon: 'JS', label: 'terminal.js', desc: 'public/js/terminal.js' },
+    { icon: 'CS', label: 'layout.css', desc: 'public/css/layout.css' },
+  ],
+  agents: [
+    { icon: 'L', label: 'Luca', desc: 'Primary AI agent' },
+    { icon: 'V', label: 'Vektor', desc: 'Analysis agent' },
+  ],
+};
+
+function openPalette(prefix) {
+  document.getElementById('paletteOverlay').classList.add('visible');
+  const input = document.getElementById('paletteInput');
+  input.value = prefix || '';
+  input.focus();
+  filterPalette();
+}
+
+function closePalette() {
+  document.getElementById('paletteOverlay').classList.remove('visible');
+}
+
+function filterPalette() {
+  const val = document.getElementById('paletteInput').value;
+  const prefix = document.getElementById('palettePrefix');
+  const results = document.getElementById('paletteResults');
+  let items, groupLabel;
+
+  if (val.startsWith('>')) {
+    prefix.textContent = '>'; prefix.style.color = 'var(--blue)';
+    items = paletteItems.commands; groupLabel = 'Commands';
+  } else if (val.startsWith(':')) {
+    prefix.textContent = ':'; prefix.style.color = 'var(--amber)';
+    items = paletteItems.files; groupLabel = 'Files';
+  } else if (val.startsWith('@')) {
+    prefix.textContent = '@'; prefix.style.color = 'var(--green)';
+    items = paletteItems.agents; groupLabel = 'Agents';
+  } else {
+    prefix.textContent = '';
+    // Show recent + top results
+    results.innerHTML = `
+      <div class="palette-group"><div class="palette-group-label">Recent</div>
+      ${paletteItems.recent.map(i => `<div class="palette-item"><div class="palette-item-icon">${i.icon}</div><span class="palette-item-label">${i.label}</span><span class="palette-kbd">${i.kbd}</span></div>`).join('')}</div>
+      <div class="palette-group"><div class="palette-group-label">Commands</div>
+      ${paletteItems.commands.slice(0,3).map(i => `<div class="palette-item"><div class="palette-item-icon">${i.icon}</div><span class="palette-item-label">${i.label}</span><span class="palette-item-desc">${i.desc||''}</span><span class="palette-kbd">${i.kbd}</span></div>`).join('')}</div>
+      <div class="palette-group"><div class="palette-group-label">Files</div>
+      ${paletteItems.files.slice(0,3).map(i => `<div class="palette-item"><div class="palette-item-icon">${i.icon}</div><span class="palette-item-label">${i.label}</span><span class="palette-item-desc">${i.desc||''}</span></div>`).join('')}</div>`;
+    return;
+  }
+  results.innerHTML = `<div class="palette-group"><div class="palette-group-label">${groupLabel}</div>
+    ${items.map(i => `<div class="palette-item"><div class="palette-item-icon">${i.icon}</div><span class="palette-item-label">${i.label}</span><span class="palette-item-desc">${i.desc||''}</span>${i.kbd ? `<span class="palette-kbd">${i.kbd}</span>` : ''}</div>`).join('')}</div>`;
+}
+
+// Activity ring
+function setRing(state) {
+  const logo = document.getElementById('railLogo');
+  logo.className = 'rail-logo ring-' + state;
+  // Force animation restart for flash states
+  if (state === 'success' || state === 'error') {
+    const ring = logo.querySelector('.rail-logo-ring');
+    ring.style.animation = 'none';
+    ring.offsetHeight;
+    ring.style.animation = '';
+  }
+  document.querySelectorAll('.ring-demo-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Feature switching
+function showFeature(feature) {
+  document.querySelectorAll('.feature-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  // Open all panels for feature demos
+  openAllPanels();
+
+  // Reset visibility
+  document.getElementById('aiBanner').style.display = 'flex';
+  document.getElementById('portToast').style.display = 'none';
+  document.getElementById('ghostCmd').style.display = 'none';
+  document.getElementById('ringDemo').classList.remove('visible');
+  closePalette();
+  document.getElementById('browserConsole').classList.remove('open');
+
+  // Keep toggle buttons active state in sync
+  document.getElementById('btnExplorer').classList.add('active');
+  document.getElementById('btnTerminal').classList.add('active');
+  document.getElementById('btnCanvas').classList.add('active');
+
+  // Switch canvas and terminal to appropriate state
+  switch (feature) {
+    case 'bridge':
+      switchTermTab(1);
+      switchCanvasMode(document.querySelector('.canvas-tab[data-mode="code"]'));
+      document.getElementById('aiBanner').style.display = 'flex';
+      document.getElementById('ghostCmd').style.display = 'flex';
+      break;
+    case 'palette':
+      openPalette('');
+      break;
+    case 'diff':
+      switchCanvasMode(document.querySelector('.canvas-tab[data-mode="diff"]'));
+      document.getElementById('ringDemo').classList.add('visible');
+      switchTermTab(1);
+      break;
+    case 'terminal':
+      switchTermTab(1);
+      switchCanvasMode(document.querySelector('.canvas-tab[data-mode="code"]'));
+      document.getElementById('aiBanner').style.display = 'none';
+      break;
+    case 'explorer':
+      switchCanvasMode(document.querySelector('.canvas-tab[data-mode="code"]'));
+      switchTermTab(1);
+      document.getElementById('aiBanner').style.display = 'none';
+      // Show file tooltip
+      document.getElementById('fileTooltip').classList.add('visible');
+      setTimeout(() => document.getElementById('fileTooltip').classList.remove('visible'), 3000);
+      break;
+    case 'browser':
+      switchCanvasMode(document.querySelector('.canvas-tab[data-mode="browser"]'));
+      switchTermTab(3);
+      document.getElementById('portToast').style.display = 'flex';
+      document.getElementById('browserConsole').classList.add('open');
+      break;
+  }
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'p') { e.preventDefault(); openPalette('>'); }
+  if (e.key === 'Escape') closePalette();
+});
+
+// Init
+renderTree();
+</script>
+</body>
+</html>

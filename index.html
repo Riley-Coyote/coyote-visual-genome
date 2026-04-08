@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — File Index</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-inset:      #111111;
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-3xl:  35px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-medium:   450;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+  --state-hover-bg: rgba(255, 255, 255, 0.04);
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+  font-size: var(--type-base);
+}
+
+::selection { background: rgba(255, 255, 255, 0.15); color: var(--ink); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-20) var(--space-8) var(--space-16);
+}
+
+.page-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-4);
+}
+
+.page-title {
+  font-size: var(--type-3xl);
+  font-weight: var(--weight-thin);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: var(--space-4);
+}
+
+.page-subtitle {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 540px;
+  margin-bottom: var(--space-12);
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-8);
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.file-link {
+  display: block;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.file-link:hover {
+  background: var(--state-hover-bg);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.file-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.file-desc {
+  font-size: var(--type-sm);
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+.badge-canonical {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.badge-reference {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.badge-historical {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+footer {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+footer div {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+}
+
+@media (max-width: 600px) {
+  .page { padding: var(--space-8) var(--space-4) var(--space-12); }
+  .page-title { font-size: var(--type-xl); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-label">Global Design Docs</div>
+  <h1 class="page-title">Design System Index</h1>
+  <p class="page-subtitle">
+    Canonical design system files, reference documents, and historical mockups for the monochromatic dark-mode design language.
+  </p>
+
+  <div class="section-label">Canonical Design System</div>
+  <div class="file-list">
+    <a href="design-system-foundation.html" class="file-link">
+      <div class="file-name">design-system-foundation.html <span class="badge badge-canonical">canonical</span></div>
+      <div class="file-desc">Complete foundation document — tokens, type scale, spacing, color, motion, accessibility contrast grid. The single source of truth.</div>
+    </a>
+    <a href="design-system-states.html" class="file-link">
+      <div class="file-name">design-system-states.html <span class="badge badge-canonical">canonical</span></div>
+      <div class="file-desc">Interactive state system — hover, focus, active, disabled, loading, and error states with live demos.</div>
+    </a>
+    <a href="design-system-accessibility.html" class="file-link">
+      <div class="file-name">design-system-accessibility.html <span class="badge badge-canonical">canonical</span></div>
+      <div class="file-desc">Accessibility framework — WCAG compliance, contrast ratios, focus management, reduced motion, screen reader patterns.</div>
+    </a>
+    <a href="design-system-layout.html" class="file-link">
+      <div class="file-name">design-system-layout.html <span class="badge badge-canonical">canonical</span></div>
+      <div class="file-desc">Layout system and density — spacing rhythm, grid, responsive breakpoints, density modes (comfortable, compact, spacious).</div>
+    </a>
+    <a href="design-system-components.html" class="file-link">
+      <div class="file-name">design-system-components.html <span class="badge badge-canonical">canonical</span></div>
+      <div class="file-desc">Component library — buttons, inputs, cards, badges, tooltips, modals, and composite patterns built from tokens.</div>
+    </a>
+  </div>
+
+  <div class="section-label">Reference Guides</div>
+  <div class="file-list">
+    <a href="claude-code-masterclass.html" class="file-link">
+      <div class="file-name">claude-code-masterclass.html <span class="badge badge-reference">reference</span></div>
+      <div class="file-desc">Autonomous Claude Code build systems — recursive self-improvement, subagent delegation, machine-readable verification.</div>
+    </a>
+    <a href="design-system-tokens.html" class="file-link">
+      <div class="file-name">design-system-tokens.html <span class="badge badge-reference">reference</span></div>
+      <div class="file-desc">Token reference document — detailed token definitions and usage guidelines.</div>
+    </a>
+    <a href="design-system-evolution-plan.html" class="file-link">
+      <div class="file-name">design-system-evolution-plan.html <span class="badge badge-reference">reference</span></div>
+      <div class="file-desc">Evolution plan — the roadmap and rationale for the design system migration.</div>
+    </a>
+  </div>
+
+  <div class="section-label">Historical / Legacy</div>
+  <div class="file-list">
+    <a href="luca-terminal-design-language.html" class="file-link">
+      <div class="file-name">luca-terminal-design-language.html <span class="badge badge-historical">v1</span></div>
+      <div class="file-desc">Original Luca Terminal design language — pre-canonical tokens. Preserved as historical reference.</div>
+    </a>
+    <a href="riley-master-design-language.html" class="file-link">
+      <div class="file-name">riley-master-design-language.html <span class="badge badge-historical">legacy</span></div>
+      <div class="file-desc">Riley's master design language — earlier iteration with warm tints. Superseded by canonical system.</div>
+    </a>
+    <a href="riley-design-guide.html" class="file-link">
+      <div class="file-name">riley-design-guide.html <span class="badge badge-historical">legacy</span></div>
+      <div class="file-desc">Riley's design guide — earlier design principles document.</div>
+    </a>
+    <a href="design-identity.html" class="file-link">
+      <div class="file-name">design-identity.html <span class="badge badge-historical">legacy</span></div>
+      <div class="file-desc">Design identity exploration — full identity system with typography, color, and component experiments.</div>
+    </a>
+    <a href="design-identity-proposals.html" class="file-link">
+      <div class="file-name">design-identity-proposals.html <span class="badge badge-historical">legacy</span></div>
+      <div class="file-desc">Design identity proposals — alternative directions explored during identity development.</div>
+    </a>
+    <a href="component-gallery.html" class="file-link">
+      <div class="file-name">component-gallery.html <span class="badge badge-historical">legacy</span></div>
+      <div class="file-desc">Component gallery — earlier component showcase. Superseded by design-system-components.html.</div>
+    </a>
+    <a href="vektor-design-system.html" class="file-link">
+      <div class="file-name">vektor-design-system.html <span class="badge badge-historical">legacy</span></div>
+      <div class="file-desc">Vektor-specific design system — agent-specific styling and patterns.</div>
+    </a>
+  </div>
+
+  <footer>
+    <div>Global Design Docs &middot; Monochromatic Dark Mode &middot; 2026</div>
+  </footer>
+
+</div>
+</body>
+</html>

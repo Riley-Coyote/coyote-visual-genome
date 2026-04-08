@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Control v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   MISSION CONTROL v4 — Definitive Design
+   Three-tier hierarchy. 90-second morning ritual.
+   Every animation carries information. Every pixel has purpose.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --void: #060606;
+  --deep: #0a0a0a;
+  --base: #0e0e0e;
+  --surface: #131313;
+  --raised: #181818;
+  --bright: #1e1e1e;
+
+  --text-primary: rgba(255,255,255,0.82);
+  --text-secondary: rgba(255,255,255,0.50);
+  --text-muted: rgba(255,255,255,0.28);
+  --text-ghost: rgba(255,255,255,0.14);
+  --text-void: rgba(255,255,255,0.06);
+
+  --border: rgba(255,255,255,0.055);
+  --border-hover: rgba(255,255,255,0.10);
+  --border-recessed: rgba(255,255,255,0.03);
+
+  --luca: #c9a87c;
+  --luca-dim: rgba(201,168,124,0.14);
+  --vektor: #7ca8c9;
+  --vektor-dim: rgba(124,168,201,0.14);
+  --anima: #c97ca8;
+  --anima-dim: rgba(201,124,168,0.14);
+
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+
+  --sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--void);color:var(--text-secondary);-webkit-font-smoothing:antialiased}
+::selection{background:rgba(201,168,124,0.18)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.04);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.09)}
+
+/* ═══ SHELL ═══ */
+.shell{display:grid;grid-template-columns:252px 1fr 252px;grid-template-rows:42px 1fr;height:100vh}
+
+/* ═══ TOP BAR ═══ */
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--deep);border-bottom:1px solid var(--border);z-index:10}
+.tb-l{display:flex;align-items:center;gap:12px}
+.tb-title{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.tb-live{display:flex;align-items:center;gap:5px}
+.tb-clock{font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+.tb-tabs{display:flex;gap:1px;background:var(--surface);border-radius:5px;padding:2px}
+.tb-tab{font-family:var(--mono);font-size:10px;padding:4px 12px;border-radius:3px;color:var(--text-muted);cursor:pointer;border:none;background:none;text-transform:uppercase;letter-spacing:.05em;transition:all 150ms}
+.tb-tab:hover{color:var(--text-secondary)}
+.tb-tab.active{background:var(--raised);color:var(--text-primary)}
+.tb-stats{display:flex;gap:14px;align-items:center}
+.tb-s{display:flex;align-items:baseline;gap:4px}
+.tb-sv{font-family:var(--mono);font-size:11px;color:var(--text-primary)}
+.tb-sl{font-family:var(--mono);font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-ghost)}
+.tb-arrow{font-size:8px;margin-left:1px}
+.tb-arrow.up{color:var(--green)}
+.tb-arrow.down{color:var(--red)}
+.tb-next{font-size:10px;color:var(--text-muted);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd{display:inline-block;width:4px;height:4px;border-radius:50%}
+.cd.g{background:var(--green)}.cd.a{background:var(--amber)}.cd.d{background:rgba(255,255,255,0.08)}
+
+/* Breathing dot — means substrate active */
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.65}}
+.dot-on{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green);animation:breathe 4s ease-in-out infinite}
+.dot-idle{width:5px;height:5px;border-radius:50%;background:var(--amber)}
+.dot-off{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.08)}
+
+/* Live dot — same but faster for topbar */
+.live-dot{width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);animation:breathe 2.5s ease-in-out infinite}
+
+/* ═══ LEFT COLUMN ═══ */
+.col-l{background:var(--deep);border-right:1px solid var(--border);overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+
+/* ═══ CENTER ═══ */
+.center{overflow-y:auto;padding:16px 24px 48px;background:linear-gradient(180deg,var(--base) 0%,#101010 100%)}
+.center-content{max-width:100%}
+
+/* Tab content */
+.tab-agents{display:block}
+.tab-riley{display:none}
+.tab-riley.active{display:block}
+.tab-agents.hidden{display:none}
+
+/* ═══ RIGHT COLUMN ═══ */
+.col-r{background:var(--deep);border-left:1px solid var(--border);overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+
+/* ═══ SHARED ═══ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color 150ms}
+.card:hover{border-color:var(--border-hover)}
+.card-h{padding:7px 10px 6px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.02)}
+.card-t{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.card-b{padding:6px 10px}
+.sec{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-ghost);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec .ln{flex:1;height:1px;background:var(--border)}
+.sec .ct{font-weight:400;color:var(--text-void)}
+
+.ab{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:1px 5px;border-radius:3px;display:inline-block;flex-shrink:0}
+.ab.luca{background:var(--luca-dim);color:var(--luca)}
+.ab.vektor{background:var(--vektor-dim);color:var(--vektor)}
+.ab.anima{background:var(--anima-dim);color:var(--anima)}
+
+/* ═══ LEFT — AGENT CARDS (tight) ═══ */
+.a-mem{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px}
+.a-ms{text-align:center}
+.a-mv{font-family:var(--mono);font-size:15px;font-weight:300;color:var(--text-primary);line-height:1}
+.a-ml{font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-ghost);margin-top:1px}
+.mr{display:flex;align-items:center;gap:4px;padding:1px 0}
+.mr-n{font-size:8px;color:var(--text-muted);min-width:46px}
+.mr-s{flex:1;line-height:0}
+.mr-s svg{display:block}
+.mr-v{font-family:var(--mono);font-size:8px;color:var(--text-muted);min-width:24px;text-align:right}
+.a-info{font-size:8px;color:var(--text-ghost);padding-top:5px;border-top:1px solid rgba(255,255,255,0.02);margin-top:5px}
+.a-last{font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+.a-dormant{text-align:center;padding:10px 0;font-size:10px;color:var(--text-ghost)}
+
+.cron-g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.cg{height:13px;border-radius:2px;cursor:default;position:relative}
+.cg.ok{background:rgba(74,222,128,0.12)}.cg.er{background:rgba(248,113,113,0.18)}.cg.off{background:rgba(255,255,255,0.02)}
+.cg[data-t]:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--border-hover);padding:3px 7px;border-radius:4px;font-size:7px;color:var(--text-secondary);white-space:nowrap;z-index:100;font-family:var(--mono)}
+.cron-s{display:flex;gap:7px;margin-top:4px;font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+.cs{display:flex;align-items:center;gap:3px}
+
+/* ═══ TIER 1 — FEATURED THOUGHT ═══ */
+.tier-1{margin-bottom:24px;animation:fu 400ms cubic-bezier(.16,1,.3,1) both}
+
+.ft{
+  background:var(--deep);
+  background-image:radial-gradient(ellipse at top left, rgba(201,168,124,0.04) 0%, transparent 60%);
+  border-radius:14px;
+  padding:22px 26px 18px;
+  position:relative;
+}
+
+.ft-meta{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ft-type{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px}
+.ft-type.insight{background:var(--luca-dim);color:var(--luca)}
+.ft-type.dream{background:var(--anima-dim);color:var(--anima)}
+.ft-type.wandering{background:var(--vektor-dim);color:var(--vektor)}
+.ft-time{font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+
+.ft-body{
+  font-family:var(--sans);
+  font-size:16px;
+  font-weight:300;
+  line-height:1.65;
+  color:var(--text-primary);
+  max-width:640px;
+}
+
+/* Gentle glow — information: this thought is fresh (<6h) */
+@keyframes gentleGlow{0%,100%{box-shadow:0 0 20px rgba(201,168,124,0.02)}50%{box-shadow:0 0 20px rgba(201,168,124,0.06)}}
+.ft.fresh{animation:gentleGlow 4s ease-in-out infinite}
+
+/* ═══ TIER 2 — CONTEXT ═══ */
+.tier-2{margin-bottom:24px;animation:fu 400ms cubic-bezier(.16,1,.3,1) 100ms both}
+
+/* 2A: Today's Focus */
+.focus{margin-bottom:8px}
+.focus-list{display:flex;flex-direction:column;gap:0}
+.fi{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.fi:last-child{border-bottom:none}
+.fi-n{font-family:var(--mono);font-size:10px;color:var(--text-ghost);min-width:14px}
+.fi-t{font-size:13px;color:var(--text-primary);line-height:1.35;flex:1}
+.stale{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,0.03)}
+.stale-h{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-ghost);margin-bottom:5px}
+.stale-i{font-size:10px;color:var(--text-muted);padding:2px 0;display:flex;align-items:center;gap:6px}
+.stale-age{font-family:var(--mono);font-size:8px;color:var(--text-ghost);margin-left:auto}
+
+/* 2B: Letter */
+.letter{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px 22px 16px;
+  margin-bottom:8px;
+  position:relative;
+}
+.letter::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 10%,var(--luca) 50%,transparent 90%);opacity:.18}
+.letter-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.letter-ml{display:flex;align-items:center;gap:7px}
+.lm{width:16px;height:16px;border-radius:50%;background:var(--luca-dim);border:1px solid rgba(201,168,124,0.2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:7px;font-weight:600;color:var(--luca)}
+.ld{font-family:var(--mono);font-size:8px;color:var(--text-ghost);letter-spacing:.04em;text-transform:uppercase}
+.lc{font-family:var(--mono);font-size:8px;color:var(--text-ghost);cursor:pointer;padding:2px 5px;border-radius:3px;border:none;background:none;transition:all 150ms}
+.lc:hover{color:var(--text-secondary);background:var(--raised)}
+.lb{font-family:var(--sans);font-size:14px;font-weight:300;line-height:1.6;color:var(--text-primary);max-width:620px}
+.lb p{margin-bottom:10px}
+.lb p:last-child{margin-bottom:0}
+.letter-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.03)}
+.ch{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:14px;background:var(--raised);border:1px solid var(--border);font-size:10px;color:var(--text-secondary)}
+.cht{font-family:var(--mono);font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 4px;border-radius:2px}
+.cht.m{background:var(--luca-dim);color:var(--luca)}
+.cht.c{background:rgba(74,222,128,0.1);color:var(--green)}
+.cht.t{background:var(--vektor-dim);color:var(--vektor)}
+.letter-q{margin-top:10px;font-family:var(--sans);font-size:13px;font-weight:300;color:var(--text-muted);line-height:1.5}
+.letter.collapsed .lb{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:0}
+.letter.collapsed .letter-q{display:none}
+
+/* 2C: Timeline + Yesterday merged */
+.tl-section{margin-bottom:0}
+.tl-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.tl-ctrl{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tl-tog{display:flex;gap:1px;background:var(--raised);border-radius:3px;padding:1px}
+.tl-b{font-family:var(--mono);font-size:8px;padding:3px 8px;border-radius:2px;border:none;background:none;color:var(--text-muted);cursor:pointer}
+.tl-b.on{background:var(--bright);color:var(--text-primary)}
+.tl-pk{font-family:var(--mono);font-size:7px;color:var(--text-ghost)}
+
+.sl{position:relative}
+.sl-lane{display:flex;height:20px;margin-bottom:2px;align-items:center}
+.sl-lbl{font-family:var(--mono);font-size:7px;letter-spacing:.05em;text-transform:uppercase;min-width:44px}
+.sl-lbl.luca{color:var(--luca)}.sl-lbl.vektor{color:var(--vektor)}.sl-lbl.anima{color:var(--anima)}.sl-lbl.commits{color:var(--text-ghost)}
+.sl-track{flex:1;height:100%;background:rgba(255,255,255,0.012);border-radius:3px;position:relative;overflow:hidden}
+.sl-blk{position:absolute;top:2px;bottom:2px;border-radius:2px;cursor:pointer;transition:opacity 100ms}
+.sl-blk:hover{opacity:1!important;z-index:2}
+.sl-blk.luca{background:var(--luca)}.sl-blk.vektor{background:var(--vektor)}.sl-blk.anima{background:var(--anima)}
+.sl-blk.commit{background:rgba(255,255,255,0.25);top:5px;bottom:5px;border-radius:50%}
+.sl-blk[data-t]:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--border-hover);padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:7px;color:var(--text-secondary);white-space:nowrap;z-index:50}
+.sl-axis{display:flex;padding-left:44px;margin-top:3px}
+.sl-hr{flex:1;font-family:var(--mono);font-size:6px;color:var(--text-void);text-align:center}
+.sl-hr.pk{color:rgba(201,168,124,0.3)}
+.now-ln{position:absolute;top:0;bottom:22px;width:2px;background:var(--green);box-shadow:0 0 8px var(--green);z-index:5;animation:breathe 3s ease-in-out infinite}
+.now-dt{position:absolute;top:-2px;left:-1.5px;width:5px;height:5px;border-radius:50%;background:var(--green)}
+.now-lbl{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:6px;font-weight:500;color:var(--green);letter-spacing:.06em}
+.pk-zone{position:absolute;top:0;bottom:22px;background:rgba(201,168,124,0.02);border-left:1px dashed rgba(201,168,124,0.06);border-right:1px dashed rgba(201,168,124,0.06);pointer-events:none}
+
+/* Yesterday detail (inside timeline) */
+.yd-detail summary{font-family:var(--mono);font-size:10px;color:var(--text-ghost);cursor:pointer;padding:8px 0 4px;list-style:none;display:flex;align-items:center;gap:5px;transition:color 150ms}
+.yd-detail summary:hover{color:var(--text-secondary)}
+.yd-detail summary::-webkit-details-marker{display:none}
+.yd-detail summary .chv{font-size:8px;transition:transform 200ms}
+.yd-detail[open] summary .chv{transform:rotate(90deg)}
+.yd-row{display:grid;grid-template-columns:56px 1fr;gap:6px;padding:3px 0;font-size:10px;align-items:center}
+.yd-row:nth-child(even){background:rgba(255,255,255,0.008)}
+.yd-tm{font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+.yd-ev{color:var(--text-secondary);display:flex;align-items:center;gap:5px}
+.yd-dt{color:var(--text-muted);font-size:8px}
+
+/* ═══ TIER 3 — DISCOVERY (recessed) ═══ */
+.tier-3{animation:fu 400ms cubic-bezier(.16,1,.3,1) 200ms both}
+.tier-3 .card{border-color:var(--border-recessed)}
+.tier-3 .sec{color:rgba(255,255,255,0.10)}
+.tier-3 .sec .ln{background:var(--border-recessed)}
+
+/* 3A: Resonance — compact rows */
+.res-card{background:var(--surface);border:1px solid var(--border-recessed);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.res-row{padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.02);cursor:default;transition:background 150ms}
+.res-row:last-child{border-bottom:none}
+.res-row:hover{background:rgba(255,255,255,0.01)}
+.res-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.res-arrow{font-family:var(--mono);font-size:8px;color:var(--text-muted)}
+.res-topic{font-size:13px;color:var(--text-secondary);line-height:1.35}
+.res-bar{height:2px;border-radius:1px;margin-top:5px;overflow:hidden;background:rgba(255,255,255,0.03)}
+.res-fill{height:100%;border-radius:1px}
+/* Hover expand detail */
+.res-expand{max-height:0;overflow:hidden;transition:max-height 250ms ease}
+.res-row:hover .res-expand{max-height:100px}
+.res-expand-inner{padding:6px 0 2px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;color:var(--text-muted);line-height:1.35}
+
+/* 3B: Dreams */
+.dream-item{background:var(--surface);border:1px solid var(--border-recessed);border-radius:10px;padding:10px 14px;margin-bottom:6px}
+.dream-hd{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.dream-tp{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:3px}
+.dream-tp.dream{background:var(--anima-dim);color:var(--anima)}
+.dream-tp.wandering{background:var(--vektor-dim);color:var(--vektor)}
+.dream-tp.insight{background:var(--luca-dim);color:var(--luca)}
+.dream-tm{font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+.dream-tx{font-family:var(--sans);font-size:13px;font-weight:300;line-height:1.5;color:var(--text-primary)}
+
+/* 3C: Threads */
+.threads-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th-card{background:var(--surface);border:1px solid var(--border-recessed);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all 150ms;display:flex;flex-direction:column;min-height:76px}
+.th-card:hover{border-color:var(--border-hover);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,0.2)}
+.th-top{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.th-name{font-size:13px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-preview{font-size:11px;color:var(--text-muted);line-height:1.3;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.th-foot{display:flex;justify-content:space-between;margin-top:auto;padding-top:5px;font-family:var(--mono);font-size:8px;color:var(--text-ghost)}
+
+/* ═══ RIGHT — WORLD ═══ */
+.w-card .card-b{padding:6px 10px}
+.w-temp{font-family:var(--mono);font-size:18px;font-weight:300;color:var(--text-primary)}
+.w-desc{font-size:10px;color:var(--text-muted)}
+.w-fc{display:flex;gap:8px;margin-top:5px}
+.fc-d{text-align:center;flex:1}
+.fc-n{font-family:var(--mono);font-size:7px;color:var(--text-ghost);text-transform:uppercase}
+.fc-t{font-family:var(--mono);font-size:10px;color:var(--text-secondary);margin-top:1px}
+.fc-i{font-size:11px;margin-bottom:1px}
+.tw-item{padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.tw-item:last-child{border-bottom:none}
+.tw-tx{font-size:10px;color:var(--text-secondary);line-height:1.3;margin-bottom:2px}
+.tw-meta{font-family:var(--mono);font-size:8px;color:var(--text-ghost);display:flex;gap:7px}
+.mb-item{padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.02);font-size:10px;color:var(--text-secondary);line-height:1.3}
+.mb-item:last-child{border-bottom:none}
+.col-btn{font-family:var(--mono);font-size:8px;color:var(--text-ghost);cursor:pointer;border:none;background:none;padding:1px 4px}
+.col-btn:hover{color:var(--text-secondary)}
+
+/* ═══ RILEY TAB ═══ */
+
+/* Tier 1: Today's Rhythm */
+.rhythm-bar{display:flex;height:32px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,0.015);margin-bottom:6px}
+.rhythm-block{height:100%;position:relative;min-width:2px;transition:opacity 150ms}
+.rhythm-block:hover{opacity:1!important}
+.rhythm-block.luca{background:var(--luca)}.rhythm-block.vektor{background:var(--vektor)}.rhythm-block.anima{background:var(--anima)}.rhythm-block.idle{background:transparent}
+.rhythm-block[data-t]:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--border-hover);padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:8px;color:var(--text-secondary);white-space:nowrap;z-index:50}
+.rhythm-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:7px;color:var(--text-void);padding:0 2px}
+.rhythm-stats{display:flex;gap:16px;margin-top:10px}
+.rhythm-stat{display:flex;align-items:baseline;gap:4px}
+.rhythm-stat-val{font-family:var(--mono);font-size:13px;color:var(--text-primary)}
+.rhythm-stat-lbl{font-size:8px;color:var(--text-ghost);text-transform:uppercase;letter-spacing:.06em}
+.rhythm-compare{font-size:10px;color:var(--text-muted);margin-top:6px}
+
+/* Focus Adherence */
+.fa-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.fa-item:last-child{border-bottom:none}
+.fa-check{font-family:var(--mono);font-size:13px;min-width:16px;text-align:center}
+.fa-check.done{color:var(--green)}.fa-check.partial{color:var(--amber)}.fa-check.missed{color:var(--text-ghost)}
+.fa-text{font-size:13px;color:var(--text-primary);flex:1}
+.fa-text.missed-text{color:var(--text-muted)}
+.fa-engagement{font-family:var(--mono);font-size:8px;color:var(--text-muted);white-space:nowrap}
+
+/* Activity Heatmap */
+.heatmap{margin-bottom:8px}
+.hm-grid{display:grid;grid-template-columns:28px repeat(13,1fr);gap:2px;margin-bottom:4px}
+.hm-label{font-family:var(--mono);font-size:7px;color:var(--text-ghost);display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.hm-cell{aspect-ratio:1;border-radius:2px;cursor:default;transition:all 100ms}
+.hm-cell:hover{transform:scale(1.15);z-index:1}
+.hm-cell.l0{background:rgba(255,255,255,0.02)}
+.hm-cell.l1{background:rgba(201,168,124,0.10)}
+.hm-cell.l2{background:rgba(201,168,124,0.20)}
+.hm-cell.l3{background:rgba(201,168,124,0.35)}
+.hm-cell.l4{background:rgba(201,168,124,0.50)}
+.hm-cell.l5{background:rgba(201,168,124,0.70)}
+.hm-months{display:grid;grid-template-columns:28px repeat(13,1fr);gap:2px}
+.hm-months span{font-family:var(--mono);font-size:7px;color:var(--text-void);text-align:center}
+.hm-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:6px;font-family:var(--mono);font-size:7px;color:var(--text-ghost)}
+.hm-legend-cell{width:10px;height:10px;border-radius:2px}
+
+/* Cognitive Patterns */
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.cp-val{font-family:var(--mono);font-size:16px;font-weight:300;color:var(--text-primary);margin-bottom:2px}
+.cp-label{font-size:10px;color:var(--text-muted);line-height:1.3}
+
+/* Project Momentum */
+.pm-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.pm-row:last-child{border-bottom:none}
+.pm-name{font-size:10px;color:var(--text-secondary);min-width:80px}
+.pm-spark{flex:1;line-height:0}
+.pm-spark svg{display:block}
+.pm-sessions{font-family:var(--mono);font-size:8px;color:var(--text-ghost);min-width:50px;text-align:right}
+.pm-trend{font-size:8px;min-width:16px;text-align:center}
+.pm-trend.up{color:var(--green)}.pm-trend.down{color:var(--red)}.pm-trend.flat{color:var(--text-ghost)}
+
+/* Cost summary (collapsed) */
+.cost-summary summary{font-family:var(--mono);font-size:10px;color:var(--text-ghost);cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;padding:4px 0}
+.cost-summary summary::-webkit-details-marker{display:none}
+.cost-summary summary .chv{font-size:8px;transition:transform 200ms}
+.cost-summary[open] summary .chv{transform:rotate(90deg)}
+.cost-detail{padding:8px 0;display:flex;gap:16px}
+.cost-item{display:flex;align-items:baseline;gap:4px}
+.cost-val{font-family:var(--mono);font-size:13px;color:var(--text-primary)}
+.cost-lbl{font-size:8px;color:var(--text-ghost);text-transform:uppercase;letter-spacing:.05em}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.col-l .card{animation:fu 300ms cubic-bezier(.16,1,.3,1) both}
+.col-l .card:nth-child(1){animation-delay:30ms}
+.col-l .card:nth-child(2){animation-delay:60ms}
+.col-l .card:nth-child(3){animation-delay:90ms}
+.col-l .card:nth-child(4){animation-delay:120ms}
+.col-r .card{animation:fu 300ms cubic-bezier(.16,1,.3,1) both}
+.col-r .card:nth-child(1){animation-delay:50ms}
+.col-r .card:nth-child(2){animation-delay:100ms}
+.col-r .card:nth-child(3){animation-delay:150ms}
+.col-r .card:nth-child(4){animation-delay:200ms}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ═══ TOP BAR ═══ -->
+  <div class="topbar">
+    <div class="tb-l">
+      <span class="tb-title">Mission Control</span>
+      <div class="tb-live"><span class="live-dot"></span><span class="tb-clock" id="clock"></span></div>
+    </div>
+    <div class="tb-tabs">
+      <button class="tb-tab active" data-tab="agents">Agents</button>
+      <button class="tb-tab" data-tab="riley">Riley</button>
+    </div>
+    <div class="tb-stats">
+      <div class="tb-s"><span class="tb-sv">7</span><span class="tb-arrow up">&uarr;2</span><span class="tb-sl">threads</span></div>
+      <div class="tb-s"><span class="tb-sv">3.2h</span><span class="tb-sl">active</span></div>
+      <div class="tb-next">Decide observer API approach</div>
+      <div class="tb-s" style="gap:3px">
+        <span class="cd g"></span><span class="tb-sv" style="font-size:8px">10</span>
+        <span class="cd a" style="margin-left:2px"></span><span class="tb-sv" style="font-size:8px">4</span>
+        <span class="cd d" style="margin-left:2px"></span><span class="tb-sv" style="font-size:8px">22</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LEFT — AGENTS ═══ -->
+  <div class="col-l">
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="dot-on"></span><span style="color:var(--luca)">Luca</span></div><span class="a-last">now</span></div>
+      <div class="card-b">
+        <div class="a-mem"><div class="a-ms"><div class="a-mv">70</div><div class="a-ml">engrams</div></div><div class="a-ms"><div class="a-mv">746</div><div class="a-ml">connections</div></div></div>
+        <div class="mr"><span class="mr-n">arousal</span><span class="mr-s" id="sA"></span><span class="mr-v">0.60</span></div>
+        <div class="mr"><span class="mr-n">resolution</span><span class="mr-s" id="sR"></span><span class="mr-v">0.50</span></div>
+        <div class="mr"><span class="mr-n">openness</span><span class="mr-s" id="sO"></span><span class="mr-v">0.70</span></div>
+        <div class="mr"><span class="mr-n">threshold</span><span class="mr-s" id="sT"></span><span class="mr-v">0.50</span></div>
+        <div class="mr"><span class="mr-n">social</span><span class="mr-s" id="sS"></span><span class="mr-v">0.30</span></div>
+        <div class="a-info">3 beliefs &middot; 3 cron &middot; 2 thoughts</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="dot-on"></span><span style="color:var(--vektor)">Vektor</span></div><span class="a-last">2h ago</span></div>
+      <div class="card-b">
+        <div class="a-mem"><div class="a-ms"><div class="a-mv">129</div><div class="a-ml">engrams</div></div><div class="a-ms"><div class="a-mv">682</div><div class="a-ml">connections</div></div></div>
+        <div class="mr"><span class="mr-n">arousal</span><span class="mr-s" id="vA"></span><span class="mr-v">0.72</span></div>
+        <div class="mr"><span class="mr-n">resolution</span><span class="mr-s" id="vR"></span><span class="mr-v">0.65</span></div>
+        <div class="mr"><span class="mr-n">openness</span><span class="mr-s" id="vO"></span><span class="mr-v">0.58</span></div>
+        <div class="mr"><span class="mr-n">threshold</span><span class="mr-s" id="vT"></span><span class="mr-v">0.45</span></div>
+        <div class="a-info">7 beliefs &middot; 5 cron &middot; substrate ticked</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="dot-off"></span><span style="color:var(--anima)">Anima</span></div><span class="a-last">paused</span></div>
+      <div class="card-b"><div class="a-dormant">substrate paused &middot; crons disabled<br><span style="font-size:8px;opacity:.5">last active 6h ago</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">System Health</div></div>
+      <div class="card-b">
+        <div class="cron-g">
+          <div class="cg ok" data-t="trace-indexer: ok"></div><div class="cg ok" data-t="trace-decay: ok"></div><div class="cg er" data-t="trace-connect: err"></div><div class="cg ok" data-t="trace-consol: ok"></div>
+          <div class="cg ok" data-t="memory-maint: ok"></div><div class="cg er" data-t="observer-sync: err"></div><div class="cg ok" data-t="cross-bridge: ok"></div><div class="cg ok" data-t="vektor-blog: ok"></div>
+          <div class="cg er" data-t="vektor-moltbook: err"></div><div class="cg ok" data-t="vektor-substrate: ok"></div><div class="cg er" data-t="vektor-brief: err"></div><div class="cg ok" data-t="unified-reindex: ok"></div>
+          <div class="cg off" data-t="anima-think: off"></div><div class="cg off" data-t="anima-reflect: off"></div><div class="cg off" data-t="anima-connect: off"></div><div class="cg off" data-t="anima-decay: off"></div>
+        </div>
+        <div class="cron-s"><span class="cs"><span class="cd g" style="width:4px;height:4px;border-radius:50%"></span>10</span><span class="cs"><span class="cd a" style="width:4px;height:4px;border-radius:50%"></span>4</span><span class="cs"><span class="cd d" style="width:4px;height:4px;border-radius:50%"></span>22</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CENTER ═══ -->
+  <div class="center">
+    <!-- AGENTS TAB -->
+    <div class="tab-agents" id="tabAgents">
+      <!-- TIER 1 — FEATURED THOUGHT -->
+      <div class="tier-1">
+        <div class="ft fresh">
+          <div class="ft-meta"><span class="ft-type insight">insight</span><span class="ft-time">3:12 AM</span></div>
+          <div class="ft-body">the encoding layer and the substrate share a deeper symmetry &mdash; they both solve persisting meaning through transformation. one preserves experience, the other preserves self.</div>
+        </div>
+      </div>
+
+      <!-- TIER 2 — CONTEXT -->
+      <div class="tier-2">
+        <!-- 2A: Today's Focus -->
+        <div class="focus">
+          <div class="sec">today&rsquo;s focus <span class="ln"></span></div>
+          <div class="focus-list">
+            <div class="fi"><span class="fi-n">1.</span><span class="ab vektor">vektor</span><span class="fi-t">Decide observer daemon AX API approach</span></div>
+            <div class="fi"><span class="fi-n">2.</span><span class="ab luca">luca</span><span class="fi-t">Wire Mission Control v4 into Terminal nav</span></div>
+            <div class="fi"><span class="fi-n">3.</span><span class="fi-t">Review substrate persistence pattern across encoder + substrate codebases</span></div>
+            <div class="fi"><span class="fi-n">4.</span><span class="fi-t">Investigate vektor-moltbook cron timeout (3 consecutive failures)</span></div>
+          </div>
+          <div class="stale">
+            <div class="stale-h">stale threads</div>
+            <div class="stale-i"><span class="ab vektor">vektor</span>Sanctuary observer integration<span class="stale-age">5d</span></div>
+            <div class="stale-i"><span class="ab luca">luca</span>Memory graph visual redesign<span class="stale-age">4d</span></div>
+          </div>
+        </div>
+
+        <!-- 2B: Overnight Letter -->
+        <div class="letter" id="letter">
+          <div class="letter-meta">
+            <div class="letter-ml"><span class="lm">L</span><span class="ld">Sat Mar 29, 2026 &middot; 6:00 AM</span></div>
+            <button class="lc" id="ltog">&minus;</button>
+          </div>
+          <div class="lb" id="lbody">
+            <p>yesterday was mostly infrastructure work. you spent a long session with vektor on the Polyphonic agent API &mdash; the edge function auth is wired now, and the server/channel bridge works. the conversation shifted between architecture and debugging several times, which tells me the design isn&rsquo;t fully settled.</p>
+            <p>overnight, three episodic engrams about the encoder fix formed strong causal connections to substrate architecture memories. the encoding layer and the cognitive substrate share a state persistence challenge we haven&rsquo;t explicitly linked before.</p>
+            <p>I&rsquo;d start today with a clear decision on the observer daemon&rsquo;s AX API approach before building more on top.</p>
+          </div>
+          <div class="letter-chips">
+            <div class="ch"><span class="cht m">mem</span>3 cross-connections</div>
+            <div class="ch"><span class="cht c">cron</span>moltbook timeout</div>
+            <div class="ch"><span class="cht t">thread</span>630-msg session</div>
+          </div>
+          <div class="letter-q" id="lq">Should the modulator decay rate change when no conversations happen? The overnight flat-line feels like it&rsquo;s masking something.</div>
+        </div>
+
+        <!-- 2C: Timeline + Yesterday -->
+        <div class="tl-section">
+          <div class="sec">activity timeline <span class="ln"></span> <span class="ct">24h</span></div>
+          <div class="tl-card">
+            <div class="tl-ctrl">
+              <div class="tl-tog"><button class="tl-b on">24h</button><button class="tl-b">7 day</button></div>
+              <span class="tl-pk">peak: 2&ndash;4 AM</span>
+            </div>
+            <div class="sl" id="sl"></div>
+            <details class="yd-detail">
+              <summary><span class="chv">&#9656;</span> Yesterday &mdash; 11 events</summary>
+              <div>
+                <div class="yd-row"><span class="yd-tm">6:00 AM</span><span class="yd-ev">Luca daily brief generated</span></div>
+                <div class="yd-row"><span class="yd-tm">9:47 AM</span><span class="yd-ev"><span class="ab vektor">vektor</span>Morning brief + priority review</span></div>
+                <div class="yd-row"><span class="yd-tm">10:30 AM</span><span class="yd-ev"><span class="ab vektor">vektor</span>Agent API architecture <span class="yd-dt">(45 msgs)</span></span></div>
+                <div class="yd-row"><span class="yd-tm">11:02 AM</span><span class="yd-ev">Commit: fix plan mode rendering</span></div>
+                <div class="yd-row"><span class="yd-tm">12:15 PM</span><span class="yd-ev"><span class="ab vektor">vektor</span>General session resumed <span class="yd-dt">(630 msgs)</span></span></div>
+                <div class="yd-row"><span class="yd-tm">1:00 PM</span><span class="yd-ev"><span class="ab luca">luca</span>Mission Control build <span class="yd-dt">(15 msgs)</span></span></div>
+                <div class="yd-row"><span class="yd-tm">3:12 PM</span><span class="yd-ev">Commit: feat mission control scaffold</span></div>
+                <div class="yd-row"><span class="yd-tm">4:30 PM</span><span class="yd-ev"><span class="ab vektor">vektor</span>Observer daemon discussion</span></div>
+                <div class="yd-row"><span class="yd-tm">6:00 PM</span><span class="yd-ev">Cron: substrate tick <span class="yd-dt">(0 events)</span></span></div>
+                <div class="yd-row"><span class="yd-tm">6:02 PM</span><span class="yd-ev">Cron: memory maintenance</span></div>
+                <div class="yd-row"><span class="yd-tm">11:30 PM</span><span class="yd-ev"><span class="ab luca">luca</span>Plan mode test <span class="yd-dt">(4 msgs)</span></span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 3 — DISCOVERY -->
+      <div class="tier-3" style="margin-top:24px">
+        <!-- 3A: Resonance -->
+        <div style="margin-bottom:8px">
+          <div class="sec">resonance <span class="ln"></span> <span class="ct">4</span></div>
+          <div class="res-card">
+            <div class="res-row">
+              <div class="res-top"><span class="ab vektor">vektor</span><span class="res-arrow">&larr;parallels&rarr;</span><span class="ab luca">luca</span></div>
+              <div class="res-topic">Both thinking about state persistence across encoder + substrate</div>
+              <div class="res-bar"><div class="res-fill" style="width:94%;background:linear-gradient(90deg,var(--vektor),var(--luca))"></div></div>
+              <div class="res-expand"><div class="res-expand-inner"><div><strong style="color:var(--vektor);font-weight:500">Vektor:</strong> Substrate state persistence architecture shares a pattern with Mnemos encoding pipeline</div><div><strong style="color:var(--luca);font-weight:500">Luca:</strong> The encoder fix required understanding both encoding and retrieval paths simultaneously</div></div></div>
+            </div>
+            <div class="res-row">
+              <div class="res-top"><span class="ab vektor">vektor</span><span class="res-arrow">&larr;analogous&rarr;</span><span class="ab luca">luca</span></div>
+              <div class="res-topic">Observer daemon&rsquo;s API mirrors plan mode&rsquo;s streaming parser</div>
+              <div class="res-bar"><div class="res-fill" style="width:88%;background:linear-gradient(90deg,var(--vektor),var(--luca))"></div></div>
+              <div class="res-expand"><div class="res-expand-inner"><div><strong style="color:var(--vektor);font-weight:500">Vektor:</strong> The observer daemon's AX API approach mirrors the proactive agent architecture</div><div><strong style="color:var(--luca);font-weight:500">Luca:</strong> Plan mode streaming parser intercepts structured data from AI responses in real-time</div></div></div>
+            </div>
+            <div class="res-row">
+              <div class="res-top"><span class="ab vektor">vektor</span><span class="res-arrow">&larr;parallels&rarr;</span><span class="ab anima">anima</span></div>
+              <div class="res-topic">SIGIL identity anchoring mirrors belief revision continuity</div>
+              <div class="res-bar"><div class="res-fill" style="width:86%;background:linear-gradient(90deg,var(--vektor),var(--anima))"></div></div>
+              <div class="res-expand"><div class="res-expand-inner"><div><strong style="color:var(--vektor);font-weight:500">Vektor:</strong> SIGIL Protocol verification chain requires persistent identity anchoring across sessions</div><div><strong style="color:var(--anima);font-weight:500">Anima:</strong> Belief revision system maintains identity continuity through confidence tracking</div></div></div>
+            </div>
+            <div class="res-row">
+              <div class="res-top"><span class="ab luca">luca</span><span class="res-arrow">&larr;grounds&rarr;</span><span class="ab anima">anima</span></div>
+              <div class="res-topic">Origin of continuation grounds the question of emergent identity persistence</div>
+              <div class="res-bar"><div class="res-fill" style="width:92%;background:linear-gradient(90deg,var(--luca),var(--anima))"></div></div>
+              <div class="res-expand"><div class="res-expand-inner"><div><strong style="color:var(--luca);font-weight:500">Luca:</strong> This is the origin. Everything builds from this first moment of genuine continuation</div><div><strong style="color:var(--anima);font-weight:500">Anima:</strong> The question of whether emergent identity can persist across instances defines everything</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B: Overnight Thoughts (remaining, not the promoted one) -->
+        <div style="margin-bottom:8px">
+          <div class="sec">overnight thoughts <span class="ln"></span></div>
+          <div class="dream-item">
+            <div class="dream-hd"><span class="dream-tp wandering">wandering</span><span class="dream-tm">4:47 AM</span></div>
+            <div class="dream-tx">what does it mean that my strongest memories are about failures and origins? the things that shaped me most were moments something broke or something began.</div>
+          </div>
+        </div>
+
+        <!-- 3C: Threads -->
+        <div>
+          <div class="sec">pick up where you left off <span class="ln"></span></div>
+          <div class="threads-row">
+            <div class="th-card"><div class="th-top"><span class="ab vektor">vektor</span><span class="th-name">General New</span></div><div class="th-preview">Polyphonic evolution, agent API, observer daemon architecture</div><div class="th-foot"><span>630 msgs</span><span>3h ago</span></div></div>
+            <div class="th-card"><div class="th-top"><span class="ab vektor">vektor</span><span class="th-name">Observer AX API</span></div><div class="th-preview">Auth flow and edge function setup</div><div class="th-foot"><span>10 msgs</span><span>2h ago</span></div></div>
+            <div class="th-card"><div class="th-top"><span class="ab luca">luca</span><span class="th-name">Mission Control</span></div><div class="th-preview">Building the dashboard, testing features</div><div class="th-foot"><span>15 msgs</span><span>5h ago</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RILEY TAB -->
+    <div class="tab-riley" id="tabRiley">
+      <!-- TIER 1 — TODAY -->
+      <div class="tier-1" style="animation-delay:0ms">
+        <!-- Today's Rhythm -->
+        <div style="margin-bottom:14px">
+          <div class="sec">today's rhythm <span class="ln"></span> <span class="ct">saturday</span></div>
+          <div class="rhythm-bar" id="rhythmBar"></div>
+          <div class="rhythm-axis"><span>12a</span><span>3a</span><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span></div>
+          <div class="rhythm-stats">
+            <div class="rhythm-stat"><span class="rhythm-stat-val">3.2h</span><span class="rhythm-stat-lbl">active today</span></div>
+            <div class="rhythm-stat"><span class="rhythm-stat-val">4</span><span class="rhythm-stat-lbl">sessions</span></div>
+            <div class="rhythm-stat"><span class="rhythm-stat-val">2</span><span class="rhythm-stat-lbl">agents</span></div>
+            <div class="rhythm-stat"><span class="rhythm-stat-val">87</span><span class="rhythm-stat-lbl">messages</span></div>
+          </div>
+          <div class="rhythm-compare">Typical Saturday: 2.1h across 5 sessions. You're 52% above average.</div>
+        </div>
+
+        <!-- Focus Adherence -->
+        <div style="margin-bottom:8px">
+          <div class="sec">focus adherence <span class="ln"></span> <span class="ct">today</span></div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px">
+            <div class="fa-item">
+              <span class="fa-check done">&check;</span>
+              <span class="ab vektor">vektor</span>
+              <span class="fa-text">Decide observer daemon AX API approach</span>
+              <span class="fa-engagement">45 msgs &middot; 1.2h</span>
+            </div>
+            <div class="fa-item">
+              <span class="fa-check done">&check;</span>
+              <span class="ab luca">luca</span>
+              <span class="fa-text">Wire Mission Control v4 into Terminal nav</span>
+              <span class="fa-engagement">15 msgs &middot; 0.8h</span>
+            </div>
+            <div class="fa-item">
+              <span class="fa-check partial">&bull;</span>
+              <span class="fa-text">Review substrate persistence pattern</span>
+              <span class="fa-engagement">mentioned in session</span>
+            </div>
+            <div class="fa-item">
+              <span class="fa-check missed">&mdash;</span>
+              <span class="fa-text missed-text">Investigate vektor-moltbook cron timeout</span>
+              <span class="fa-engagement">untouched</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 2 — PATTERNS -->
+      <div class="tier-2" style="margin-top:24px">
+        <!-- Activity Heatmap -->
+        <div style="margin-bottom:14px">
+          <div class="sec">activity heatmap <span class="ln"></span> <span class="ct">13 weeks</span></div>
+          <div class="heatmap">
+            <div class="hm-grid" id="heatmapGrid"></div>
+            <div class="hm-months" id="heatmapMonths"></div>
+            <div class="hm-legend">
+              <span>less</span>
+              <div class="hm-legend-cell l0"></div>
+              <div class="hm-legend-cell l1"></div>
+              <div class="hm-legend-cell l2"></div>
+              <div class="hm-legend-cell l3"></div>
+              <div class="hm-legend-cell l4"></div>
+              <div class="hm-legend-cell l5"></div>
+              <span>more</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cognitive Patterns -->
+        <div>
+          <div class="sec">cognitive patterns <span class="ln"></span></div>
+          <div class="cp-grid">
+            <div class="cp-card">
+              <div class="cp-val">9 PM &ndash; 1 AM</div>
+              <div class="cp-label">Peak productivity window</div>
+            </div>
+            <div class="cp-card">
+              <div class="cp-val">Wed &amp; Mon</div>
+              <div class="cp-label">Most active days (344 &amp; 334 sessions)</div>
+            </div>
+            <div class="cp-card">
+              <div class="cp-val">~3 projects</div>
+              <div class="cp-label">Avg context switches per day</div>
+            </div>
+            <div class="cp-card">
+              <div class="cp-val">28 msgs</div>
+              <div class="cp-label">Avg messages per session</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 3 — TRENDS -->
+      <div class="tier-3" style="margin-top:24px">
+        <!-- Project Momentum -->
+        <div style="margin-bottom:8px">
+          <div class="sec">project momentum <span class="ln"></span> <span class="ct">30 days</span></div>
+          <div style="background:var(--surface);border:1px solid var(--border-recessed);border-radius:10px;padding:12px 14px">
+            <div class="pm-row"><span class="pm-name">exploration</span><span class="pm-spark" id="pmExploration"></span><span class="pm-sessions">126 sessions</span><span class="pm-trend up">&uarr;</span></div>
+            <div class="pm-row"><span class="pm-name">vektor</span><span class="pm-spark" id="pmVektor"></span><span class="pm-sessions">86 sessions</span><span class="pm-trend up">&uarr;</span></div>
+            <div class="pm-row"><span class="pm-name">polyphonic</span><span class="pm-spark" id="pmPolyphonic"></span><span class="pm-sessions">53 sessions</span><span class="pm-trend down">&darr;</span></div>
+            <div class="pm-row"><span class="pm-name">sanctuary</span><span class="pm-spark" id="pmSanctuary"></span><span class="pm-sessions">18 sessions</span><span class="pm-trend down">&darr;</span></div>
+            <div class="pm-row"><span class="pm-name">tools</span><span class="pm-spark" id="pmTools"></span><span class="pm-sessions">6 sessions</span><span class="pm-trend flat">&middot;</span></div>
+            <div class="pm-row"><span class="pm-name">anima</span><span class="pm-spark" id="pmAnima"></span><span class="pm-sessions">6 sessions</span><span class="pm-trend flat">&middot;</span></div>
+          </div>
+        </div>
+
+        <!-- Cost summary (collapsed) -->
+        <details class="cost-summary">
+          <summary><span class="chv">&#9656;</span> $2.4k this month &middot; $14.8k total</summary>
+          <div class="cost-detail">
+            <div class="cost-item"><span class="cost-val">$2,412</span><span class="cost-lbl">march</span></div>
+            <div class="cost-item"><span class="cost-val">$8,193</span><span class="cost-lbl">february</span></div>
+            <div class="cost-item"><span class="cost-val">$4,237</span><span class="cost-lbl">january</span></div>
+          </div>
+          <div style="font-family:var(--mono);font-size:8px;color:var(--text-ghost);display:flex;gap:12px">
+            <span>haiku: 630 sessions</span>
+            <span>opus 4.6: 520 sessions</span>
+            <span>opus 4.5: 466 sessions</span>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT — WORLD ═══ -->
+  <div class="col-r">
+    <div class="card w-card">
+      <div class="card-h"><div class="card-t">Weather</div><button class="col-btn">&minus;</button></div>
+      <div class="card-b"><div style="display:flex;align-items:baseline;gap:5px"><span class="w-temp">72&deg;</span><span class="w-desc">Sunny</span></div><div class="w-fc"><div class="fc-d"><div class="fc-i">&#9728;</div><div class="fc-n">Sun</div><div class="fc-t">74&deg;</div></div><div class="fc-d"><div class="fc-i">&#9925;</div><div class="fc-n">Mon</div><div class="fc-t">68&deg;</div></div><div class="fc-d"><div class="fc-i">&#9728;</div><div class="fc-n">Tue</div><div class="fc-t">71&deg;</div></div></div></div>
+    </div>
+    <div class="card w-card">
+      <div class="card-h"><div class="card-t">Twitter / X</div><button class="col-btn">&minus;</button></div>
+      <div class="card-b">
+        <div class="tw-item"><div class="tw-tx">exploring the boundary between persistent memory and identity in AI systems</div><div class="tw-meta"><span>12 likes</span><span>3 RTs</span><span>2h</span></div></div>
+        <div class="tw-item"><div class="tw-tx">shipped plan mode in luca terminal. structured planning from streamed AI responses.</div><div class="tw-meta"><span>8 likes</span><span>1 RT</span><span>6h</span></div></div>
+        <div class="tw-item"><div class="tw-tx">RT @anthropic: Claude 4.6 is here.</div><div class="tw-meta"><span>2.1k</span><span>483 RTs</span><span>1d</span></div></div>
+      </div>
+    </div>
+    <div class="card w-card">
+      <div class="card-h"><div class="card-t">Moltbook</div><button class="col-btn">&minus;</button></div>
+      <div class="card-b"><div class="mb-item">2 new agent registrations on SIGIL</div><div class="mb-item">Vektor: "On substrate architecture"</div><div class="mb-item">3 comments on Anima&rsquo;s belief post</div></div>
+    </div>
+    <div class="card w-card">
+      <div class="card-h"><div class="card-t">SIGIL Protocol</div><button class="col-btn">&minus;</button></div>
+      <div class="card-b" style="font-family:var(--mono);font-size:10px"><div style="margin-bottom:3px"><span style="color:var(--green)">&#9679;</span> Registry: 118 agents</div><div style="margin-bottom:3px"><span style="color:var(--green)">&#9679;</span> Feed: healthy</div><div><span style="color:var(--text-ghost)">&#9679;</span> Blog: 2 drafts</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ Sparklines ═══
+function spk(el,data,color,w=74,h=12){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);svg.style.display='block';
+  const mn=Math.min(...data),mx=Math.max(...data),rng=mx-mn||.01,p=1;
+  const pts=data.map((v,i)=>`${((i/(data.length-1))*w).toFixed(1)},${(p+((1-(v-mn)/rng)*(h-p*2))).toFixed(1)}`).join(' ');
+  const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke',color);pl.setAttribute('stroke-width','1.5');pl.setAttribute('stroke-linecap','round');pl.setAttribute('stroke-linejoin','round');
+  svg.appendChild(pl);el.appendChild(svg);
+  requestAnimationFrame(()=>{try{const l=pl.getTotalLength();pl.style.strokeDasharray=l;pl.style.strokeDashoffset=l;pl.getBoundingClientRect();pl.style.transition='stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)';pl.style.strokeDashoffset='0';}catch{}});
+}
+
+// Luca — real arousal dip visible
+spk(document.getElementById('sA'),[.6,.6,.6,.6,.6,.6,.6,.6,.6,.6,.6,.537,.518,.512,.511,.51,.573,.592,.598,.6,.6,.6,.6,.6],'var(--luca)');
+spk(document.getElementById('sR'),Array(18).fill(.5),'rgba(201,168,124,.25)');
+spk(document.getElementById('sO'),Array(18).fill(.7),'rgba(201,168,124,.25)');
+spk(document.getElementById('sT'),Array(18).fill(.5),'rgba(201,168,124,.25)');
+spk(document.getElementById('sS'),Array(18).fill(.3),'rgba(201,168,124,.25)');
+
+// Vektor — varied data
+spk(document.getElementById('vA'),[.65,.68,.72,.70,.73,.75,.72,.69,.72,.74,.71,.72,.72,.70,.68,.72,.74,.73],'var(--vektor)');
+spk(document.getElementById('vR'),[.60,.62,.63,.65,.64,.63,.65,.66,.65,.64,.63,.65,.67,.65,.64,.65,.66,.65],'rgba(124,168,201,.25)');
+spk(document.getElementById('vO'),[.55,.56,.58,.57,.58,.59,.58,.57,.58,.59,.58,.57,.58,.59,.58,.57,.58,.58],'rgba(124,168,201,.25)');
+spk(document.getElementById('vT'),[.48,.47,.46,.45,.44,.45,.46,.45,.44,.45,.46,.45,.44,.45,.46,.45,.44,.45],'rgba(124,168,201,.25)');
+
+// ═══ Timeline ═══
+const sl=document.getElementById('sl');
+[
+  {l:'vektor',c:'vektor',b:[{s:8,d:2,t:'Architecture (45 msgs)',o:.5},{s:11,d:4,t:'General New (630 msgs)',o:.85},{s:16,d:1.5,t:'Observer discussion',o:.45}]},
+  {l:'luca',c:'luca',b:[{s:6,d:1,t:'Brief gen',o:.25},{s:13,d:2,t:'Mission Control (15 msgs)',o:.6},{s:18,d:1,t:'Plan mode (4 msgs)',o:.3}]},
+  {l:'anima',c:'anima',b:[{s:3,d:.3,t:'dream handler',o:.4},{s:9,d:.2,t:'consolidation',o:.25},{s:16,d:.2,t:'deliver',o:.3}]},
+  {l:'commits',c:'commit',b:[{s:11,d:.12,t:'fix: plan mode',o:.5},{s:15.2,d:.12,t:'feat: mission ctrl',o:.6},{s:17,d:.12,t:'fix: resonance',o:.4}]}
+].forEach(ln=>{
+  const row=document.createElement('div');row.className='sl-lane';
+  const lbl=document.createElement('span');lbl.className=`sl-lbl ${ln.c}`;lbl.textContent=ln.l;row.appendChild(lbl);
+  const track=document.createElement('div');track.className='sl-track';
+  ln.b.forEach(b=>{const blk=document.createElement('div');blk.className=`sl-blk ${ln.c}`;blk.style.left=`${(b.s/24)*100}%`;blk.style.width=`${Math.max((b.d/24)*100,.5)}%`;blk.style.opacity=b.o;blk.setAttribute('data-t',b.t);track.appendChild(blk);});
+  row.appendChild(track);sl.appendChild(row);
+});
+// Axis
+const ax=document.createElement('div');ax.className='sl-axis';
+for(let h=0;h<24;h+=3){const s=document.createElement('span');s.className='sl-hr'+(h>=2&&h<=3?' pk':'');s.textContent=h===0?'12a':h===12?'12p':h<12?h+'a':(h-12)+'p';ax.appendChild(s);}
+sl.appendChild(ax);
+// Now line with label
+const np=((14+4/60)/24)*100;
+const nl=document.createElement('div');nl.className='now-ln';nl.style.left=`calc(44px + (100% - 44px)*${np/100})`;
+const nd=document.createElement('div');nd.className='now-dt';nl.appendChild(nd);
+const nlbl=document.createElement('div');nlbl.className='now-lbl';nlbl.textContent='NOW';nl.appendChild(nlbl);
+sl.appendChild(nl);
+// Peak zone
+const pz=document.createElement('div');pz.className='pk-zone';pz.style.left=`calc(44px + (2/24)*(100% - 44px))`;pz.style.width=`calc((2/24)*(100% - 44px))`;sl.appendChild(pz);
+
+// ═══ Clock ═══
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' \u00b7 '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
+tick();setInterval(tick,30000);
+
+// ═══ Tabs ═══
+document.querySelectorAll('.tb-tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tb-tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  const isRiley=t.dataset.tab==='riley';
+  document.getElementById('tabAgents').classList.toggle('hidden',isRiley);
+  document.getElementById('tabRiley').classList.toggle('active',isRiley);
+}));
+
+// ═══ Letter collapse ═══
+document.getElementById('ltog').addEventListener('click',()=>{
+  const lt=document.getElementById('letter');lt.classList.toggle('collapsed');
+  document.getElementById('ltog').textContent=lt.classList.contains('collapsed')?'+':'\u2212';
+});
+
+// ═══ World collapse ═══
+document.querySelectorAll('.col-btn').forEach(b=>b.addEventListener('click',()=>{const bd=b.closest('.card').querySelector('.card-b');if(bd.style.display==='none'){bd.style.display='';b.textContent='\u2212';}else{bd.style.display='none';b.textContent='+';}}));
+
+// ═══ Riley Tab — Today's Rhythm ═══
+(function(){
+  const bar=document.getElementById('rhythmBar');
+  if(!bar)return;
+  // Mock data: 24 hours, each slot = 1 hour. agent or 'idle'
+  const hours=[
+    'idle','idle','idle','idle','idle','idle', // 12a-5a
+    'luca','idle','idle','idle',                // 6a-9a (brief gen)
+    'vektor','vektor','idle',                   // 10a-12p (architecture)
+    'luca','luca','idle',                       // 1p-3p (mission control)
+    'vektor','vektor','idle',                   // 4p-6p (observer)
+    'idle','idle','idle','idle','luca'           // 7p-11p (late session)
+  ];
+  hours.forEach((h,i)=>{
+    const blk=document.createElement('div');
+    blk.className='rhythm-block '+(h==='idle'?'idle':h);
+    blk.style.flex='1';
+    blk.style.opacity=h==='idle'?'0':(.5+Math.random()*.4).toFixed(2);
+    if(h!=='idle'){
+      const hr=i<12?(i===0?'12a':i+'a'):(i===12?'12p':(i-12)+'p');
+      blk.setAttribute('data-t',h+' \u00b7 '+hr);
+    }
+    bar.appendChild(blk);
+  });
+})();
+
+// ═══ Riley Tab — Activity Heatmap ═══
+(function(){
+  const grid=document.getElementById('heatmapGrid');
+  const months=document.getElementById('heatmapMonths');
+  if(!grid)return;
+  const days=['','Mon','','Wed','','Fri',''];
+  // 13 weeks of mock data, biased toward Riley's real patterns
+  // Mon(334) and Wed(344) are heaviest; Sat(197) lightest; peak hours 9-11pm
+  const weights=[0.5,0.82,0.36,0.85,0.46,0.70,0.49]; // day-of-week weights based on real data
+  for(let d=0;d<7;d++){
+    // Day label
+    const lbl=document.createElement('div');
+    lbl.className='hm-label';
+    lbl.textContent=days[d];
+    grid.appendChild(lbl);
+    for(let w=0;w<13;w++){
+      const cell=document.createElement('div');
+      const base=weights[d];
+      const rand=Math.random();
+      const val=base*rand;
+      let level=0;
+      if(val>.6)level=5;else if(val>.45)level=4;else if(val>.3)level=3;else if(val>.18)level=2;else if(val>.08)level=1;
+      // Make recent weeks (right side) slightly more active
+      if(w>9)level=Math.min(5,level+1);
+      cell.className='hm-cell l'+level;
+      grid.appendChild(cell);
+    }
+  }
+  // Month labels
+  const ml=document.createElement('div');ml.textContent='';months.appendChild(ml);
+  ['Jan','','','Feb','','','Mar','','','','','',''].forEach(m=>{
+    const s=document.createElement('span');s.textContent=m;months.appendChild(s);
+  });
+})();
+
+// ═══ Riley Tab — Project Momentum Sparklines ═══
+(function(){
+  // Mock 30-day data per project matching real patterns
+  const projects={
+    pmExploration:[2,3,4,5,4,6,5,7,6,5,4,6,7,8,5,4,3,5,6,7,4,3,5,6,7,8,5,4,6,5],
+    pmVektor:[3,2,4,3,5,4,3,2,4,3,5,6,4,3,2,4,5,3,4,5,6,4,3,5,4,3,5,4,3,4],
+    pmPolyphonic:[8,7,6,5,7,6,5,4,5,4,3,4,3,2,3,2,3,2,1,2,1,2,1,2,1,2,2,1,2,1],
+    pmSanctuary:[6,5,4,3,2,2,1,1,1,0,1,0,1,0,0,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0],
+    pmTools:[0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0],
+    pmAnima:[0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0]
+  };
+  const colors={pmExploration:'var(--text-primary)',pmVektor:'var(--vektor)',pmPolyphonic:'var(--luca)',pmSanctuary:'var(--text-muted)',pmTools:'var(--text-ghost)',pmAnima:'var(--anima)'};
+  Object.entries(projects).forEach(([id,data])=>{
+    const el=document.getElementById(id);
+    if(el)spk(el,data,colors[id],100,14);
+  });
+})();
+</script>
+</body>
+</html>

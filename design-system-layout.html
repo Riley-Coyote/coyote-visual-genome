@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en" data-density="comfortable">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — Layout &amp; Density</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-overlay:    #202020;
+  --bg-inset:      #111111;
+  --bg-glass:      rgba(20, 20, 20, 0.85);
+
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --text-invisible: rgba(255, 255, 255, 0.07);
+
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-2xl:  29px;
+  --type-3xl:  35px;
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-normal:   400;
+  --weight-medium:   450;
+  --weight-semibold: 540;
+  --weight-bold:     620;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --dur-micro:   120ms;
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --dur-settle:  320ms;
+  --dur-slow:    500ms;
+  --dur-breath:  3000ms;
+
+  --border:        rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.20);
+
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255, 255, 255, 0.16);
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+  --state-disabled-opacity: 0.35;
+
+  /* Fluid type overrides for responsive scaling */
+  --type-lg-fluid:  clamp(18px, 1.2vw + 14px, 20px);
+  --type-xl-fluid:  clamp(20px, 1.5vw + 16px, 24px);
+  --type-2xl-fluid: clamp(24px, 2vw + 18px, 29px);
+  --type-3xl-fluid: clamp(28px, 2.5vw + 20px, 35px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DENSITY VARIANTS
+   ═══════════════════════════════════════════════════════════════════ */
+
+[data-density="comfortable"] {
+  --density-padding: var(--space-5);
+  --density-gap: var(--space-4);
+  --density-text: var(--type-base);
+  --density-label: var(--type-xs);
+  --density-radius: var(--radius-md);
+}
+
+[data-density="compact"] {
+  --density-padding: var(--space-3);
+  --density-gap: var(--space-2);
+  --density-text: var(--type-sm);
+  --density-label: 9px;
+  --density-radius: var(--radius-sm);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════════════ */
+
+html {
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  font-weight: var(--weight-normal);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ARTICLE LAYOUT (This page)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.page-article {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-20) var(--space-10);
+}
+
+@media (max-width: 768px) {
+  .page-article {
+    padding: var(--space-12) var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .page-article {
+    padding: var(--space-8) var(--space-3);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PAGE HEADER
+   ═══════════════════════════════════════════════════════════════════ */
+
+.page-header {
+  margin-bottom: var(--space-16);
+}
+
+.page-number {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-4);
+}
+
+.page-title {
+  font-family: var(--font-sans);
+  font-size: var(--type-3xl-fluid);
+  font-weight: var(--weight-thin);
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-4);
+}
+
+.page-subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--type-md);
+  font-weight: var(--weight-normal);
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CHAPTERS & SECTIONS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.chapter {
+  margin-bottom: var(--space-16);
+}
+
+.chapter-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-2);
+}
+
+.chapter-title {
+  font-family: var(--font-sans);
+  font-size: var(--type-xl-fluid);
+  font-weight: var(--weight-light);
+  color: var(--text-primary);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-6);
+}
+
+.section {
+  margin-bottom: var(--space-12);
+}
+
+.section-title {
+  font-family: var(--font-sans);
+  font-size: var(--type-lg-fluid);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: var(--space-4);
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: var(--space-6);
+  max-width: 640px;
+}
+
+.prose {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 640px;
+}
+
+.prose p {
+  margin-bottom: var(--space-4);
+}
+
+.prose strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  background: var(--bg-inset);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+
+.prose ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.prose ul li {
+  padding-left: var(--space-5);
+  position: relative;
+}
+
+.prose ul li::before {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  top: 10px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--text-ghost);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SPECIMEN CONTAINERS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.specimen {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  transition: border-color var(--dur-normal) var(--ease-out);
+}
+
+.specimen:hover {
+  border-color: var(--state-hover-border);
+}
+
+.specimen-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-4);
+}
+
+.specimen-inner {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONTEXT TABLE
+   ═══════════════════════════════════════════════════════════════════ */
+
+.context-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-6);
+}
+
+.context-table th {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.context-table td {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.context-table td:first-child {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.context-table td code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-tertiary);
+  background: var(--bg-inset);
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DENSITY TOGGLE
+   ═══════════════════════════════════════════════════════════════════ */
+
+.density-toggle {
+  position: fixed;
+  top: var(--space-5);
+  right: var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  z-index: 100;
+  transition: all var(--dur-normal) var(--ease-out);
+  user-select: none;
+}
+
+.density-toggle:hover {
+  border-color: var(--state-hover-border);
+  background: var(--bg-elevated);
+}
+
+.density-toggle:active {
+  transform: scale(var(--state-active-scale));
+}
+
+.density-toggle-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+
+.density-toggle-value {
+  font-family: var(--font-sans);
+  font-size: var(--type-sm);
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.density-toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--text-tertiary);
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+[data-density="compact"] .density-toggle-dot {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green-soft);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ARTICLE CONTEXT SPECIMEN — META
+   ═══════════════════════════════════════════════════════════════════ */
+
+.article-meta-specimen {
+  position: relative;
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  min-height: 180px;
+}
+
+.meta-wireframe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.meta-block {
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px dashed var(--border);
+}
+
+.meta-block--title {
+  height: 20px;
+  width: 60%;
+}
+
+.meta-block--subtitle {
+  height: 12px;
+  width: 45%;
+}
+
+.meta-block--body {
+  height: 8px;
+  width: 100%;
+}
+
+.meta-block--body.short {
+  width: 80%;
+}
+
+.meta-dims {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANEL CONTEXT SPECIMEN
+   ═══════════════════════════════════════════════════════════════════ */
+
+.panel-specimen-wrap {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+@media (max-width: 600px) {
+  .panel-specimen-wrap {
+    flex-direction: column;
+  }
+}
+
+.panel-demo {
+  width: 300px;
+  min-width: 260px;
+  max-width: 340px;
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .panel-demo {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.panel-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--density-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-gap);
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.panel-card-title {
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.panel-card-meta {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.panel-card-body {
+  font-size: var(--density-text);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.panel-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chat-bubble {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--density-text);
+  color: var(--text-secondary);
+  max-width: 85%;
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.chat-bubble.sent {
+  align-self: flex-end;
+  background: var(--bg-elevated);
+}
+
+.panel-input {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  color: var(--text-tertiary);
+  outline: none;
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.panel-desc {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DASHBOARD CONTEXT SPECIMEN
+   ═══════════════════════════════════════════════════════════════════ */
+
+.dashboard-demo {
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.grid {
+  display: grid;
+  gap: var(--density-gap);
+  transition: gap var(--dur-normal) var(--ease-out);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-auto {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+@media (max-width: 768px) {
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--density-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-gap);
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.dash-card:hover {
+  border-color: var(--state-hover-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.dash-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dash-card-title {
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.dash-card-badge {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  background: var(--bg-inset);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.dash-card-value {
+  font-family: var(--font-sans);
+  font-size: var(--type-2xl-fluid);
+  font-weight: var(--weight-light);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.dash-card-sub {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.dash-bar-track {
+  height: 4px;
+  background: var(--bg-inset);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.dash-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--text-tertiary);
+  transition: width var(--dur-slow) var(--ease-premium);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CANVAS CONTEXT SPECIMEN
+   ═══════════════════════════════════════════════════════════════════ */
+
+.canvas-demo {
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+}
+
+.canvas-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--text-invisible) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.canvas-node {
+  position: absolute;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--density-padding);
+  min-width: 100px;
+  z-index: 2;
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.canvas-node:hover {
+  border-color: var(--state-hover-border);
+  box-shadow: var(--shadow-md);
+  z-index: 3;
+}
+
+.canvas-node-title {
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.canvas-node-type {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.canvas-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DENSITY COMPARISON
+   ═══════════════════════════════════════════════════════════════════ */
+
+.density-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 600px) {
+  .density-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+.density-pane {
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.density-pane-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FLUID TYPOGRAPHY DEMO
+   ═══════════════════════════════════════════════════════════════════ */
+
+.fluid-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fluid-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.fluid-sample {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  font-weight: var(--weight-light);
+  white-space: nowrap;
+}
+
+.fluid-token {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-ghost);
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONTAINER QUERY DEMO
+   ═══════════════════════════════════════════════════════════════════ */
+
+.cq-playground {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cq-slider-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cq-slider-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.cq-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--bg-inset);
+  border-radius: var(--radius-full);
+  outline: none;
+}
+
+.cq-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.cq-slider::-webkit-slider-thumb:hover {
+  background: var(--text-primary);
+}
+
+.cq-slider-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-tertiary);
+  min-width: 48px;
+  text-align: right;
+}
+
+.cq-container {
+  container-type: inline-size;
+  container-name: card-container;
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  overflow: hidden;
+  transition: width var(--dur-normal) var(--ease-out);
+}
+
+.cq-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--density-padding);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--density-gap);
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+@container card-container (min-width: 420px) {
+  .cq-card {
+    grid-template-columns: 120px 1fr;
+    align-items: start;
+  }
+}
+
+@container card-container (min-width: 600px) {
+  .cq-card {
+    grid-template-columns: 160px 1fr auto;
+    align-items: center;
+  }
+}
+
+.cq-card-thumb {
+  background: var(--bg-inset);
+  border-radius: var(--density-radius);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-radius var(--dur-normal) var(--ease-out);
+}
+
+.cq-card-thumb-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--text-invisible);
+}
+
+.cq-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cq-card-title {
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.cq-card-desc {
+  font-size: var(--density-text);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.cq-card-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.cq-card-btn {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.cq-card-btn:hover {
+  border-color: var(--state-hover-border);
+  color: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   GRID UTILITIES SPECIMEN
+   ═══════════════════════════════════════════════════════════════════ */
+
+.grid-specimen-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius);
+  padding: var(--density-padding);
+  text-align: center;
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.grid-specimen-card:hover {
+  border-color: var(--state-hover-border);
+}
+
+.grid-specimen-num {
+  font-family: var(--font-sans);
+  font-size: var(--type-2xl-fluid);
+  font-weight: var(--weight-thin);
+  color: var(--text-ghost);
+  margin-bottom: var(--space-1);
+}
+
+.grid-specimen-name {
+  font-family: var(--font-sans);
+  font-size: var(--density-text);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+.grid-specimen-desc {
+  font-family: var(--font-mono);
+  font-size: var(--density-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  transition: font-size var(--dur-normal) var(--ease-out);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SPACING VIS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.spacing-vis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.spacing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spacing-bar {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--text-invisible);
+  transition: background var(--dur-normal) var(--ease-out);
+}
+
+.spacing-row:hover .spacing-bar {
+  background: var(--text-ghost);
+}
+
+.spacing-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+.spacing-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  min-width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CODE BLOCK
+   ═══════════════════════════════════════════════════════════════════ */
+
+.code-block {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  overflow-x: auto;
+  margin-bottom: var(--space-4);
+}
+
+.code-block code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.code-block .kw { color: var(--text-tertiary); }
+.code-block .prop { color: var(--text-primary); }
+.code-block .val { color: var(--text-secondary); }
+.code-block .comment { color: var(--text-ghost); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   SEPARATOR
+   ═══════════════════════════════════════════════════════════════════ */
+
+.sep {
+  height: 1px;
+  background: var(--border);
+  margin: var(--space-10) 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BREAKPOINT INDICATORS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.breakpoint-bar {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.bp-chip {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-ghost);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  transition: all var(--dur-normal) var(--ease-out);
+}
+
+.bp-chip.active {
+  color: var(--text-primary);
+  border-color: var(--border);
+  background: var(--bg-raised);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     DENSITY TOGGLE (Fixed)
+     ═══════════════════════════════════════════════════════════════ -->
+<button class="density-toggle" id="densityToggle" aria-label="Toggle density mode">
+  <span class="density-toggle-dot"></span>
+  <span class="density-toggle-label">Density</span>
+  <span class="density-toggle-value" id="densityValue">Comfortable</span>
+</button>
+
+<div class="page-article">
+
+  <!-- ═════════════════════════════════════════════════════════════
+       PAGE HEADER
+       ═════════════════════════════════════════════════════════════ -->
+  <header class="page-header">
+    <div class="page-number">04 / Layout</div>
+    <h1 class="page-title">Layout &amp; Density</h1>
+    <p class="page-subtitle">
+      Four layout contexts, two density modes, fluid responsive strategy.
+    </p>
+  </header>
+
+
+  <!-- ═════════════════════════════════════════════════════════════
+       CHAPTER 1 — LAYOUT CONTEXTS
+       ═════════════════════════════════════════════════════════════ -->
+  <div class="chapter" id="layout-contexts">
+    <div class="chapter-label">01</div>
+    <h2 class="chapter-title">Layout Contexts</h2>
+
+    <div class="section-desc">
+      Every interface belongs to one of four layout contexts. Each defines its own
+      max-width, padding envelope, and use pattern. Components inherit density from
+      context — never from themselves.
+    </div>
+
+    <table class="context-table">
+      <thead>
+        <tr>
+          <th>Context</th>
+          <th>Max-width</th>
+          <th>Padding</th>
+          <th>Use case</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Article</td>
+          <td><code>860px</code></td>
+          <td><code>--space-20</code> top/bottom, <code>--space-10</code> sides</td>
+          <td>Long-form docs, reference pages</td>
+        </tr>
+        <tr>
+          <td>Panel</td>
+          <td><code>280–400px</code></td>
+          <td><code>--space-4</code></td>
+          <td>Side panels, tool palettes</td>
+        </tr>
+        <tr>
+          <td>Dashboard</td>
+          <td><code>100%</code></td>
+          <td><code>--space-6</code> gutter</td>
+          <td>Multi-card grid layouts</td>
+        </tr>
+        <tr>
+          <td>Canvas</td>
+          <td>None</td>
+          <td>None</td>
+          <td>Spatial UIs, node graphs</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Article Context ──────────────────────────────────────── -->
+    <div class="section">
+      <h3 class="section-title">Article Context</h3>
+      <p class="section-desc">
+        You are looking at the Article context right now. This page is the specimen:
+        860px max-width, generous vertical rhythm, text-optimized line lengths.
+      </p>
+      <div class="specimen">
+        <div class="specimen-label">Meta-specimen — this page layout</div>
+        <div class="article-meta-specimen">
+          <div class="meta-dims">860px max / space-20 pad</div>
+          <div class="meta-wireframe">
+            <div class="meta-block meta-block--title"></div>
+            <div class="meta-block meta-block--subtitle"></div>
+            <div style="height: var(--space-4);"></div>
+            <div class="meta-block meta-block--body"></div>
+            <div class="meta-block meta-block--body short"></div>
+            <div class="meta-block meta-block--body"></div>
+            <div class="meta-block meta-block--body short"></div>
+            <div style="height: var(--space-2);"></div>
+            <div class="meta-block meta-block--body"></div>
+            <div class="meta-block meta-block--body"></div>
+            <div class="meta-block meta-block--body short"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Panel Context ────────────────────────────────────────── -->
+    <div class="section">
+      <h3 class="section-title">Panel Context</h3>
+      <p class="section-desc">
+        Narrow column layouts for side panels and tool palettes. Compact cards, chat
+        messages, and inputs fit naturally at 280–400px.
+      </p>
+      <div class="specimen">
+        <div class="specimen-label">Panel — 300px narrow column</div>
+        <div class="panel-specimen-wrap">
+          <div class="panel-demo">
+            <div class="panel-card">
+              <div class="panel-card-meta">Status</div>
+              <div class="panel-card-title">Active Session</div>
+              <div class="panel-card-body">Connected for 14 minutes</div>
+            </div>
+            <div class="panel-chat">
+              <div class="chat-bubble">How do I adjust density?</div>
+              <div class="chat-bubble sent">Use the toggle in the top-right corner.</div>
+              <div class="chat-bubble">Thanks, that worked.</div>
+            </div>
+            <div class="panel-input" role="textbox" aria-label="Message input">Type a message...</div>
+          </div>
+          <div class="panel-desc prose">
+            <p>
+              The panel context constrains width to <strong>280–400px</strong> and uses
+              <code>--space-4</code> padding. Components within panels inherit density
+              tokens, so switching from comfortable to compact mode collapses spacing
+              without any component-level overrides.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Dashboard Context ────────────────────────────────────── -->
+    <div class="section">
+      <h3 class="section-title">Dashboard Context</h3>
+      <p class="section-desc">
+        Full-width responsive grid with a <code>--space-6</code> gutter. Columns collapse from
+        3 to 2 to 1 at breakpoints.
+      </p>
+      <div class="specimen">
+        <div class="specimen-label">Dashboard — 3-col responsive grid</div>
+        <div class="dashboard-demo">
+          <div class="grid grid-3" id="dashGrid">
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Sessions</span>
+                <span class="dash-card-badge">Live</span>
+              </div>
+              <div class="dash-card-value">1,847</div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 72%;"></div></div>
+              <div class="dash-card-sub">+12% from last week</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Latency</span>
+                <span class="dash-card-badge">P95</span>
+              </div>
+              <div class="dash-card-value">142ms</div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 38%;"></div></div>
+              <div class="dash-card-sub">Under 200ms target</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Uptime</span>
+                <span class="dash-card-badge">30d</span>
+              </div>
+              <div class="dash-card-value">99.97%</div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 99%;"></div></div>
+              <div class="dash-card-sub">3 incidents resolved</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Tokens</span>
+                <span class="dash-card-badge">Today</span>
+              </div>
+              <div class="dash-card-value">2.4M</div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 56%;"></div></div>
+              <div class="dash-card-sub">56% of daily quota</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Errors</span>
+                <span class="dash-card-badge">Rate</span>
+              </div>
+              <div class="dash-card-value">0.03%</div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 8%;"></div></div>
+              <div class="dash-card-sub">Well below threshold</div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Deploy</span>
+                <span class="dash-card-badge">Latest</span>
+              </div>
+              <div class="dash-card-value">v3.2.1</div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 100%;"></div></div>
+              <div class="dash-card-sub">Rolled out 4h ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Canvas Context ───────────────────────────────────────── -->
+    <div class="section">
+      <h3 class="section-title">Canvas Context</h3>
+      <p class="section-desc">
+        Infinite spatial layout with no max-width or padding constraints.
+        Positioned elements with SVG connections for node-graph UIs.
+      </p>
+      <div class="specimen">
+        <div class="specimen-label">Canvas — positioned nodes with SVG connections</div>
+        <div class="canvas-demo" id="canvasDemo">
+          <div class="canvas-bg"></div>
+          <svg class="canvas-svg" id="canvasSvg" width="100%" height="100%">
+            <line id="line1" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <line id="line2" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <line id="line3" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+          </svg>
+          <div class="canvas-node" id="node1" style="left: 40px; top: 40px;">
+            <div class="canvas-node-title">Input</div>
+            <div class="canvas-node-type">Source</div>
+          </div>
+          <div class="canvas-node" id="node2" style="left: 240px; top: 100px;">
+            <div class="canvas-node-title">Transform</div>
+            <div class="canvas-node-type">Process</div>
+          </div>
+          <div class="canvas-node" id="node3" style="left: 200px; top: 220px;">
+            <div class="canvas-node-title">Validate</div>
+            <div class="canvas-node-type">Guard</div>
+          </div>
+          <div class="canvas-node" id="node4" style="left: 460px; top: 140px;">
+            <div class="canvas-node-title">Output</div>
+            <div class="canvas-node-type">Sink</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+
+  <!-- ═════════════════════════════════════════════════════════════
+       CHAPTER 2 — DENSITY VARIANTS
+       ═════════════════════════════════════════════════════════════ -->
+  <div class="chapter" id="density-variants">
+    <div class="chapter-label">02</div>
+    <h2 class="chapter-title">Density Variants</h2>
+
+    <div class="section-desc">
+      Two density modes control spacing, text size, and radius globally via the
+      <code>data-density</code> attribute on the root element. Components use
+      <code>--density-*</code> tokens and adapt automatically.
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Token Definitions</h3>
+      <div class="code-block"><code><span class="comment">/* Comfortable — default, spacious */</span>
+<span class="kw">[data-density="comfortable"]</span> {
+  <span class="prop">--density-padding</span>: <span class="val">var(--space-5)</span>;    <span class="comment">/* 20px */</span>
+  <span class="prop">--density-gap</span>:     <span class="val">var(--space-4)</span>;    <span class="comment">/* 16px */</span>
+  <span class="prop">--density-text</span>:    <span class="val">var(--type-base)</span>;  <span class="comment">/* 14px */</span>
+  <span class="prop">--density-label</span>:   <span class="val">var(--type-xs)</span>;    <span class="comment">/* 10px */</span>
+  <span class="prop">--density-radius</span>:  <span class="val">var(--radius-md)</span>;  <span class="comment">/* 10px */</span>
+}
+
+<span class="comment">/* Compact — tight, information-dense */</span>
+<span class="kw">[data-density="compact"]</span> {
+  <span class="prop">--density-padding</span>: <span class="val">var(--space-3)</span>;    <span class="comment">/* 12px */</span>
+  <span class="prop">--density-gap</span>:     <span class="val">var(--space-2)</span>;    <span class="comment">/*  8px */</span>
+  <span class="prop">--density-text</span>:    <span class="val">var(--type-sm)</span>;    <span class="comment">/* 12px */</span>
+  <span class="prop">--density-label</span>:   <span class="val">9px</span>;               <span class="comment">/*  9px */</span>
+  <span class="prop">--density-radius</span>:  <span class="val">var(--radius-sm)</span>;  <span class="comment">/*  6px */</span>
+}</code></div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Side-by-Side Comparison</h3>
+      <p class="section-desc">
+        The same card rendered at both densities. Notice how spacing, text size,
+        and border radius all shift together without any component-level overrides.
+      </p>
+      <div class="density-compare">
+        <div class="density-pane" data-density="comfortable">
+          <div class="density-pane-label">Comfortable</div>
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <span class="dash-card-title">Sessions</span>
+              <span class="dash-card-badge">Live</span>
+            </div>
+            <div class="dash-card-value">1,847</div>
+            <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 72%;"></div></div>
+            <div class="dash-card-sub">+12% from last week</div>
+          </div>
+        </div>
+        <div class="density-pane" data-density="compact">
+          <div class="density-pane-label">Compact</div>
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <span class="dash-card-title">Sessions</span>
+              <span class="dash-card-badge">Live</span>
+            </div>
+            <div class="dash-card-value">1,847</div>
+            <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 72%;"></div></div>
+            <div class="dash-card-sub">+12% from last week</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+
+  <!-- ═════════════════════════════════════════════════════════════
+       CHAPTER 3 — RESPONSIVE STRATEGY
+       ═════════════════════════════════════════════════════════════ -->
+  <div class="chapter" id="responsive-strategy">
+    <div class="chapter-label">03</div>
+    <h2 class="chapter-title">Responsive Strategy</h2>
+
+    <div class="section">
+      <h3 class="section-title">Breakpoints</h3>
+      <div class="breakpoint-bar" id="breakpointBar">
+        <span class="bp-chip" data-bp="480">480px Mobile</span>
+        <span class="bp-chip" data-bp="768">768px Tablet</span>
+        <span class="bp-chip" data-bp="1024">1024px Desktop</span>
+        <span class="bp-chip" data-bp="1280">1280px Wide</span>
+      </div>
+      <div class="prose">
+        <p>
+          Four breakpoints define the responsive tiers. The current viewport width
+          activates the appropriate chip above. Layout adjustments happen at these
+          boundaries while fluid typography scales smoothly between them.
+        </p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Fluid Typography</h3>
+      <p class="section-desc">
+        Sizes <code>--type-lg</code> through <code>--type-3xl</code> use <code>clamp()</code>
+        to scale fluidly between viewport bounds. Resize your browser to see them shift.
+      </p>
+      <div class="specimen">
+        <div class="specimen-label">Fluid type scale</div>
+        <div class="fluid-demo">
+          <div class="fluid-line">
+            <span class="fluid-token">--type-3xl</span>
+            <span class="fluid-sample" style="font-size: var(--type-3xl-fluid);">Layout systems</span>
+          </div>
+          <div class="fluid-line">
+            <span class="fluid-token">--type-2xl</span>
+            <span class="fluid-sample" style="font-size: var(--type-2xl-fluid);">Density variants</span>
+          </div>
+          <div class="fluid-line">
+            <span class="fluid-token">--type-xl</span>
+            <span class="fluid-sample" style="font-size: var(--type-xl-fluid);">Responsive grids</span>
+          </div>
+          <div class="fluid-line">
+            <span class="fluid-token">--type-lg</span>
+            <span class="fluid-sample" style="font-size: var(--type-lg-fluid);">Spacing composition</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Container Queries</h3>
+      <p class="section-desc">
+        Components can respond to their container width instead of the viewport.
+        Drag the slider to resize the container and watch the card re-layout.
+      </p>
+      <div class="specimen">
+        <div class="specimen-label">Container query — card re-layout</div>
+        <div class="cq-playground">
+          <div class="cq-slider-row">
+            <span class="cq-slider-label">Width</span>
+            <input type="range" class="cq-slider" id="cqSlider" min="240" max="760" value="760" />
+            <span class="cq-slider-value" id="cqSliderValue">760px</span>
+          </div>
+          <div class="cq-container" id="cqContainer" style="width: 100%;">
+            <div class="cq-card">
+              <div class="cq-card-thumb">
+                <div class="cq-card-thumb-icon"></div>
+              </div>
+              <div class="cq-card-body">
+                <div class="cq-card-title">Adaptive Card Component</div>
+                <div class="cq-card-desc">
+                  This card responds to its container width, not the viewport.
+                  At narrow widths it stacks vertically. At medium widths it shows
+                  a thumbnail beside the content. At wide widths it adds action buttons.
+                </div>
+              </div>
+              <div class="cq-card-actions">
+                <button class="cq-card-btn">View</button>
+                <button class="cq-card-btn">Edit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+
+  <!-- ═════════════════════════════════════════════════════════════
+       CHAPTER 4 — GRID UTILITIES
+       ═════════════════════════════════════════════════════════════ -->
+  <div class="chapter" id="grid-utilities">
+    <div class="chapter-label">04</div>
+    <h2 class="chapter-title">Grid Utilities</h2>
+
+    <div class="section-desc">
+      A minimal grid system for the Dashboard context. Four classes compose with
+      density tokens for gap sizing.
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Definitions</h3>
+      <div class="code-block"><code><span class="kw">.grid</span>     { <span class="prop">display</span>: <span class="val">grid</span>; <span class="prop">gap</span>: <span class="val">var(--density-gap)</span>; }
+<span class="kw">.grid-2</span>   { <span class="prop">grid-template-columns</span>: <span class="val">repeat(2, 1fr)</span>; }
+<span class="kw">.grid-3</span>   { <span class="prop">grid-template-columns</span>: <span class="val">repeat(3, 1fr)</span>; }
+<span class="kw">.grid-auto</span> { <span class="prop">grid-template-columns</span>: <span class="val">repeat(auto-fill, minmax(240px, 1fr))</span>; }</code></div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">.grid-2</h3>
+      <div class="specimen">
+        <div class="specimen-label">2-column grid</div>
+        <div class="grid grid-2">
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">01</div>
+            <div class="grid-specimen-name">Alpha</div>
+            <div class="grid-specimen-desc">First column</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">02</div>
+            <div class="grid-specimen-name">Beta</div>
+            <div class="grid-specimen-desc">Second column</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">.grid-3</h3>
+      <div class="specimen">
+        <div class="specimen-label">3-column grid (collapses at breakpoints)</div>
+        <div class="grid grid-3">
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">01</div>
+            <div class="grid-specimen-name">Alpha</div>
+            <div class="grid-specimen-desc">First</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">02</div>
+            <div class="grid-specimen-name">Beta</div>
+            <div class="grid-specimen-desc">Second</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">03</div>
+            <div class="grid-specimen-name">Gamma</div>
+            <div class="grid-specimen-desc">Third</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">.grid-auto</h3>
+      <div class="specimen">
+        <div class="specimen-label">Auto-fill grid (reflows based on available width)</div>
+        <div class="grid grid-auto">
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">01</div>
+            <div class="grid-specimen-name">Alpha</div>
+            <div class="grid-specimen-desc">Auto</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">02</div>
+            <div class="grid-specimen-name">Beta</div>
+            <div class="grid-specimen-desc">Auto</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">03</div>
+            <div class="grid-specimen-name">Gamma</div>
+            <div class="grid-specimen-desc">Auto</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">04</div>
+            <div class="grid-specimen-name">Delta</div>
+            <div class="grid-specimen-desc">Auto</div>
+          </div>
+          <div class="grid-specimen-card">
+            <div class="grid-specimen-num">05</div>
+            <div class="grid-specimen-name">Epsilon</div>
+            <div class="grid-specimen-desc">Auto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+
+  <!-- ═════════════════════════════════════════════════════════════
+       CHAPTER 5 — SPACING COMPOSITION RULES
+       ═════════════════════════════════════════════════════════════ -->
+  <div class="chapter" id="spacing-composition">
+    <div class="chapter-label">05</div>
+    <h2 class="chapter-title">Spacing Composition Rules</h2>
+
+    <div class="section">
+      <h3 class="section-title">The Four Tiers</h3>
+      <div class="prose">
+        <p>
+          Spacing follows a strict hierarchy based on the relationship between elements.
+          The closer the semantic relationship, the tighter the space. Every gap communicates
+          belonging — elements that are spaced together are understood together.
+        </p>
+        <p>
+          <strong>Within a component</strong> — use <code>--space-2</code> through <code>--space-5</code>.
+          Internal padding, icon-to-label gaps, title-to-description distances. These are the
+          tightest spaces in the system, expressing that the elements form a single unit.
+        </p>
+        <p>
+          <strong>Between sibling components</strong> — use <code>--space-3</code> through <code>--space-6</code>.
+          Card to card, list item to list item, form field to form field. Slightly wider than
+          internal spacing to show that each component is a distinct entity while still
+          belonging to the same group.
+        </p>
+        <p>
+          <strong>Between sections</strong> — use <code>--space-8</code> through <code>--space-12</code>.
+          Section heading to section heading, major content block boundaries. These gaps create
+          clear visual paragraphs within a page, letting the reader's eye rest and reset.
+        </p>
+        <p>
+          <strong>Between major page regions</strong> — use <code>--space-16</code> through <code>--space-20</code>.
+          Header to content, content to footer, chapter breaks. These are the widest spaces,
+          establishing the page's macro-rhythm and giving the layout room to breathe.
+        </p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Visual Scale</h3>
+      <div class="specimen">
+        <div class="specimen-label">Spacing tiers — proportional visualization</div>
+        <div class="spacing-vis">
+          <div class="spacing-row">
+            <span class="spacing-label">Within component</span>
+            <div class="spacing-bar" style="width: 60px;"></div>
+            <span class="spacing-value">2–5</span>
+          </div>
+          <div class="spacing-row">
+            <span class="spacing-label">Between siblings</span>
+            <div class="spacing-bar" style="width: 100px;"></div>
+            <span class="spacing-value">3–6</span>
+          </div>
+          <div class="spacing-row">
+            <span class="spacing-label">Between sections</span>
+            <div class="spacing-bar" style="width: 180px;"></div>
+            <span class="spacing-value">8–12</span>
+          </div>
+          <div class="spacing-row">
+            <span class="spacing-label">Between regions</span>
+            <div class="spacing-bar" style="width: 300px;"></div>
+            <span class="spacing-value">16–20</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">The Gap Rule</h3>
+      <div class="prose">
+        <p>
+          <strong>Never use <code>margin</code> on components.</strong> Always use <code>gap</code>
+          on parent containers. This ensures spacing is controlled by context, not by
+          individual components. A card does not know how far it should be from its neighbor —
+          the layout that contains it does.
+        </p>
+        <p>
+          This principle eliminates margin collapse bugs, makes density switching trivial
+          (change <code>--density-gap</code> and everything reflows), and keeps components
+          truly portable across layout contexts.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .page-article -->
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  "use strict"
+
+  /* ── Density Toggle ──────────────────────────────────────────── */
+  const toggle = document.getElementById('densityToggle')
+  const valueEl = document.getElementById('densityValue')
+  const root = document.documentElement
+
+  toggle.addEventListener('click', function() {
+    const current = root.getAttribute('data-density')
+    const next = current === 'comfortable' ? 'compact' : 'comfortable'
+    root.setAttribute('data-density', next)
+    valueEl.textContent = next.charAt(0).toUpperCase() + next.slice(1)
+  })
+
+  /* ── Container Query Slider ──────────────────────────────────── */
+  const cqSlider = document.getElementById('cqSlider')
+  const cqContainer = document.getElementById('cqContainer')
+  const cqValue = document.getElementById('cqSliderValue')
+
+  cqSlider.addEventListener('input', function() {
+    const w = this.value
+    cqContainer.style.width = w + 'px'
+    cqValue.textContent = w + 'px'
+  })
+
+  /* ── Canvas SVG Lines ────────────────────────────────────────── */
+  function updateCanvasLines() {
+    const demo = document.getElementById('canvasDemo')
+    if (!demo) return
+
+    const n1 = document.getElementById('node1')
+    const n2 = document.getElementById('node2')
+    const n3 = document.getElementById('node3')
+    const n4 = document.getElementById('node4')
+
+    function center(el) {
+      return {
+        x: el.offsetLeft + el.offsetWidth / 2,
+        y: el.offsetTop + el.offsetHeight / 2
+      }
+    }
+
+    const p1 = center(n1)
+    const p2 = center(n2)
+    const p3 = center(n3)
+    const p4 = center(n4)
+
+    const l1 = document.getElementById('line1')
+    const l2 = document.getElementById('line2')
+    const l3 = document.getElementById('line3')
+
+    l1.setAttribute('x1', p1.x)
+    l1.setAttribute('y1', p1.y)
+    l1.setAttribute('x2', p2.x)
+    l1.setAttribute('y2', p2.y)
+
+    l2.setAttribute('x1', p2.x)
+    l2.setAttribute('y1', p2.y)
+    l2.setAttribute('x2', p4.x)
+    l2.setAttribute('y2', p4.y)
+
+    l3.setAttribute('x1', p2.x)
+    l3.setAttribute('y1', p2.y)
+    l3.setAttribute('x2', p3.x)
+    l3.setAttribute('y2', p3.y)
+  }
+
+  updateCanvasLines()
+  window.addEventListener('resize', updateCanvasLines)
+
+  /* ── Breakpoint Indicator ────────────────────────────────────── */
+  function updateBreakpoints() {
+    const w = window.innerWidth
+    const chips = document.querySelectorAll('.bp-chip')
+    chips.forEach(function(chip) {
+      const bp = parseInt(chip.getAttribute('data-bp'), 10)
+      chip.classList.toggle('active', w >= bp)
+    })
+  }
+
+  updateBreakpoints()
+  window.addEventListener('resize', updateBreakpoints)
+
+})()
+</script>
+
+</body>
+</html>

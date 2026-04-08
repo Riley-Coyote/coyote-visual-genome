@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Lab — Luca Terminal</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(220, 219, 216, 0.12); }
+
+:root {
+  --bg-deep: #111112;
+  --bg-primary: #161718;
+  --bg-elevated: #1c1d1f;
+  --bg-surface: rgba(220, 219, 216, 0.032);
+  --bg-surface-hover: rgba(220, 219, 216, 0.05);
+  --bg-glass: rgba(20, 20, 22, 0.82);
+  --text-primary: rgba(244, 243, 240, 0.88);
+  --text-secondary: rgba(194, 192, 188, 0.56);
+  --text-tertiary: rgba(161, 159, 155, 0.34);
+  --text-ghost: rgba(132, 130, 126, 0.18);
+  --text-whisper: rgba(126, 123, 119, 0.10);
+  --border: rgba(220, 219, 216, 0.08);
+  --border-subtle: rgba(220, 219, 216, 0.045);
+  --border-focus: rgba(228, 225, 220, 0.18);
+  --card: rgba(220, 219, 216, 0.03);
+  --card-hover: rgba(220, 219, 216, 0.045);
+  --border-dim: rgba(220, 219, 216, 0.06);
+  --border-strong: rgba(220, 219, 216, 0.1);
+  --ink: rgba(244, 243, 240, 0.93);
+  --text-mid: rgba(194, 192, 188, 0.6);
+  --text-soft: rgba(161, 159, 155, 0.42);
+  --text-faint: rgba(132, 130, 126, 0.22);
+  --luca-accent: #c9a87c;
+  --vektor-accent: #7ca8c9;
+  --anima-accent: #c97ca8;
+  --green-accent: #4ade80;
+  --amber-accent: #fbbf24;
+  --red-accent: #f87171;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+  --rail-width: 48px;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms; --dur-fast: 180ms; --dur-normal: 300ms; --dur-settle: 320ms;
+}
+
+body { font-family: var(--font-sans); background: var(--bg-deep); color: var(--text-primary); height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(220,219,216,0.09); border-radius: 999px; }
+
+/* ═══ CHROME ═══ */
+.agent-tabs-strip { position: fixed; top: 0; left: 0; right: 0; height: 36px; background: #080808; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; z-index: 1000; padding-left: 48px; }
+.agent-tab { background: none; border: none; color: #555; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; padding: 0 16px; height: 100%; cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
+.agent-tab:hover { color: #888; }
+.agent-tab.active { color: #e0e0e0; border-bottom-color: #e0e0e0; }
+
+.app { display: flex; height: calc(100vh - 36px); margin-top: 36px; background: var(--bg-primary); }
+
+.rail { width: var(--rail-width); min-width: var(--rail-width); flex-shrink: 0; background: var(--bg-deep); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; padding: 12px 0 16px; gap: 4px; }
+.rail-logo { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary); margin-bottom: 16px; cursor: pointer; }
+.rail-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.rail-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(220,219,216,0.12); cursor: pointer; }
+.rail-dot.active { background: rgba(244,243,240,0.65); }
+.rail-spacer { flex: 1; }
+.rail-bottom { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rail-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-ghost); transition: all var(--dur-fast) var(--ease-out); }
+.rail-icon svg { width: 14px; height: 14px; }
+.rail-icon:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+.rail-icon.active { background: var(--bg-surface); color: var(--text-primary); }
+
+/* ═══ SHELL ═══ */
+.mc-shell { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #171819, var(--bg-primary) 44%); }
+
+/* ═══ HEADER ═══ */
+.mc-header { padding: 10px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-shrink: 0; background: rgba(20,20,22,0.96); }
+.mc-header-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.mc-header-title { font-size: 13px; font-weight: 510; color: var(--ink); }
+.mc-header-sub { font-size: 10px; color: var(--text-mid); margin-top: 1px; }
+.mc-header-right { display: flex; align-items: center; gap: 18px; }
+.mc-h-stat { display: flex; align-items: baseline; gap: 4px; }
+.mc-h-val { font-family: var(--font-mono); font-size: 12px; font-weight: 510; color: var(--ink); }
+.mc-h-label { font-size: 9px; color: var(--text-faint); }
+
+/* ═══ PIPELINE INDICATOR ═══ */
+.pipeline { display: flex; align-items: center; gap: 0; padding: 0 24px; height: 32px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; background: rgba(20,20,22,0.5); }
+.pipeline-step { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 8px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-ghost); padding: 4px 10px; border-radius: 3px; transition: all var(--dur-fast); }
+.pipeline-step.active { color: var(--ink); background: rgba(220,219,216,0.06); }
+.pipeline-step.done { color: var(--text-soft); }
+.pipeline-arrow { color: var(--text-whisper); font-size: 10px; margin: 0 2px; }
+.pipeline-step .step-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.pipeline-step.active .step-dot { background: rgba(234,232,228,0.7); box-shadow: 0 0 6px rgba(234,232,228,0.2); animation: mcPulse 2s ease-in-out infinite; }
+
+/* ═══ RESONANCE STRIP ═══ */
+.resonance { padding: 6px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 24px; flex-shrink: 0; min-height: 28px; overflow: hidden; }
+.resonance-item { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-ghost); white-space: nowrap; display: flex; align-items: center; gap: 6px; animation: resonanceFade 20s linear infinite; }
+.resonance-item .r-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(220,219,216,0.2); flex-shrink: 0; }
+.resonance-item .r-link { color: var(--text-soft); }
+
+/* ═══ CONTENT: THREE-COLUMN PIPELINE ═══ */
+.mc-content { flex: 1; min-height: 0; overflow: hidden; display: flex; }
+
+/* Left: Swarm Engine */
+.col-swarm { width: 200px; min-width: 200px; border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow-y: auto; padding: 16px 0; }
+
+/* Center: Paper Stream */
+.col-papers { flex: 1.4; border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow-y: auto; min-width: 0; }
+
+/* Right: Synthesis Thread */
+.col-thread { flex: 1; display: flex; flex-direction: column; min-width: 280px; overflow: hidden; }
+
+/* ═══ SECTION LABELS ═══ */
+.sec-label { font-size: 8px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
+
+/* ═══ SWARM ENGINE ═══ */
+.swarm-query { padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
+.swarm-query-label { font-size: 8px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.swarm-query-text { font-size: 11px; color: var(--text-mid); line-height: 1.45; }
+
+.swarm-agent { padding: 8px 16px; display: flex; align-items: center; gap: 8px; transition: background var(--dur-fast); cursor: pointer; }
+.swarm-agent:hover { background: var(--bg-surface-hover); }
+.swarm-agent + .swarm-agent { border-top: 1px solid var(--border-subtle); }
+
+.swarm-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.swarm-dot.scanning { background: rgba(234,232,228,0.55); animation: mcPulse 2s ease-in-out infinite; }
+.swarm-dot.complete { background: var(--green-accent); box-shadow: 0 0 6px rgba(74,222,128,0.25); }
+.swarm-dot.waiting { background: rgba(220,219,216,0.15); }
+
+.swarm-info { flex: 1; min-width: 0; }
+.swarm-name { font-family: var(--font-mono); font-size: 10px; color: var(--text-mid); }
+.swarm-task { font-size: 9px; color: var(--text-faint); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Sparkline */
+.sparkline { display: flex; align-items: end; gap: 1px; height: 16px; width: 48px; flex-shrink: 0; }
+.sparkline-bar { width: 3px; border-radius: 1px; background: rgba(220,219,216,0.08); transition: height 0.3s ease; }
+.sparkline.active .sparkline-bar { animation: sparkAnim 1.5s ease-in-out infinite; }
+.sparkline.active .sparkline-bar:nth-child(1) { animation-delay: 0ms; }
+.sparkline.active .sparkline-bar:nth-child(2) { animation-delay: 150ms; }
+.sparkline.active .sparkline-bar:nth-child(3) { animation-delay: 300ms; }
+.sparkline.active .sparkline-bar:nth-child(4) { animation-delay: 450ms; }
+.sparkline.active .sparkline-bar:nth-child(5) { animation-delay: 600ms; }
+.sparkline.active .sparkline-bar:nth-child(6) { animation-delay: 750ms; }
+.sparkline.active .sparkline-bar:nth-child(7) { animation-delay: 900ms; }
+.sparkline.active .sparkline-bar:nth-child(8) { animation-delay: 1050ms; }
+.sparkline.complete .sparkline-bar { background: rgba(74,222,128,0.15); }
+
+.swarm-stats { padding: 12px 16px; border-top: 1px solid var(--border-subtle); margin-top: auto; }
+.swarm-stat-row { display: flex; justify-content: space-between; padding: 2px 0; }
+.swarm-stat-label { font-size: 9px; color: var(--text-faint); }
+.swarm-stat-val { font-family: var(--font-mono); font-size: 10px; font-weight: 510; color: var(--ink); }
+
+/* Filter chips */
+.filter-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 16px; border-top: 1px solid var(--border-subtle); }
+.filter-chip { font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-soft); border: 1px solid var(--border); padding: 2px 8px; border-radius: 100px; display: flex; align-items: center; gap: 4px; background: none; font-family: var(--font-sans); cursor: pointer; }
+.filter-chip .x { font-size: 10px; color: var(--text-ghost); line-height: 1; }
+
+/* ═══ PAPER STREAM ═══ */
+.paper-stream-header { padding: 12px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: rgba(20,20,22,0.4); }
+.paper-stream-title { font-size: 10px; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em; }
+.paper-stream-count { font-family: var(--font-mono); font-size: 9px; color: var(--text-faint); }
+
+.paper-list { flex: 1; overflow-y: auto; }
+
+.paper { padding: 10px 20px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; transition: background var(--dur-fast); position: relative; }
+.paper:hover { background: var(--bg-surface-hover); }
+.paper.expanded { background: var(--bg-surface); }
+
+/* Convergence indicator */
+.paper.converged::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: rgba(234,232,228,0.2); border-radius: 1px; }
+
+/* Being read by agent */
+.paper.reading { border-left: 1px solid rgba(234,232,228,0.12); }
+.paper.reading::after { content: ''; position: absolute; inset: 0; background: rgba(234,232,228,0.008); animation: paperRead 4s ease-in-out infinite; pointer-events: none; }
+
+.paper-row-1 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.paper-title { font-size: 12.5px; font-weight: 450; color: var(--text-primary); flex: 1; line-height: 1.35; }
+.paper-year { font-family: var(--font-mono); font-size: 9px; color: var(--text-faint); flex-shrink: 0; }
+
+.paper-authors { font-size: 10.5px; color: var(--text-soft); margin-bottom: 3px; }
+
+.paper-row-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.paper-relevance { font-family: var(--font-mono); font-size: 10px; font-weight: 510; color: var(--text-mid); }
+.paper-relevance-bar { width: 40px; height: 3px; background: rgba(220,219,216,0.06); border-radius: 2px; overflow: hidden; }
+.paper-relevance-fill { height: 100%; border-radius: 2px; background: rgba(234,232,228,0.28); }
+.paper-source { font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-ghost); border: 1px solid var(--border); padding: 1px 6px; border-radius: 100px; }
+.paper-citations { font-family: var(--font-mono); font-size: 9px; color: var(--text-faint); }
+.paper-converge-badge { font-family: var(--font-mono); font-size: 8px; color: var(--text-soft); background: rgba(220,219,216,0.04); padding: 1px 6px; border-radius: 3px; margin-left: auto; }
+
+/* Expanded paper detail */
+.paper-detail { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+.paper.expanded .paper-detail { display: block; animation: fadeIn var(--dur-normal) var(--ease-out); }
+.paper-abstract { font-size: 11.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 8px; }
+.paper-findings-label { font-size: 8px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.paper-finding { font-size: 11px; color: var(--text-mid); line-height: 1.5; padding: 3px 0; padding-left: 10px; border-left: 2px solid rgba(220,219,216,0.08); margin-bottom: 4px; }
+.paper-actions { display: flex; gap: 8px; margin-top: 8px; }
+.paper-action { font-size: 10px; color: var(--text-soft); cursor: pointer; background: none; border: 1px solid var(--border); padding: 3px 10px; border-radius: 100px; font-family: var(--font-sans); transition: all var(--dur-fast); }
+.paper-action:hover { border-color: var(--border-focus); color: var(--text-secondary); }
+
+/* Topic pills */
+.paper-topics { padding: 10px 20px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; }
+.topic-pill { font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-ghost); border: 1px solid var(--border); padding: 2px 8px; border-radius: 100px; cursor: pointer; background: none; font-family: var(--font-sans); transition: all var(--dur-fast); }
+.topic-pill:hover { border-color: var(--border-focus); color: var(--text-secondary); }
+.topic-pill.active { border-color: rgba(220,219,216,0.14); color: var(--text-primary); background: var(--bg-surface); }
+
+/* ═══ SYNTHESIS THREAD ═══ */
+.thread-header { padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: rgba(20,20,22,0.4); }
+.thread-title { font-size: 10px; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em; }
+.thread-subtitle { font-size: 9px; color: var(--text-faint); }
+
+.thread-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 24px; }
+
+.msg {}
+.msg-role { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.msg-role.user { color: var(--text-tertiary); }
+.msg-role.agent { color: var(--text-secondary); }
+.msg-text { font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+.msg-text.agent-text { color: var(--text-primary); }
+.msg-text strong { font-weight: 500; color: var(--ink); }
+.msg-time { font-size: 10px; color: var(--text-ghost); margin-top: 4px; }
+
+/* Synthesis card (emerging insights) */
+.synthesis-card { background: linear-gradient(135deg, #18191b, #121314); border: 1px solid var(--border-dim); border-radius: 12px; padding: 12px 14px; margin-top: 4px; position: relative; overflow: hidden; }
+.synthesis-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(220,219,216,0.16), transparent); opacity: 0.45; }
+.synthesis-label { font-size: 8px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.synthesis-pulse { width: 5px; height: 5px; border-radius: 50%; background: rgba(234,232,228,0.6); box-shadow: 0 0 8px rgba(234,232,228,0.18); animation: mcPulse 2s ease-in-out infinite; }
+.synthesis-item { font-size: 11px; color: var(--text-mid); line-height: 1.5; padding: 4px 0; padding-left: 10px; border-left: 2px solid rgba(220,219,216,0.08); }
+.synthesis-item + .synthesis-item { margin-top: 4px; }
+.synthesis-item .cite { font-family: var(--font-mono); font-size: 9px; color: var(--text-faint); }
+
+/* Session timeline (right edge) */
+.timeline { position: absolute; right: 0; top: 0; bottom: 0; width: 12px; display: flex; flex-direction: column; align-items: center; padding: 16px 0; pointer-events: none; }
+.timeline-line { width: 1px; flex: 1; background: rgba(220,219,216,0.03); }
+.timeline-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(220,219,216,0.12); margin: 4px 0; flex-shrink: 0; }
+.timeline-dot.event { background: rgba(234,232,228,0.35); }
+
+/* Thread input */
+.thread-input-area { padding: 12px 16px; border-top: 1px solid var(--border-subtle); flex-shrink: 0; }
+.thread-input { display: flex; align-items: center; gap: 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; transition: border-color var(--dur-fast); }
+.thread-input:focus-within { border-color: var(--border-focus); }
+.thread-input-field { flex: 1; background: none; border: none; color: var(--text-primary); font-family: var(--font-sans); font-size: 12px; outline: none; }
+.thread-input-field::placeholder { color: var(--text-ghost); }
+.thread-send { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-ghost); cursor: pointer; border-radius: 4px; transition: all var(--dur-fast); }
+.thread-send:hover { color: var(--text-secondary); background: var(--bg-surface-hover); }
+.thread-send svg { width: 14px; height: 14px; }
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mcPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes paperRead { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes sparkAnim {
+  0%, 100% { height: 3px; background: rgba(220,219,216,0.06); }
+  50% { height: var(--h, 10px); background: rgba(234,232,228,0.18); }
+}
+@keyframes resonanceFade { 0%, 90%, 100% { opacity: 0.7; } 45%, 55% { opacity: 1; } }
+@keyframes staggerIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.paper { animation: staggerIn var(--dur-normal) var(--ease-out) both; }
+.paper:nth-child(1) { animation-delay: 0ms; }
+.paper:nth-child(2) { animation-delay: 50ms; }
+.paper:nth-child(3) { animation-delay: 100ms; }
+.paper:nth-child(4) { animation-delay: 150ms; }
+.paper:nth-child(5) { animation-delay: 200ms; }
+.paper:nth-child(6) { animation-delay: 250ms; }
+.paper:nth-child(7) { animation-delay: 300ms; }
+.paper:nth-child(8) { animation-delay: 350ms; }
+</style>
+</head>
+<body>
+
+<!-- Agent Tabs -->
+<div class="agent-tabs-strip">
+  <button class="agent-tab active">luca</button>
+  <button class="agent-tab">vektor</button>
+</div>
+
+<div class="app">
+  <!-- Rail -->
+  <div class="rail">
+    <div class="rail-logo">L</div>
+    <div class="rail-nav">
+      <div class="rail-dot"></div><div class="rail-dot"></div><div class="rail-dot active"></div>
+      <div class="rail-dot"></div><div class="rail-dot"></div><div class="rail-dot"></div>
+    </div>
+    <div class="rail-spacer"></div>
+    <div class="rail-bottom">
+      <div class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+      <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <div class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+      <div class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
+      <div class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+      <div class="rail-icon" style="font-size:16px;font-weight:300;color:var(--text-ghost)">+</div>
+    </div>
+  </div>
+
+  <!-- Shell -->
+  <div class="mc-shell">
+
+    <!-- Header -->
+    <div class="mc-header">
+      <div class="mc-header-left">
+        <div>
+          <div class="mc-header-title">Research Lab</div>
+          <div class="mc-header-sub">RLHF alignment &middot; 4 agents active &middot; 22 papers scanned</div>
+        </div>
+      </div>
+      <div class="mc-header-right">
+        <div class="mc-h-stat"><span class="mc-h-val">22</span><span class="mc-h-label">papers</span></div>
+        <div class="mc-h-stat"><span class="mc-h-val">4</span><span class="mc-h-label">agents</span></div>
+        <div class="mc-h-stat"><span class="mc-h-val">$0.34</span><span class="mc-h-label">cost</span></div>
+        <div class="mc-h-stat"><span class="mc-h-val">4m 12s</span><span class="mc-h-label">elapsed</span></div>
+      </div>
+    </div>
+
+    <!-- Pipeline Indicator -->
+    <div class="pipeline">
+      <div class="pipeline-step done"><span class="step-dot"></span>Query</div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-step active"><span class="step-dot"></span>Scouting</div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-step"><span class="step-dot"></span>Analysis</div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-step"><span class="step-dot"></span>Synthesis</div>
+    </div>
+
+    <!-- Resonance Strip -->
+    <div class="resonance">
+      <div class="resonance-item"><span class="r-dot"></span>Papers <span class="r-link">#3</span> and <span class="r-link">#7</span> share uncited common methodology (bounded optimization via KL penalty)</div>
+      <div class="resonance-item"><span class="r-dot"></span>Scout-2 finding contradicts conclusion in <span class="r-link">Rafailov et al. 2023</span></div>
+      <div class="resonance-item"><span class="r-dot"></span>3 papers converge on reward model capacity as bottleneck — possible emergent theme</div>
+    </div>
+
+    <!-- Three-Column Content -->
+    <div class="mc-content">
+
+      <!-- LEFT: Swarm Engine -->
+      <div class="col-swarm">
+        <div class="swarm-query">
+          <div class="swarm-query-label">Active Query</div>
+          <div class="swarm-query-text">Latest advances in RLHF alignment techniques — reward hacking, overoptimization, bounded optimization strategies</div>
+        </div>
+
+        <div style="padding:12px 0;">
+          <div class="sec-label">Agents</div>
+        </div>
+
+        <div class="swarm-agent">
+          <div class="swarm-dot scanning"></div>
+          <div class="swarm-info">
+            <div class="swarm-name">Scout-1</div>
+            <div class="swarm-task">arXiv 2024–2025</div>
+          </div>
+          <div class="sparkline active">
+            <div class="sparkline-bar" style="--h:12px;height:4px"></div>
+            <div class="sparkline-bar" style="--h:8px;height:6px"></div>
+            <div class="sparkline-bar" style="--h:14px;height:3px"></div>
+            <div class="sparkline-bar" style="--h:10px;height:8px"></div>
+            <div class="sparkline-bar" style="--h:6px;height:5px"></div>
+            <div class="sparkline-bar" style="--h:11px;height:3px"></div>
+            <div class="sparkline-bar" style="--h:9px;height:7px"></div>
+            <div class="sparkline-bar" style="--h:13px;height:4px"></div>
+          </div>
+        </div>
+
+        <div class="swarm-agent">
+          <div class="swarm-dot scanning"></div>
+          <div class="swarm-info">
+            <div class="swarm-name">Scout-2</div>
+            <div class="swarm-task">Blogs, talks, repos</div>
+          </div>
+          <div class="sparkline active">
+            <div class="sparkline-bar" style="--h:9px;height:5px"></div>
+            <div class="sparkline-bar" style="--h:7px;height:3px"></div>
+            <div class="sparkline-bar" style="--h:11px;height:6px"></div>
+            <div class="sparkline-bar" style="--h:8px;height:4px"></div>
+            <div class="sparkline-bar" style="--h:13px;height:7px"></div>
+            <div class="sparkline-bar" style="--h:6px;height:3px"></div>
+            <div class="sparkline-bar" style="--h:10px;height:5px"></div>
+            <div class="sparkline-bar" style="--h:12px;height:4px"></div>
+          </div>
+        </div>
+
+        <div class="swarm-agent">
+          <div class="swarm-dot complete"></div>
+          <div class="swarm-info">
+            <div class="swarm-name">Reader-1</div>
+            <div class="swarm-task">Deep reading: 3 papers</div>
+          </div>
+          <div class="sparkline complete">
+            <div class="sparkline-bar" style="height:10px"></div>
+            <div class="sparkline-bar" style="height:12px"></div>
+            <div class="sparkline-bar" style="height:14px"></div>
+            <div class="sparkline-bar" style="height:11px"></div>
+            <div class="sparkline-bar" style="height:8px"></div>
+            <div class="sparkline-bar" style="height:5px"></div>
+            <div class="sparkline-bar" style="height:3px"></div>
+            <div class="sparkline-bar" style="height:2px"></div>
+          </div>
+        </div>
+
+        <div class="swarm-agent">
+          <div class="swarm-dot waiting"></div>
+          <div class="swarm-info">
+            <div class="swarm-name">Analyst-1</div>
+            <div class="swarm-task">Awaiting scout results</div>
+          </div>
+          <div class="sparkline">
+            <div class="sparkline-bar" style="height:2px"></div>
+            <div class="sparkline-bar" style="height:2px"></div>
+            <div class="sparkline-bar" style="height:3px"></div>
+            <div class="sparkline-bar" style="height:2px"></div>
+            <div class="sparkline-bar" style="height:2px"></div>
+            <div class="sparkline-bar" style="height:2px"></div>
+            <div class="sparkline-bar" style="height:3px"></div>
+            <div class="sparkline-bar" style="height:2px"></div>
+          </div>
+        </div>
+
+        <div class="filter-chips">
+          <button class="filter-chip">2024–2025 <span class="x">×</span></button>
+          <button class="filter-chip">Peer reviewed <span class="x">×</span></button>
+          <button class="filter-chip">AI Safety <span class="x">×</span></button>
+        </div>
+
+        <div class="swarm-stats">
+          <div class="swarm-stat-row"><span class="swarm-stat-label">Papers scanned</span><span class="swarm-stat-val">22</span></div>
+          <div class="swarm-stat-row"><span class="swarm-stat-label">Deep reads</span><span class="swarm-stat-val">3</span></div>
+          <div class="swarm-stat-row"><span class="swarm-stat-label">Tokens used</span><span class="swarm-stat-val">48.2k</span></div>
+          <div class="swarm-stat-row"><span class="swarm-stat-label">Cost</span><span class="swarm-stat-val">$0.34</span></div>
+          <div class="swarm-stat-row"><span class="swarm-stat-label">Elapsed</span><span class="swarm-stat-val">4m 12s</span></div>
+        </div>
+      </div>
+
+      <!-- CENTER: Paper Stream -->
+      <div class="col-papers">
+        <div class="paper-stream-header">
+          <span class="paper-stream-title">Paper Stream</span>
+          <span class="paper-stream-count">8 of 22 shown &middot; sorted by relevance</span>
+        </div>
+
+        <div class="paper-list">
+          <!-- Paper 1 (expanded) -->
+          <div class="paper expanded converged" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">Scaling Laws for Reward Model Overoptimization</span>
+              <span class="paper-year">2023</span>
+            </div>
+            <div class="paper-authors">Gao, Schulman, Hilton &middot; OpenAI</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">97%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:97%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 342</span>
+              <span class="paper-converge-badge">Scout-1 + Scout-2</span>
+            </div>
+            <div class="paper-detail">
+              <div class="paper-abstract">Studies how RLHF reward models exhibit overoptimization as optimization pressure increases. Demonstrates predictable scaling laws relating proxy reward to true reward degradation. Proposes bounded optimization via KL divergence penalty calibration.</div>
+              <div class="paper-findings-label">Key Findings (extracted by Reader-1)</div>
+              <div class="paper-finding">Reward model overoptimization follows a predictable square-root scaling law — optimization cost grows linearly while true reward saturates logarithmically <span class="cite">[§3.2]</span></div>
+              <div class="paper-finding">KL penalty coefficient of β=0.1 provides optimal tradeoff between exploration and reward hacking prevention <span class="cite">[§4.1]</span></div>
+              <div class="paper-finding">Larger reward models are more robust to overoptimization but not immune — capacity is necessary but not sufficient <span class="cite">[§5]</span></div>
+              <div class="paper-actions">
+                <button class="paper-action">Read full</button>
+                <button class="paper-action">Save</button>
+                <button class="paper-action">Discuss</button>
+                <button class="paper-action">Cite</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paper 2 -->
+          <div class="paper converged" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</span>
+              <span class="paper-year">2023</span>
+            </div>
+            <div class="paper-authors">Rafailov, Sharma, Mitchell, Ermon &middot; Stanford</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">94%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:94%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 891</span>
+              <span class="paper-converge-badge">Scout-1 + Scout-2</span>
+            </div>
+            <div class="paper-detail">
+              <div class="paper-abstract">Introduces DPO as an alternative to RLHF that eliminates the need for a separate reward model. Shows that the optimal policy under a preference model can be expressed in closed form relative to the reference model.</div>
+              <div class="paper-findings-label">Key Findings</div>
+              <div class="paper-finding">DPO is equivalent to reward modeling + RL but more stable — avoids reward model overoptimization entirely <span class="cite">[§3]</span></div>
+              <div class="paper-finding">Performance matches or exceeds PPO-based RLHF on summarization and dialogue tasks <span class="cite">[§5]</span></div>
+              <div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div>
+            </div>
+          </div>
+
+          <!-- Paper 3 -->
+          <div class="paper reading" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">RLHF Workflow: From Reward Modeling to Online RLHF</span>
+              <span class="paper-year">2024</span>
+            </div>
+            <div class="paper-authors">Dong, Xiong, Zhang, Pang &middot; Salesforce</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">91%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:91%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 127</span>
+            </div>
+            <div class="paper-detail">
+              <div class="paper-abstract">Comprehensive guide to practical RLHF implementation including reward model training, PPO optimization, and online learning from iterative preference data.</div>
+              <div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div>
+            </div>
+          </div>
+
+          <!-- Paper 4 -->
+          <div class="paper" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">Constitutional AI: Harmlessness from AI Feedback</span>
+              <span class="paper-year">2022</span>
+            </div>
+            <div class="paper-authors">Bai, Kadavath, Kundu et al. &middot; Anthropic</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">89%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:89%"></div></div>
+              <span class="paper-source">anthropic</span>
+              <span class="paper-citations">cited 1,204</span>
+            </div>
+            <div class="paper-detail"><div class="paper-abstract">Presents a method for training AI assistants using AI-generated principles rather than extensive human feedback, achieving alignment through constitutional principles.</div><div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div></div>
+          </div>
+
+          <!-- Paper 5 -->
+          <div class="paper" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">A General Theoretical Paradigm to Understand Learning from Human Feedback</span>
+              <span class="paper-year">2024</span>
+            </div>
+            <div class="paper-authors">Azar, Rowland, Piot, Munos &middot; DeepMind</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">87%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:87%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 89</span>
+            </div>
+            <div class="paper-detail"><div class="paper-abstract">Unifies RLHF, DPO, and related methods under a single theoretical framework. Derives optimal algorithms for different preference model assumptions.</div><div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div></div>
+          </div>
+
+          <!-- Paper 6 -->
+          <div class="paper" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">Self-Play Fine-Tuning Converts Weak Language Models to Strong</span>
+              <span class="paper-year">2024</span>
+            </div>
+            <div class="paper-authors">Chen, Deng, Yuan, Ji &middot; UCLA</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">82%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:82%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 56</span>
+            </div>
+            <div class="paper-detail"><div class="paper-abstract">Demonstrates that iterative self-play can substitute for human preference data in alignment, achieving competitive results with no human labels.</div><div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div></div>
+          </div>
+
+          <!-- Paper 7 -->
+          <div class="paper" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">Training Language Models to Follow Instructions with Human Feedback</span>
+              <span class="paper-year">2022</span>
+            </div>
+            <div class="paper-authors">Ouyang, Wu, Jiang et al. &middot; OpenAI</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">79%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:79%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 4,218</span>
+            </div>
+            <div class="paper-detail"><div class="paper-abstract">The original InstructGPT paper. Demonstrates that RLHF with human feedback can align language model outputs with human intent, establishing the foundation for modern alignment techniques.</div><div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div></div>
+          </div>
+
+          <!-- Paper 8 -->
+          <div class="paper" onclick="togglePaper(this)">
+            <div class="paper-row-1">
+              <span class="paper-title">Bounded Rationality in RLHF: When Optimal Policies Diverge from Aligned Behavior</span>
+              <span class="paper-year">2025</span>
+            </div>
+            <div class="paper-authors">Korbak, Perez, Buckley &middot; Anthropic</div>
+            <div class="paper-row-meta">
+              <span class="paper-relevance">76%</span>
+              <div class="paper-relevance-bar"><div class="paper-relevance-fill" style="width:76%"></div></div>
+              <span class="paper-source">arxiv</span>
+              <span class="paper-citations">cited 12</span>
+            </div>
+            <div class="paper-detail"><div class="paper-abstract">Explores failure modes where RLHF-optimal policies diverge from genuinely aligned behavior, proposing bounded rationality constraints as a corrective mechanism.</div><div class="paper-actions"><button class="paper-action">Read full</button><button class="paper-action">Save</button><button class="paper-action">Discuss</button><button class="paper-action">Cite</button></div></div>
+          </div>
+        </div>
+
+        <div class="paper-topics">
+          <button class="topic-pill active">RLHF</button>
+          <button class="topic-pill active">Alignment</button>
+          <button class="topic-pill active">Reward Modeling</button>
+          <button class="topic-pill">DPO</button>
+          <button class="topic-pill">Constitutional AI</button>
+          <button class="topic-pill">Self-Play</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Synthesis Thread -->
+      <div class="col-thread" style="position:relative;">
+        <div class="thread-header">
+          <span class="thread-title">Synthesis</span>
+          <span class="thread-subtitle">forming &middot; 2 insights</span>
+        </div>
+
+        <!-- Session timeline -->
+        <div class="timeline">
+          <div class="timeline-dot event"></div>
+          <div class="timeline-line"></div>
+          <div class="timeline-dot"></div>
+          <div class="timeline-line"></div>
+          <div class="timeline-dot event"></div>
+          <div class="timeline-line"></div>
+          <div class="timeline-dot"></div>
+          <div class="timeline-line"></div>
+          <div class="timeline-dot event"></div>
+          <div class="timeline-line" style="flex:3;"></div>
+        </div>
+
+        <div class="thread-body">
+          <div class="msg">
+            <div class="msg-role user">Riley</div>
+            <div class="msg-text">Research the latest advances in RLHF alignment techniques. I'm especially interested in approaches that address reward hacking and overoptimization.</div>
+          </div>
+
+          <div class="msg">
+            <div class="msg-role agent">Luca</div>
+            <div class="msg-text agent-text">Decomposing into a research team. Two scouts for papers and web sources, a reader for deep extraction, and an analyst waiting for synthesis.
+
+The scouts will prioritize <strong>post-2023 work on bounded optimization</strong> and <strong>alternatives to PPO-based RLHF</strong> (DPO, constitutional approaches, self-play). I'll surface convergence patterns as they emerge.</div>
+            <div class="msg-time">3:08 AM</div>
+          </div>
+
+          <div class="msg">
+            <div class="msg-role agent">Luca</div>
+            <div class="msg-text agent-text">Reader-1 just finished deep analysis of three papers. An interesting pattern is emerging — the field is converging on the idea that <strong>reward model capacity is the real bottleneck</strong>, not the RL algorithm itself.</div>
+            <div class="msg-time">3:11 AM</div>
+          </div>
+
+          <!-- Emerging synthesis -->
+          <div class="synthesis-card">
+            <div class="synthesis-label"><span class="synthesis-pulse"></span>Emerging Synthesis</div>
+            <div class="synthesis-item">The overoptimization problem follows predictable scaling laws — larger reward models delay but don't prevent degradation. The field is moving toward bypassing reward models entirely (DPO, constitutional methods). <span class="cite">Papers #1, #2, #5</span></div>
+            <div class="synthesis-item">Three independent approaches (KL penalty calibration, DPO closed-form solutions, self-play iteration) all converge on the same insight: the alignment objective should be expressed relative to a reference policy, not as absolute reward maximization. <span class="cite">Papers #1, #2, #6</span></div>
+          </div>
+        </div>
+
+        <div class="thread-input-area">
+          <div class="thread-input">
+            <input class="thread-input-field" placeholder="Ask about findings, redirect agents..." />
+            <button class="thread-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePaper(el) {
+  document.querySelectorAll('.paper.expanded').forEach(p => { if (p !== el) p.classList.remove('expanded'); });
+  el.classList.toggle('expanded');
+}
+document.querySelectorAll('.topic-pill').forEach(p => p.addEventListener('click', () => p.classList.toggle('active')));
+document.querySelectorAll('.agent-tab').forEach(t => t.addEventListener('click', () => { document.querySelectorAll('.agent-tab').forEach(a => a.classList.remove('active')); t.classList.add('active'); }));
+</script>
+</body>
+</html>

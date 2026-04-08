@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Center — New Scenes (Mirror, Settling, Multi-Mission)</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(220, 219, 216, 0.12); }
+
+:root {
+  --bg-void: #060608; --bg-deep: #0a0a0c; --bg-primary: #0e0e10; --bg-elevated: #141416;
+  --bg-surface: rgba(220, 219, 216, 0.032); --bg-surface-hover: rgba(220, 219, 216, 0.05);
+  --ink: rgba(244, 243, 240, 0.93); --text-primary: rgba(244, 243, 240, 0.88);
+  --text-body: rgba(210, 208, 204, 0.68); --text-mid: rgba(194, 192, 188, 0.60);
+  --text-secondary: rgba(194, 192, 188, 0.56); --text-soft: rgba(161, 159, 155, 0.42);
+  --text-tertiary: rgba(161, 159, 155, 0.34); --text-faint: rgba(132, 130, 126, 0.22);
+  --text-ghost: rgba(132, 130, 126, 0.18); --text-whisper: rgba(126, 123, 119, 0.10);
+  --border: rgba(220, 219, 216, 0.08); --border-subtle: rgba(220, 219, 216, 0.045);
+  --border-dim: rgba(220, 219, 216, 0.06);
+  --green-accent: #4ade80; --amber-accent: #fbbf24; --red-accent: #f87171;
+  --luca: #c9a87c; --vektor: #7ca8c9; --anima: #c97ca8;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms; --dur-normal: 300ms; --dur-settle: 320ms;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font-sans); background: var(--bg-void); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(220,219,216,0.06); border-radius: 999px; }
+
+.scene-nav { position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 200; background: var(--bg-deep); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; gap: 2px; }
+.scene-tab { padding: 6px 14px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 450; color: var(--text-tertiary); cursor: pointer; transition: all var(--dur-fast); white-space: nowrap; }
+.scene-tab:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.scene-tab.active { color: var(--text-primary); background: var(--bg-surface); }
+.scene-title { margin-left: auto; font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.04em; }
+.scene { display: none; position: absolute; top: 36px; left: 0; right: 0; bottom: 0; }
+.scene.active { display: flex; }
+
+.app { display: flex; height: 100%; width: 100%; }
+.rail { width: 48px; min-width: 48px; flex-shrink: 0; background: var(--bg-deep); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; padding: 12px 0 16px; }
+.rail-logo { width: 28px; height: 28px; border-radius: 50%; background: rgba(220,219,216,0.015); border: 1px solid rgba(220,219,216,0.04); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: rgba(220,219,216,0.3); }
+.cc-main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--bg-primary); }
+.cc-body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+.cc-header { padding: 10px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: rgba(20,20,22,0.6); }
+.cc-header-left { display: flex; align-items: center; gap: 16px; }
+.cc-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.cc-tabs { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: 5px; }
+.cc-tab { appearance: none; border: none; background: transparent; color: var(--text-soft); padding: 0 12px; min-height: 24px; border-radius: 3px; cursor: pointer; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; transition: all var(--dur-fast); }
+.cc-tab.active { background: var(--bg-surface); color: var(--ink); }
+.cc-stats { display: flex; gap: 18px; }
+.cc-stat { display: flex; align-items: baseline; gap: 4px; }
+.cc-stat-val { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--ink); }
+.cc-stat-label { font-size: 9px; color: var(--text-faint); }
+
+.pipeline-bar { display: flex; align-items: center; height: 28px; padding: 0 24px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; background: rgba(220,219,216,0.012); }
+.pipe-step { display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; font-family: var(--font-mono); font-size: 8px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-ghost); }
+.pipe-step.done { color: var(--text-soft); }
+.pipe-step.active { color: var(--ink); background: var(--bg-surface); }
+.pipe-step .pipe-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.pipe-step.active .pipe-dot { background: rgba(234,232,228,0.7); box-shadow: 0 0 6px rgba(234,232,228,0.15); animation: dp 2s ease-in-out infinite; }
+.pipe-arrow { color: var(--text-whisper); font-size: 9px; margin: 0 2px; }
+@keyframes dp { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* Left panel */
+.cc-left { width: 220px; min-width: 220px; flex-shrink: 0; background: var(--bg-deep); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow-y: auto; }
+.sec-label { font-size: 8px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; padding: 14px 16px 8px; display: flex; align-items: center; gap: 6px; }
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
+
+.mission-item { padding: 8px 16px; cursor: pointer; transition: background var(--dur-fast); border-left: 2px solid transparent; }
+.mission-item:hover { background: var(--bg-surface-hover); }
+.mission-item.selected { background: var(--bg-surface); border-left-color: rgba(234,232,228,0.2); }
+.mission-name { font-size: 11px; font-weight: 450; color: var(--text-body); margin-bottom: 2px; }
+.mission-meta { font-size: 9px; font-family: var(--font-mono); color: var(--text-ghost); display: flex; gap: 8px; }
+
+/* Breathing border for background active missions */
+.mission-item.background { border-left: 2px solid; animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { border-left-color: rgba(124,168,201,0.15); } 50% { border-left-color: rgba(124,168,201,0.4); } }
+.mission-item.background.luca-mission { animation-name: breathe-luca; }
+@keyframes breathe-luca { 0%, 100% { border-left-color: rgba(201,168,124,0.15); } 50% { border-left-color: rgba(201,168,124,0.4); } }
+
+/* Sub-agent tree */
+.worker-tree { padding: 2px 16px 6px 30px; display: flex; flex-direction: column; gap: 2px; }
+.worker-item { display: flex; align-items: center; gap: 6px; font-size: 9px; font-family: var(--font-mono); color: var(--text-ghost); }
+.worker-connector { color: var(--text-whisper); width: 10px; }
+.worker-dot { width: 4px; height: 4px; border-radius: 50%; }
+.worker-dot.active { background: rgba(234,232,228,0.5); animation: dp 2s ease-in-out infinite; }
+.worker-dot.waiting { background: rgba(220,219,216,0.15); }
+.worker-dot.done { background: var(--green-accent); opacity: 0.6; }
+.worker-name { color: var(--text-soft); }
+.worker-status { margin-left: auto; }
+
+.fleet-agent { padding: 7px 16px; display: flex; align-items: center; gap: 8px; }
+.fleet-dot { width: 6px; height: 6px; border-radius: 50%; }
+.fleet-name { font-size: 11px; font-weight: 420; color: var(--text-body); flex: 1; }
+.fleet-status { font-size: 9px; font-family: var(--font-mono); color: var(--text-ghost); }
+
+.archive-toggle { padding: 10px 16px; font-size: 9px; color: var(--text-ghost); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.archive-toggle:hover { color: var(--text-tertiary); }
+
+/* Thread column */
+.cc-thread { flex: 1; min-width: 280px; display: flex; flex-direction: column; overflow: hidden; }
+.thread-header { padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: rgba(20,20,22,0.4); }
+.thread-title { font-size: 10px; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em; }
+.thread-sub { font-size: 9px; color: var(--text-faint); }
+.thread-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 24px; }
+.thread-input-area { padding: 12px 16px; border-top: 1px solid var(--border-subtle); flex-shrink: 0; }
+.thread-input { display: flex; align-items: center; gap: 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; }
+.thread-input-field { flex: 1; background: none; border: none; color: var(--text-primary); font-family: var(--font-sans); font-size: 12px; outline: none; }
+.thread-input-field::placeholder { color: var(--text-ghost); }
+.thread-send { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-ghost); cursor: pointer; border-radius: 4px; }
+.thread-send svg { width: 14px; height: 14px; }
+
+.msg-role { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.msg-role.user { color: var(--text-tertiary); }
+.msg-role.agent { color: var(--vektor); }
+.msg-role.agent-luca { color: var(--luca); }
+.msg-text { font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+.msg-text.agent-text { color: var(--text-primary); }
+.msg-text strong { font-weight: 500; color: var(--ink); }
+.msg-time { font-size: 10px; color: var(--text-ghost); margin-top: 4px; }
+
+/* ═══ COGNITIVE MIRROR ═══ */
+.mirror {
+  background: var(--bg-elevated); border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md); padding: 14px 18px; margin: 8px 0;
+}
+.mirror-label {
+  font-size: 8px; font-weight: 600; color: var(--text-faint); text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+}
+.mirror-pulse { width: 5px; height: 5px; border-radius: 50%; background: var(--vektor); opacity: 0.6; animation: dp 2s ease-in-out infinite; }
+.mirror-section { margin-bottom: 12px; }
+.mirror-heading { font-size: 10px; font-weight: 500; color: var(--text-soft); margin-bottom: 3px; }
+.mirror-text { font-size: 12px; line-height: 1.5; color: var(--text-body); }
+.mirror-actions { display: flex; gap: 8px; margin-top: 14px; }
+.mirror-go {
+  font-size: 11px; font-weight: 450; font-family: var(--font-sans);
+  color: var(--text-body); background: var(--bg-surface); border: 1px solid var(--border);
+  padding: 5px 14px; border-radius: 100px; cursor: pointer; transition: all var(--dur-fast);
+}
+.mirror-go:hover { border-color: rgba(228,225,220,0.18); color: var(--text-primary); }
+.mirror-adjust { font-size: 11px; font-family: var(--font-sans); color: var(--text-ghost); background: none; border: none; padding: 5px 14px; cursor: pointer; }
+
+/* ═══ COMPLETION SETTLING ═══ */
+.settling-rule {
+  height: 1px; background: rgba(244,243,240,0.08); margin: 16px 0;
+  transform-origin: left;
+  animation: rule-draw 600ms var(--ease-out) both;
+}
+@keyframes rule-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.settled-title {
+  font-size: 11px; font-weight: 350; color: var(--text-tertiary);
+  transition: font-weight 800ms var(--ease-out);
+  letter-spacing: 0.02em;
+}
+.settled-time { font-size: 10px; color: var(--text-whisper); margin-top: 4px; }
+
+/* Feed column */
+.cc-feed { flex: 1.2; min-width: 0; border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow: hidden; }
+.feed-header { padding: 10px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: rgba(20,20,22,0.4); }
+.feed-title { font-size: 10px; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em; }
+.feed-meta { font-family: var(--font-mono); font-size: 9px; color: var(--text-faint); }
+.feed-list { flex: 1; overflow-y: auto; }
+.feed-item { padding: 10px 20px; border-bottom: 1px solid var(--border-subtle); }
+.feed-item-title { font-size: 12.5px; font-weight: 450; color: var(--text-primary); line-height: 1.35; margin-bottom: 3px; }
+.feed-item-agent { font-size: 10px; color: var(--text-soft); }
+.feed-item-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.feed-item-badge { font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-ghost); border: 1px solid var(--border); padding: 1px 6px; border-radius: 100px; }
+.feed-item-stat { font-family: var(--font-mono); font-size: 9px; color: var(--text-faint); }
+.feed-item.done { opacity: 0.7; }
+.done-check { color: var(--green-accent); font-size: 11px; margin-right: 4px; }
+
+.completion-summary { padding: 16px 20px; background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle); }
+.completion-title { font-size: 11px; font-weight: 500; color: var(--text-body); margin-bottom: 6px; }
+.completion-text { font-size: 12px; line-height: 1.5; color: var(--text-soft); font-family: var(--font-mono); }
+.completion-meta { display: flex; gap: 16px; margin-top: 8px; font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<nav class="scene-nav">
+  <div class="scene-tab active" data-scene="s1">1. Cognitive Mirror</div>
+  <div class="scene-tab" data-scene="s2">2. Settling Animation</div>
+  <div class="scene-tab" data-scene="s3">3. Multi-Mission</div>
+  <span class="scene-title">COMMAND CENTER — NEW ELEMENTS</span>
+</nav>
+
+<!-- ═══ SCENE 1: COGNITIVE MIRROR ═══ -->
+<div class="scene active" id="s1">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="cc-main">
+      <div class="cc-header">
+        <div class="cc-header-left"><span class="cc-title">Command Center</span><div class="cc-tabs"><button class="cc-tab">Research</button><button class="cc-tab active">Build</button><button class="cc-tab">Deploy</button></div></div>
+      </div>
+      <div class="pipeline-bar">
+        <div class="pipe-step done"><span class="pipe-dot"></span>Query</div><span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step active"><span class="pipe-dot"></span>Understanding</div><span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-dot"></span>Executing</div><span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-dot"></span>Complete</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-left">
+          <div class="sec-label">Missions</div>
+          <div class="mission-item selected">
+            <div class="mission-name">Auth Module Refactor</div>
+            <div class="mission-meta"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:4px;height:4px;border-radius:50%;background:var(--vektor);"></span> understanding</span></div>
+          </div>
+          <div class="sec-label" style="margin-top:8px;">Fleet</div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--vektor);box-shadow:0 0 6px var(--vektor);"></span><span class="fleet-name">Vektor</span><span class="fleet-status" style="color:var(--vektor);">thinking</span></div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--luca);"></span><span class="fleet-name">Luca</span><span class="fleet-status">idle</span></div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--anima);"></span><span class="fleet-name">Anima</span><span class="fleet-status">idle</span></div>
+        </div>
+
+        <div class="cc-thread" style="flex:1;">
+          <div class="thread-header"><span class="thread-title">Synthesis</span><span class="thread-sub">awaiting confirmation</span></div>
+          <div class="thread-messages">
+            <div class="msg"><div class="msg-role user">Riley</div><div class="msg-text">Refactor the auth module to use JWT refresh tokens, add comprehensive tests for all edge cases, and update the API documentation.</div></div>
+
+            <!-- ★ COGNITIVE MIRROR CARD ★ -->
+            <div class="mirror">
+              <div class="mirror-label"><span class="mirror-pulse"></span>Vektor's Understanding</div>
+              <div class="mirror-section">
+                <div class="mirror-heading">What I think you want</div>
+                <div class="mirror-text">Replace session-based auth with JWT refresh token rotation. Write comprehensive tests covering edge cases. Update API docs to match the new flow.</div>
+              </div>
+              <div class="mirror-section">
+                <div class="mirror-heading">What I'm assuming</div>
+                <div class="mirror-text">Keep the existing user model and database schema. No breaking changes to the public API. Token expiry defaults to 15min access / 7d refresh.</div>
+              </div>
+              <div class="mirror-section" style="margin-bottom:0;">
+                <div class="mirror-heading">What I'm uncertain about</div>
+                <div class="mirror-text">Whether to migrate existing sessions gracefully or force re-login. Whether the refresh token should be httpOnly cookie or localStorage. Whether concurrent multi-tab refresh should be supported.</div>
+              </div>
+              <div class="mirror-actions">
+                <button class="mirror-go">Looks right, go</button>
+                <button class="mirror-adjust">Let me clarify</button>
+              </div>
+            </div>
+          </div>
+          <div class="thread-input-area"><div class="thread-input"><input class="thread-input-field" placeholder="Clarify assumptions or say 'go'..." /><button class="thread-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 2: COMPLETION SETTLING ═══ -->
+<div class="scene" id="s2">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="cc-main">
+      <div class="cc-header">
+        <div class="cc-header-left"><span class="cc-title">Command Center</span><div class="cc-tabs"><button class="cc-tab">Research</button><button class="cc-tab active">Build</button><button class="cc-tab">Deploy</button></div></div>
+        <div class="cc-stats">
+          <div class="cc-stat"><span class="cc-stat-val">3</span><span class="cc-stat-label">complete</span></div>
+          <div class="cc-stat"><span class="cc-stat-val">$0.34</span><span class="cc-stat-label">cost</span></div>
+          <div class="cc-stat"><span class="cc-stat-val">4m 12s</span><span class="cc-stat-label">elapsed</span></div>
+        </div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-left">
+          <div class="sec-label">Missions</div>
+          <div class="mission-item" style="opacity:0.5;">
+            <div class="mission-name" style="font-weight:350; color:var(--text-tertiary);">Auth Module Refactor</div>
+            <div class="mission-meta"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:4px;height:4px;border-radius:50%;background:var(--text-ghost);"></span> done</span><span>$0.34</span></div>
+          </div>
+          <div class="archive-toggle">&#9656; Archive (2)</div>
+          <div class="sec-label" style="margin-top:8px;">Fleet</div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--vektor);"></span><span class="fleet-name">Vektor</span><span class="fleet-status">idle</span></div>
+          <div class="worker-tree">
+            <div class="worker-item"><span class="worker-connector">&#9500;</span><span class="worker-dot done"></span><span class="worker-name">v-auth</span><span class="worker-status" style="color:var(--green-accent);opacity:0.6;">done</span></div>
+            <div class="worker-item"><span class="worker-connector">&#9500;</span><span class="worker-dot done"></span><span class="worker-name">v-tests</span><span class="worker-status" style="color:var(--green-accent);opacity:0.6;">22/22</span></div>
+            <div class="worker-item"><span class="worker-connector">&#9492;</span><span class="worker-dot done"></span><span class="worker-name">v-docs</span><span class="worker-status" style="color:var(--green-accent);opacity:0.6;">done</span></div>
+          </div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--luca);"></span><span class="fleet-name">Luca</span><span class="fleet-status">idle</span></div>
+        </div>
+
+        <div class="cc-feed">
+          <div class="completion-summary">
+            <div class="completion-title">Build Complete</div>
+            <div class="completion-text">3 agents finished: auth refactored to JWT, 22 tests passing, API docs updated.</div>
+            <div class="completion-meta"><span>4m 12s</span><span>$0.34</span><span>12 files</span><span>22/22 tests</span></div>
+          </div>
+          <div class="feed-header"><span class="feed-title">Results</span><span class="feed-meta">all complete</span></div>
+          <div class="feed-list">
+            <div class="feed-item done"><div class="feed-item-title"><span class="done-check">&check;</span> JWT refresh token rotation</div><div class="feed-item-agent">v-auth</div><div class="feed-item-meta"><span class="feed-item-badge">refactor</span><span class="feed-item-stat">+142 -89</span></div></div>
+            <div class="feed-item done"><div class="feed-item-title"><span class="done-check">&check;</span> Token versioning</div><div class="feed-item-agent">v-auth</div><div class="feed-item-meta"><span class="feed-item-badge">new</span><span class="feed-item-stat">+67</span></div></div>
+            <div class="feed-item done"><div class="feed-item-title"><span class="done-check">&check;</span> 22 auth tests passing</div><div class="feed-item-agent">v-tests</div><div class="feed-item-meta"><span class="feed-item-badge">test</span><span class="feed-item-stat" style="color:var(--green-accent)">22/22</span></div></div>
+            <div class="feed-item done"><div class="feed-item-title"><span class="done-check">&check;</span> API docs updated</div><div class="feed-item-agent">v-docs</div><div class="feed-item-meta"><span class="feed-item-badge">docs</span><span class="feed-item-stat">+89</span></div></div>
+          </div>
+        </div>
+
+        <div class="cc-thread">
+          <div class="thread-header"><span class="thread-title">Synthesis</span><span class="thread-sub">complete</span></div>
+          <div class="thread-messages">
+            <div class="msg"><div class="msg-role agent" style="opacity:0.6;">Vektor</div>
+              <div class="msg-text agent-text" style="color:var(--text-secondary);">All three workstreams are done. Auth refactored to JWT, 22 tests passing, API docs updated. The 100ms debounce on concurrent refreshes is the one thing worth reviewing in production.</div>
+              <div class="msg-time" style="opacity:0.5;">2:18 AM</div>
+            </div>
+
+            <!-- ★ SETTLING: the closing rule ★ -->
+            <div class="settling-rule"></div>
+
+            <div style="text-align:center;">
+              <div class="settled-title">Done.</div>
+              <div class="settled-time">completed in 4m 12s</div>
+            </div>
+          </div>
+          <div class="thread-input-area"><div class="thread-input"><input class="thread-input-field" placeholder="Ask follow-up questions, start a new task..." /><button class="thread-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 3: MULTI-MISSION with breathing borders ═══ -->
+<div class="scene" id="s3">
+  <div class="app">
+    <div class="rail"><div class="rail-logo">L</div></div>
+    <div class="cc-main">
+      <div class="cc-header">
+        <div class="cc-header-left"><span class="cc-title">Command Center</span><div class="cc-tabs"><button class="cc-tab">Research</button><button class="cc-tab active">Build</button><button class="cc-tab">Deploy</button></div></div>
+        <div class="cc-stats">
+          <div class="cc-stat"><span class="cc-stat-val">5</span><span class="cc-stat-label">agents</span></div>
+          <div class="cc-stat"><span class="cc-stat-val">$0.42</span><span class="cc-stat-label">cost</span></div>
+        </div>
+      </div>
+      <div class="pipeline-bar">
+        <div class="pipe-step done"><span class="pipe-dot"></span>Query</div><span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step done"><span class="pipe-dot"></span>Decompose</div><span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step active"><span class="pipe-dot"></span>Executing</div><span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-dot"></span>Complete</div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-left">
+          <div class="sec-label">Missions</div>
+
+          <!-- Selected mission -->
+          <div class="mission-item selected">
+            <div class="mission-name">Auth Module Refactor</div>
+            <div class="mission-meta"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:4px;height:4px;border-radius:50%;background:var(--green-accent);"></span> executing</span><span>$0.18</span></div>
+          </div>
+          <div class="worker-tree">
+            <div class="worker-item"><span class="worker-connector">&#9500;</span><span class="worker-dot active"></span><span class="worker-name">v-auth</span><span class="worker-status">writing</span></div>
+            <div class="worker-item"><span class="worker-connector">&#9500;</span><span class="worker-dot active"></span><span class="worker-name">v-tests</span><span class="worker-status">14/22</span></div>
+            <div class="worker-item"><span class="worker-connector">&#9492;</span><span class="worker-dot waiting"></span><span class="worker-name">v-docs</span><span class="worker-status">queued</span></div>
+          </div>
+
+          <!-- Background mission — breathing border -->
+          <div class="mission-item background">
+            <div class="mission-name">API Rate Limiting</div>
+            <div class="mission-meta"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:4px;height:4px;border-radius:50%;background:var(--green-accent);"></span> executing</span><span>$0.08</span></div>
+          </div>
+          <div class="worker-tree" style="opacity:0.5;">
+            <div class="worker-item"><span class="worker-connector">&#9492;</span><span class="worker-dot active"></span><span class="worker-name">v-limiter</span><span class="worker-status">scanning</span></div>
+          </div>
+
+          <!-- Background mission (different agent, luca-colored breathing) -->
+          <div class="mission-item background luca-mission">
+            <div class="mission-name">Memory Graph Redesign</div>
+            <div class="mission-meta"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:4px;height:4px;border-radius:50%;background:var(--green-accent);"></span> executing</span><span>$0.16</span></div>
+          </div>
+          <div class="worker-tree" style="opacity:0.5;">
+            <div class="worker-item"><span class="worker-connector">&#9492;</span><span class="worker-dot active"></span><span class="worker-name">l-schema</span><span class="worker-status">reading</span></div>
+          </div>
+
+          <div class="archive-toggle">&#9656; Archive (2)</div>
+
+          <div class="sec-label" style="margin-top:8px;">Fleet</div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--vektor);box-shadow:0 0 6px var(--vektor);"></span><span class="fleet-name">Vektor</span><span class="fleet-status" style="color:var(--vektor);">4 workers</span></div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--luca);box-shadow:0 0 6px var(--luca);"></span><span class="fleet-name">Luca</span><span class="fleet-status" style="color:var(--luca);">1 worker</span></div>
+          <div class="fleet-agent"><span class="fleet-dot" style="background:var(--anima);"></span><span class="fleet-name">Anima</span><span class="fleet-status">idle</span></div>
+        </div>
+
+        <div class="cc-feed">
+          <div class="feed-header"><span class="feed-title">Auth Module Refactor</span><span class="feed-meta">4 changes</span></div>
+          <div class="feed-list">
+            <div class="feed-item"><div class="feed-item-title">JWT refresh token rotation</div><div class="feed-item-agent">v-auth &middot; auth/token-manager.js</div><div class="feed-item-meta"><span class="feed-item-badge">refactor</span><span class="feed-item-stat">+142 -89</span></div></div>
+            <div class="feed-item"><div class="feed-item-title">Token versioning for concurrency</div><div class="feed-item-agent">v-auth &middot; auth/refresh.js</div><div class="feed-item-meta"><span class="feed-item-badge">new</span><span class="feed-item-stat">+67</span></div></div>
+            <div class="feed-item"><div class="feed-item-title">Auth edge case tests (14 passing)</div><div class="feed-item-agent">v-tests &middot; tests/auth.test.js</div><div class="feed-item-meta"><span class="feed-item-badge">test</span><span class="feed-item-stat">14/22</span></div></div>
+          </div>
+        </div>
+
+        <div class="cc-thread">
+          <div class="thread-header"><span class="thread-title">Synthesis</span><span class="thread-sub">executing &middot; Auth Refactor</span></div>
+          <div class="thread-messages">
+            <div class="msg"><div class="msg-role agent">Vektor</div><div class="msg-text agent-text">v-auth finished the core JWT rotation. Token versioning handles concurrent refreshes cleanly. v-tests is at 14/22 — the migration path tests are next.</div><div class="msg-time">2:16 AM</div></div>
+          </div>
+          <div class="thread-input-area"><div class="thread-input"><input class="thread-input-field" placeholder="Redirect agents, ask about progress..." /><button class="thread-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.scene-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.scene-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.scene).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

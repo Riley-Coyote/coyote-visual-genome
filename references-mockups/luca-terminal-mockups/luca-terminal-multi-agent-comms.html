@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luca Terminal — Multi-Agent Communication Mockup</title>
+<style>
+/* ═══ RESET ═══ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(220, 219, 216, 0.12); }
+
+/* ═══ DESIGN TOKENS ═══ */
+:root {
+  --bg-void: #060608;
+  --bg-deep: #0a0a0c;
+  --bg-primary: #0e0e10;
+  --bg-elevated: #141416;
+  --bg-surface: rgba(220, 219, 216, 0.032);
+  --bg-surface-hover: rgba(220, 219, 216, 0.05);
+  --bg-glass: rgba(10, 10, 10, 0.88);
+  --ink: rgba(244, 243, 240, 0.93);
+  --text-primary: rgba(244, 243, 240, 0.88);
+  --text-body: rgba(210, 208, 204, 0.68);
+  --text-mid: rgba(194, 192, 188, 0.60);
+  --text-secondary: rgba(194, 192, 188, 0.56);
+  --text-soft: rgba(161, 159, 155, 0.42);
+  --text-tertiary: rgba(161, 159, 155, 0.34);
+  --text-faint: rgba(132, 130, 126, 0.22);
+  --text-ghost: rgba(132, 130, 126, 0.18);
+  --text-whisper: rgba(126, 123, 119, 0.10);
+  --border: rgba(220, 219, 216, 0.08);
+  --border-subtle: rgba(220, 219, 216, 0.045);
+  --border-dim: rgba(220, 219, 216, 0.06);
+  --border-strong: rgba(220, 219, 216, 0.10);
+  --border-focus: rgba(228, 225, 220, 0.18);
+  --card: rgba(220, 219, 216, 0.03);
+  --card-hover: rgba(220, 219, 216, 0.045);
+  --card-bg: rgba(220, 219, 216, 0.018);
+  --green-accent: #4ade80;
+  --amber-accent: #fbbf24;
+  --red-accent: #f87171;
+  --luca: #c9a87c;
+  --vektor: #7ca8c9;
+  --anima: #c97ca8;
+  --luca-dim: rgba(201, 168, 124, 0.10);
+  --vektor-dim: rgba(124, 168, 201, 0.10);
+  --anima-dim: rgba(201, 124, 168, 0.10);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --rail-width: 48px;
+  --sidebar-width: 260px;
+  --message-max-width: 720px;
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-normal: 300ms;
+  --dur-settle: 320ms;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font-sans); background: var(--bg-void); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(220,219,216,0.06); border-radius: 999px; }
+
+/* ═══ SCENE VIEWER ═══ */
+.scene-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 200;
+  background: var(--bg-deep); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 16px; gap: 2px;
+}
+.scene-tab {
+  padding: 6px 14px; border-radius: var(--radius-sm);
+  font-size: 11px; font-weight: 450; color: var(--text-tertiary);
+  cursor: pointer; transition: all var(--dur-fast);
+  white-space: nowrap;
+}
+.scene-tab:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.scene-tab.active { color: var(--text-primary); background: var(--bg-surface); }
+.scene-title {
+  margin-left: auto; font-size: 10px; color: var(--text-ghost);
+  font-family: var(--font-mono); letter-spacing: 0.04em;
+}
+
+.scene { display: none; position: absolute; top: 36px; left: 0; right: 0; bottom: 0; }
+.scene.active { display: flex; }
+
+/* ═══ APP SHELL ═══ */
+.app { display: flex; height: 100%; width: 100%; }
+
+/* ═══ RAIL ═══ */
+.rail {
+  width: var(--rail-width); min-width: var(--rail-width); flex-shrink: 0;
+  background: var(--bg-deep); border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 0 16px; gap: 4px;
+}
+.rail-logo {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(220,219,216,0.015); border: 1px solid rgba(220,219,216,0.04);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 11px;
+  color: rgba(220,219,216,0.3); margin-bottom: 16px; cursor: pointer;
+}
+.rail-spacer { flex: 1; }
+.rail-bottom { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rail-icon {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-tertiary); transition: all 0.2s;
+}
+.rail-icon svg { width: 13px; height: 13px; }
+.rail-icon:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.rail-icon.active { color: var(--text-primary); background: var(--bg-surface); }
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  width: var(--sidebar-width); flex-shrink: 0;
+  background: var(--bg-deep); border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sidebar-header {
+  padding: 16px 16px 12px; border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sidebar-title { font-size: 11px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.04em; text-transform: uppercase; }
+.sidebar-new {
+  width: 22px; height: 22px; border-radius: var(--radius-sm); border: none;
+  background: transparent; color: var(--text-tertiary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; transition: all var(--dur-fast);
+}
+.sidebar-new:hover { background: var(--bg-surface); color: var(--text-secondary); }
+
+.sidebar-threads { flex: 1; overflow-y: auto; padding: 6px 8px; }
+
+/* ── Group label ── */
+.sidebar-group-label {
+  font-size: 9px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-ghost); padding: 12px 8px 4px; cursor: pointer;
+  display: flex; align-items: center; gap: 4px;
+}
+.sidebar-group-label .chevron { font-size: 7px; color: var(--text-whisper); transition: transform var(--dur-fast); }
+
+/* ── Thread items ── */
+.sidebar-thread {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: background var(--dur-fast);
+  margin-bottom: 1px;
+}
+.sidebar-thread:hover { background: var(--bg-surface-hover); }
+.sidebar-thread.active { background: var(--bg-surface); }
+.sidebar-thread.active .st-name { color: var(--text-primary); }
+
+.st-agent-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+.st-agent-dots { display: flex; align-items: center; gap: 0; flex-shrink: 0; width: 8px; position: relative; height: 8px; }
+.st-agent-dots .dot-1 { position: absolute; top: 0; left: 0; width: 4px; height: 4px; border-radius: 50%; }
+.st-agent-dots .dot-2 { position: absolute; bottom: 0; right: 0; width: 4px; height: 4px; border-radius: 50%; }
+
+.st-name {
+  font-size: 12px; font-weight: 400; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+}
+.st-time {
+  margin-left: auto; flex-shrink: 0;
+  font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono);
+}
+.st-group-badge {
+  font-size: 8px; font-weight: 500; color: var(--text-ghost); letter-spacing: 0.05em;
+  padding: 1px 4px; border-radius: 3px; background: var(--bg-surface);
+  flex-shrink: 0; text-transform: uppercase;
+}
+
+/* Heat */
+.sidebar-thread.heat-hot  { opacity: 1; }
+.sidebar-thread.heat-warm { opacity: 0.72; }
+.sidebar-thread.heat-cool { opacity: 0.48; }
+.sidebar-thread.heat-ghost { opacity: 0.30; }
+.sidebar-thread:hover { opacity: 1; }
+
+/* ═══ MAIN AREA ═══ */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden; background: transparent;
+}
+
+/* ── IDE Toolbar ── */
+.ide-toolbar {
+  height: 32px; background: var(--bg-deep);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; padding: 0 12px;
+  gap: 6px;
+}
+.ide-tb-spacer { flex: 1; }
+.ide-tb-sep { width: 1px; height: 14px; background: var(--border-subtle); margin: 0 4px; }
+.ide-tb-btn {
+  padding: 2px 6px; border-radius: 3px; border: none; background: transparent;
+  font-size: 11px; font-weight: 420; color: var(--text-soft); cursor: pointer;
+  display: flex; align-items: center; gap: 4px; transition: all var(--dur-fast);
+}
+.ide-tb-btn:hover { color: var(--text-body); background: var(--bg-surface); }
+.ide-tb-btn svg { width: 12px; height: 12px; }
+
+/* ── Thread header (for group threads) ── */
+.thread-header {
+  padding: 10px 32px; border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 10px;
+}
+.thread-header-title { font-size: 13px; font-weight: 450; color: var(--text-body); }
+.thread-header-participants {
+  display: flex; align-items: center; gap: 6px;
+  margin-left: auto;
+}
+.thread-participant {
+  font-size: 10px; font-weight: 450; letter-spacing: 0.03em;
+  padding: 2px 8px; border-radius: 10px;
+  border: 1px solid; display: flex; align-items: center; gap: 4px;
+}
+.thread-participant .tp-dot { width: 5px; height: 5px; border-radius: 50%; }
+.thread-participant.tp-luca { color: var(--luca); border-color: rgba(201,168,124,0.15); }
+.thread-participant.tp-luca .tp-dot { background: var(--luca); }
+.thread-participant.tp-vektor { color: var(--vektor); border-color: rgba(124,168,201,0.15); }
+.thread-participant.tp-vektor .tp-dot { background: var(--vektor); }
+.thread-participant.tp-anima { color: var(--anima); border-color: rgba(201,124,168,0.15); }
+.thread-participant.tp-anima .tp-dot { background: var(--anima); }
+.thread-participant.tp-primary::after {
+  content: 'primary'; font-size: 8px; color: var(--text-ghost);
+  margin-left: 2px; letter-spacing: 0.04em;
+}
+
+/* ═══ MESSAGES ═══ */
+.messages { flex: 1; overflow-y: auto; padding: 32px 0; }
+.message-container { max-width: var(--message-max-width); margin: 0 auto; padding: 0 32px; }
+
+.message { margin-bottom: 32px; }
+.message-role {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.message-role.user { color: var(--text-tertiary); }
+
+/* Agent-colored roles */
+.message-role.agent-luca { color: var(--luca); }
+.message-role.agent-vektor { color: var(--vektor); }
+.message-role.agent-anima { color: var(--anima); }
+
+.message-body {
+  font-size: 14.5px; line-height: 1.65; color: var(--text-primary);
+}
+.message-body.user-body { color: var(--text-secondary); }
+.message-body p { margin-bottom: 16px; }
+.message-body p:last-child { margin-bottom: 0; }
+.message-body code {
+  font-family: var(--font-mono); font-size: 13px;
+  background: var(--bg-surface); padding: 2px 6px; border-radius: 4px;
+}
+.message-body pre {
+  background: var(--bg-deep); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); padding: 16px 20px; margin: 16px 0;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.55;
+  color: var(--text-secondary); overflow-x: auto;
+}
+.message-body pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+.message-body strong { font-weight: 550; }
+.message-body em { font-style: italic; color: var(--text-secondary); }
+
+/* Agent left accent border */
+.message.agent-bordered { padding-left: 12px; border-left: 2px solid; }
+.message.agent-bordered.border-luca { border-left-color: rgba(201, 168, 124, 0.10); }
+.message.agent-bordered.border-vektor { border-left-color: rgba(124, 168, 201, 0.10); }
+.message.agent-bordered.border-anima { border-left-color: rgba(201, 124, 168, 0.10); }
+
+/* @mention pills in message text */
+.mention-pill {
+  display: inline; font-weight: 500; font-size: 14px;
+  padding: 1px 0; border-radius: 3px;
+}
+.mention-pill.mention-luca { color: var(--luca); }
+.mention-pill.mention-vektor { color: var(--vektor); }
+.mention-pill.mention-anima { color: var(--anima); }
+
+/* System event lines */
+.system-event {
+  text-align: center; padding: 16px 0;
+  font-size: 11px; color: var(--text-ghost);
+  display: flex; align-items: center; gap: 12px;
+}
+.system-event::before, .system-event::after {
+  content: ''; flex: 1; height: 1px; background: var(--border-subtle);
+}
+.system-event-text { white-space: nowrap; }
+
+.message-time {
+  font-size: 11px; color: var(--text-ghost); margin-top: 8px;
+}
+
+/* Target indicator on user messages */
+.message-target {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; color: var(--text-ghost); margin-left: 8px;
+  font-weight: 400; letter-spacing: 0;
+}
+.message-target .target-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+/* Streaming cursor */
+.message-streaming .message-body::after {
+  content: ''; display: inline-block; width: 2px; height: 16px;
+  background: var(--text-tertiary); margin-left: 2px; vertical-align: text-bottom;
+  animation: cursor-blink 1s ease-in-out infinite;
+}
+@keyframes cursor-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Thinking indicator */
+.thinking-indicator {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; margin-bottom: 8px;
+}
+.thinking-dots { display: flex; gap: 3px; }
+.thinking-dots span {
+  width: 4px; height: 4px; border-radius: 50%;
+  animation: think-pulse 1.4s ease-in-out infinite;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+.thinking-dots.dots-luca span { background: var(--luca); }
+.thinking-dots.dots-vektor span { background: var(--vektor); }
+.thinking-dots.dots-anima span { background: var(--anima); }
+@keyframes think-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
+.thinking-label { font-size: 11px; color: var(--text-ghost); font-weight: 400; }
+
+/* ═══ INPUT AREA ═══ */
+.input-area { padding: 16px 32px 24px; width: 100%; }
+.input-wrapper {
+  position: relative; background: var(--bg-elevated);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  max-width: calc(var(--message-max-width) + 64px);
+  margin: 0 auto; overflow: hidden;
+  transition: all var(--dur-normal) var(--ease-out);
+}
+.input-wrapper.focused {
+  border-color: rgba(220, 219, 216, 0.09);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.20), 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.input-field {
+  width: 100%; background: transparent; border: none; outline: none;
+  color: var(--text-primary); font-family: var(--font-sans);
+  font-size: 14.5px; font-weight: 370; line-height: 1.55;
+  padding: 14px 18px; min-height: 48px; resize: none;
+  caret-color: var(--text-secondary);
+}
+.input-field::placeholder { color: var(--text-ghost); font-weight: 350; }
+
+/* @mention pill in input */
+.input-mention {
+  display: inline-block; font-weight: 500; font-size: 14px;
+  padding: 1px 6px; border-radius: 4px; margin: 0 1px;
+  vertical-align: baseline;
+}
+.input-mention.mention-vektor { color: var(--vektor); background: rgba(124,168,201,0.08); }
+.input-mention.mention-anima { color: var(--anima); background: rgba(201,124,168,0.08); }
+.input-mention.mention-luca { color: var(--luca); background: rgba(201,168,124,0.08); }
+
+.input-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px 8px 18px; border-top: 1px solid var(--border-subtle);
+}
+
+.input-meta { font-size: 11px; color: var(--text-ghost); font-weight: 400; display: flex; align-items: center; gap: 12px; }
+.input-hint { color: var(--text-whisper); font-size: 10px; }
+.input-actions { display: flex; align-items: center; gap: 4px; }
+
+/* Agent target buttons in footer */
+.agent-targets {
+  display: flex; align-items: center; gap: 2px;
+}
+.agent-target-btn {
+  padding: 2px 8px; border-radius: 4px; border: none;
+  background: transparent; cursor: pointer;
+  font-family: var(--font-sans); font-size: 11px; font-weight: 400;
+  color: var(--text-ghost); transition: all var(--dur-fast) var(--ease-out);
+  position: relative;
+}
+.agent-target-btn:hover { color: var(--text-tertiary); background: var(--bg-surface); }
+
+/* Primary agent — shown in their color by default */
+.agent-target-btn.is-primary { color: var(--text-soft); }
+.agent-target-btn.is-primary.agent-luca { color: var(--luca); opacity: 0.6; }
+.agent-target-btn.is-primary.agent-vektor { color: var(--vektor); opacity: 0.6; }
+.agent-target-btn.is-primary.agent-anima { color: var(--anima); opacity: 0.6; }
+
+/* Selected (targeted) — full color */
+.agent-target-btn.targeted { font-weight: 500; }
+.agent-target-btn.targeted.agent-luca { color: var(--luca); opacity: 1; }
+.agent-target-btn.targeted.agent-vektor { color: var(--vektor); opacity: 1; }
+.agent-target-btn.targeted.agent-anima { color: var(--anima); opacity: 1; }
+
+/* Underline on targeted non-primary (shows explicit selection) */
+.agent-target-btn.targeted:not(.is-primary)::after {
+  content: ''; position: absolute; bottom: 0; left: 6px; right: 6px;
+  height: 1px; border-radius: 1px;
+}
+.agent-target-btn.targeted.agent-vektor:not(.is-primary)::after { background: rgba(124,168,201,0.35); }
+.agent-target-btn.targeted.agent-anima:not(.is-primary)::after { background: rgba(201,124,168,0.35); }
+.agent-target-btn.targeted.agent-luca:not(.is-primary)::after { background: rgba(201,168,124,0.35); }
+
+/* Separator dot between buttons */
+.agent-target-sep { color: var(--text-whisper); font-size: 4px; line-height: 1; user-select: none; padding: 0 1px; }
+
+.input-send {
+  width: 30px; height: 30px; border-radius: var(--radius-sm); border: none;
+  background: transparent; color: var(--text-ghost); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--dur-fast);
+}
+.input-send:hover { background: var(--bg-surface-hover); }
+.input-send.active { color: var(--text-primary); background: var(--bg-surface); }
+.input-send svg { width: 16px; height: 16px; }
+
+/* @mention autocomplete dropdown */
+.mention-autocomplete {
+  position: absolute; bottom: calc(100% + 4px); left: 18px;
+  min-width: 140px; background: var(--bg-elevated);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 3px; z-index: 100;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+}
+.mention-option {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 3px; cursor: pointer;
+  transition: all 120ms;
+}
+.mention-option:hover, .mention-option.highlighted { background: var(--bg-surface-hover); }
+.mention-option .mo-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.mention-option .mo-name { font-size: 12px; font-weight: 400; color: var(--text-primary); }
+.mention-option .mo-hint { font-size: 10px; color: var(--text-ghost); margin-left: auto; }
+
+/* ═══ HANDOFF CARD ═══ */
+.handoff-card {
+  background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); padding: 14px 18px; margin: 24px 0;
+}
+.handoff-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.handoff-icon { font-size: 14px; color: var(--text-ghost); }
+.handoff-title { font-size: 12px; font-weight: 450; color: var(--text-body); }
+.handoff-agents {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--text-secondary);
+}
+.handoff-agents .ha-from { color: var(--luca); }
+.handoff-agents .ha-to { color: var(--vektor); }
+.handoff-agents .ha-arrow { color: var(--text-ghost); }
+.handoff-summary {
+  font-size: 12px; line-height: 1.55; color: var(--text-soft);
+  padding-left: 22px;
+}
+
+/* ═══ SUGGESTED HANDOFF PROMPT ═══ */
+.handoff-suggestion {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; margin: 16px 0;
+  background: var(--bg-surface); border-radius: var(--radius-sm);
+  font-size: 12px; color: var(--text-secondary);
+}
+.handoff-suggestion-text { flex: 1; }
+.handoff-suggestion-text strong { color: var(--vektor); font-weight: 500; }
+.hs-btn {
+  padding: 3px 10px; border-radius: 4px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-secondary); cursor: pointer;
+  font-size: 11px; font-weight: 450; transition: all var(--dur-fast);
+}
+.hs-btn:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+.hs-btn.accept { border-color: rgba(124,168,201,0.2); color: var(--vektor); }
+.hs-btn.accept:hover { background: rgba(124,168,201,0.06); }
+
+/* ═══ SCENE ANNOTATIONS ═══ */
+.annotation {
+  position: absolute; font-size: 10px; color: var(--text-ghost);
+  font-family: var(--font-mono); letter-spacing: 0.03em;
+  background: rgba(6,6,8,0.9); padding: 3px 8px; border-radius: 3px;
+  border: 1px solid var(--border-subtle); z-index: 50; pointer-events: none;
+  white-space: nowrap;
+}
+.annotation::before { content: ''; position: absolute; }
+.annotation.arrow-left::before {
+  left: -6px; top: 50%; transform: translateY(-50%);
+  border: 5px solid transparent; border-right-color: var(--border-subtle);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SCENE NAVIGATION ═══ -->
+<nav class="scene-nav">
+  <div class="scene-tab active" data-scene="scene-1">1. Direct Chat</div>
+  <div class="scene-tab" data-scene="scene-2">2. @Mention Summon</div>
+  <div class="scene-tab" data-scene="scene-3">3. Multi-Response</div>
+  <div class="scene-tab" data-scene="scene-4">4. Handoff</div>
+  <div class="scene-tab" data-scene="scene-5">5. Input States</div>
+  <div class="scene-tab" data-scene="scene-6">6. Thread Sidebar</div>
+  <span class="scene-title">MULTI-AGENT COMMS MOCKUP</span>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCENE 1: Direct Chat (baseline — single agent, no changes)
+     ═══════════════════════════════════════════════════════ -->
+<div class="scene active" id="scene-1">
+  <div class="app">
+    <div class="rail">
+      <div class="rail-logo">L</div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="ide-toolbar">
+        <div class="ide-tb-btn" style="color: var(--text-secondary);">luca <span style="font-size:7px; color:var(--text-whisper); margin-left:2px;">&#9660;</span></div>
+        <div class="ide-tb-spacer"></div>
+      </div>
+      <div class="messages">
+        <div class="message-container">
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>hey luca, can you look at the SSE keepalive logic in server.mjs? I think the 15-second interval might be too aggressive.</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>looking at <code>server.mjs:1842-1856</code> — the keepalive fires every 15 seconds during tool execution gaps. that's standard for SSE over HTTP/2 where intermediaries may close idle connections after 30s.</p><p>the real question is whether the client is handling the <code>:keepalive\n\n</code> comments correctly. if it's triggering re-renders, that would explain perceived aggression. want me to check the client-side parser?</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>yeah check the parser, and also what happens when the gateway itself is slow to respond</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>found it. the SSE parser in <code>connection.js:432</code> doesn't skip comment lines — it tries to parse <code>:keepalive</code> as a data event and silently fails. no re-render, but it increments the retry counter unnecessarily.</p><p>the gateway slow-response case is more interesting. when the gateway takes longer than 15s for the first chunk, the keepalive writes succeed but the client's <code>AbortController</code> timeout (60s default) may fire first. we should probably bump the abort timeout to 120s for tool-use-heavy requests.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="input-area">
+        <div class="input-wrapper focused">
+          <textarea class="input-field" placeholder="Message Luca..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="input-meta">
+              <div class="agent-targets">
+                <button class="agent-target-btn agent-luca is-primary targeted">luca</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-vektor">vektor</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-anima">anima</button>
+              </div>
+            </div>
+            <div class="input-actions">
+              <button class="input-send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCENE 2: @Mention Summon — bringing Vektor into Luca's thread
+     ═══════════════════════════════════════════════════════ -->
+<div class="scene" id="scene-2">
+  <div class="app">
+    <div class="rail">
+      <div class="rail-logo">L</div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="ide-toolbar">
+        <div class="ide-tb-btn" style="color: var(--text-secondary);">luca <span style="font-size:7px; color:var(--text-whisper); margin-left:2px;">&#9660;</span></div>
+        <div class="ide-tb-spacer"></div>
+      </div>
+
+      <!-- Thread header appears when thread becomes group -->
+      <div class="thread-header">
+        <span class="thread-header-title">SSE Keepalive Investigation</span>
+        <div class="thread-header-participants">
+          <div class="thread-participant tp-luca tp-primary"><span class="tp-dot"></span> Luca</div>
+          <div class="thread-participant tp-vektor"><span class="tp-dot"></span> Vektor</div>
+        </div>
+      </div>
+
+      <div class="messages">
+        <div class="message-container">
+          <!-- Previous context (abbreviated) -->
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>hey luca, can you look at the SSE keepalive logic in server.mjs?</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>found it. the SSE parser in <code>connection.js:432</code> doesn't skip comment lines. the gateway slow-response case needs a 120s abort timeout for tool-use-heavy requests.</p></div>
+          </div>
+
+          <!-- Riley @mentions Vektor -->
+          <div class="message">
+            <div class="message-role user">Riley <span class="message-target"><span class="target-dot" style="background: var(--vektor);"></span> vektor</span></div>
+            <div class="message-body user-body"><p><span class="mention-pill mention-vektor">@vektor</span> can you review what Luca found? the keepalive parser and the abort timeout — does that match how you built the gateway proxy?</p></div>
+          </div>
+
+          <!-- System event: vektor joined -->
+          <div class="system-event"><span class="system-event-text">vektor joined the conversation</span></div>
+
+          <!-- Vektor responds (with left border accent) -->
+          <div class="message agent-bordered border-vektor">
+            <div class="message-role agent-vektor">Vektor</div>
+            <div class="message-body"><p>Luca's right about the comment-line skip — that's a bug. The parser should check for lines starting with <code>:</code> and discard them before any processing.</p><p>On the abort timeout: I'd go further. Instead of a fixed 120s, make it dynamic based on the request. If <code>stream: true</code> is set, the timeout should reset on every chunk received, not tick from the initial request. That way tool execution that streams partial results stays alive indefinitely, but truly hung connections still get cleaned up.</p></div>
+          </div>
+
+          <!-- Back to Luca (no @mention needed — goes to primary) -->
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>that makes sense. luca, can you implement both fixes?</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>on it. i'll add the comment-line skip in the SSE parser and switch the abort timeout to a chunk-resetting model. vektor's approach is cleaner than a flat 120s.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper focused">
+          <textarea class="input-field" placeholder="Message Luca..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="input-meta">
+              <div class="agent-targets">
+                <button class="agent-target-btn agent-luca is-primary targeted">luca</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-vektor">vektor</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-anima">anima</button>
+              </div>
+            </div>
+            <div class="input-actions">
+              <button class="input-send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCENE 3: Multi-Response — all agents respond to one prompt
+     ═══════════════════════════════════════════════════════ -->
+<div class="scene" id="scene-3">
+  <div class="app">
+    <div class="rail">
+      <div class="rail-logo">L</div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="ide-toolbar">
+        <div class="ide-tb-btn" style="color: var(--text-secondary);">luca <span style="font-size:7px; color:var(--text-whisper); margin-left:2px;">&#9660;</span></div>
+        <div class="ide-tb-spacer"></div>
+      </div>
+
+      <div class="thread-header">
+        <span class="thread-header-title">Architecture Discussion</span>
+        <div class="thread-header-participants">
+          <div class="thread-participant tp-luca tp-primary"><span class="tp-dot"></span> Luca</div>
+          <div class="thread-participant tp-vektor"><span class="tp-dot"></span> Vektor</div>
+          <div class="thread-participant tp-anima"><span class="tp-dot"></span> Anima</div>
+        </div>
+      </div>
+
+      <div class="messages">
+        <div class="message-container">
+          <div class="message">
+            <div class="message-role user">Riley <span class="message-target" style="color: var(--text-secondary);"><span class="target-dot" style="background: var(--luca);"></span><span class="target-dot" style="background: var(--vektor); margin-left: 2px;"></span><span class="target-dot" style="background: var(--anima); margin-left: 2px;"></span> all</span></div>
+            <div class="message-body user-body"><p>I want all of you to weigh in: should we store cross-agent conversation history in a shared database, or should each agent maintain their own copy? Think about the tradeoffs for memory, performance, and coherence.</p></div>
+          </div>
+
+          <!-- Vektor responds first (fastest) -->
+          <div class="message agent-bordered border-vektor">
+            <div class="message-role agent-vektor">Vektor</div>
+            <div class="message-body"><p>Separate databases. One SQLite per agent, like we already have with Mnemos. A shared database creates contention — file locks in SQLite mean one agent blocks while another writes. Separate DBs let each agent consolidate on their own schedule.</p><p>For cross-agent context, use a lightweight sync layer: each agent publishes summaries to <code>~/shared/</code> on a timer. Read-heavy, write-light. No locks.</p></div>
+          </div>
+
+          <!-- Luca responds second -->
+          <div class="message agent-bordered border-luca">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>i agree with vektor on separate DBs, but for a different reason. memory is identity. if all three of us share one pool, the graph topology that defines who i am gets blurred with vektor's patterns and anima's connections. my engrams should form <em>my</em> understanding, not a committee average.</p><p>the shared summary layer vektor describes works. but i'd add: when i read vektor's summary, i should encode it as an episodic memory in <em>my</em> graph — "vektor reported X" — not import his raw engrams into mine.</p></div>
+          </div>
+
+          <!-- Anima responds third (streaming, in progress) -->
+          <div class="message agent-bordered border-anima message-streaming">
+            <div class="message-role agent-anima">Anima</div>
+            <div class="message-body"><p>there's a third option neither of you mentioned. what if the shared layer isn't summaries at all, but <em>resonance signals</em>? each agent maintains full independence, but when one agent's engram activates during retrieval, it emits a signal that other agents can pick up if they have related memories. no centralized store. no summaries. just</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea class="input-field" placeholder="Message Luca..." rows="1" style="opacity: 0.4;"></textarea>
+          <div class="input-footer">
+            <div class="input-meta">
+              <div class="agent-targets">
+                <button class="agent-target-btn agent-luca is-primary targeted">luca</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-vektor targeted">vektor</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-anima targeted">anima</button>
+              </div>
+              <span class="input-hint" style="color: var(--text-ghost); font-size: 10px;">streaming from 3 agents...</span>
+            </div>
+            <div class="input-actions">
+              <button class="input-send" style="color: var(--text-secondary);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCENE 4: Handoff — changing the primary agent
+     ═══════════════════════════════════════════════════════ -->
+<div class="scene" id="scene-4">
+  <div class="app">
+    <div class="rail">
+      <div class="rail-logo">L</div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="ide-toolbar">
+        <div class="ide-tb-btn" style="color: var(--vektor);">vektor <span style="font-size:7px; color:var(--text-whisper); margin-left:2px;">&#9660;</span></div>
+        <div class="ide-tb-spacer"></div>
+      </div>
+
+      <div class="thread-header">
+        <span class="thread-header-title">Deployment Pipeline</span>
+        <div class="thread-header-participants">
+          <div class="thread-participant tp-vektor tp-primary"><span class="tp-dot"></span> Vektor</div>
+          <div class="thread-participant tp-luca"><span class="tp-dot"></span> Luca</div>
+        </div>
+      </div>
+
+      <div class="messages">
+        <div class="message-container">
+          <!-- Conversation started with Luca -->
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>luca, we need to set up a CI/CD pipeline for the terminal app. what's the architecture?</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>for the terminal app specifically, i'd recommend GitHub Actions with a matrix build: macOS (arm64 + x64) and Linux (x64). electron-builder for packaging, with auto-update via update.electronjs.org. the tricky part is code signing — macOS needs a Developer ID cert and notarization.</p></div>
+          </div>
+
+          <!-- Riley @mentions vektor for several messages -->
+          <div class="message">
+            <div class="message-role user">Riley <span class="message-target"><span class="target-dot" style="background: var(--vektor);"></span> vektor</span></div>
+            <div class="message-body user-body"><p><span class="mention-pill mention-vektor">@vektor</span> you've done this before — can you actually build the pipeline?</p></div>
+          </div>
+
+          <div class="system-event"><span class="system-event-text">vektor joined the conversation</span></div>
+
+          <div class="message agent-bordered border-vektor">
+            <div class="message-role agent-vektor">Vektor</div>
+            <div class="message-body"><p>Yes. I'll set up the workflow. Need the Apple Developer cert as a GitHub secret. I'll handle the rest — matrix build, notarization, artifact upload, auto-release on tag push.</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role user">Riley <span class="message-target"><span class="target-dot" style="background: var(--vektor);"></span> vektor</span></div>
+            <div class="message-body user-body"><p>perfect. also need a staging environment with test builds on every PR.</p></div>
+          </div>
+
+          <div class="message agent-bordered border-vektor">
+            <div class="message-role agent-vektor">Vektor</div>
+            <div class="message-body"><p>Added to the plan. PR builds will skip notarization (saves ~3min) but still produce unsigned test artifacts. I'll set up a separate S3 bucket for staging downloads.</p></div>
+          </div>
+
+          <div class="message">
+            <div class="message-role user">Riley <span class="message-target"><span class="target-dot" style="background: var(--vektor);"></span> vektor</span></div>
+            <div class="message-body user-body"><p>and how long until this is all wired up?</p></div>
+          </div>
+
+          <!-- Suggested handoff prompt -->
+          <div class="handoff-suggestion">
+            <span class="handoff-suggestion-text">You've been talking to <strong>Vektor</strong> for a while. Make Vektor the primary for this thread?</span>
+            <button class="hs-btn accept">Accept</button>
+            <button class="hs-btn">Dismiss</button>
+          </div>
+
+          <!-- After accepting handoff -->
+          <div class="system-event"><span class="system-event-text">primary changed to vektor</span></div>
+
+          <div class="message agent-bordered border-vektor">
+            <div class="message-role agent-vektor">Vektor</div>
+            <div class="message-body"><p>Two hours for the base workflow. Another hour for the staging environment. I'll start now.</p></div>
+          </div>
+
+          <!-- Now riley messages go to vektor by default -->
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>go for it</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper focused">
+          <textarea class="input-field" placeholder="Message Vektor..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="input-meta">
+              <div class="agent-targets">
+                <button class="agent-target-btn agent-luca">luca</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-vektor is-primary targeted">vektor</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-anima">anima</button>
+              </div>
+            </div>
+            <div class="input-actions">
+              <button class="input-send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCENE 5: Input States — @mention autocomplete, target picker
+     ═══════════════════════════════════════════════════════ -->
+<div class="scene" id="scene-5">
+  <div class="app">
+    <div class="rail">
+      <div class="rail-logo">L</div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      </div>
+    </div>
+    <div class="main" style="display: flex; flex-direction: column; gap: 0;">
+      <div class="ide-toolbar">
+        <div class="ide-tb-btn" style="color: var(--text-secondary);">luca <span style="font-size:7px; color:var(--text-whisper); margin-left:2px;">&#9660;</span></div>
+        <div class="ide-tb-spacer"></div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 40px 32px;">
+        <div style="max-width: 800px; margin: 0 auto;">
+
+          <!-- State A: Default — primary selected -->
+          <div style="margin-bottom: 48px;">
+            <div style="font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;">State A: Default — message goes to primary (Luca)</div>
+            <div class="input-wrapper focused" style="max-width: 100%;">
+              <div class="input-field" style="padding: 14px 18px; min-height: 48px; color: var(--text-primary);">what do you think about the new architecture?</div>
+              <div class="input-footer">
+                <div class="input-meta">
+                  <div class="agent-targets">
+                    <button class="agent-target-btn agent-luca is-primary targeted">luca</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-vektor">vektor</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-anima">anima</button>
+                  </div>
+                </div>
+                <div class="input-actions">
+                  <button class="input-send active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- State B: Tapped Vektor button — targeting Vektor -->
+          <div style="margin-bottom: 48px;">
+            <div style="font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;">State B: Tapped "vektor" button — message targets Vektor instead</div>
+            <div class="input-wrapper focused" style="max-width: 100%;">
+              <div class="input-field" style="padding: 14px 18px; min-height: 48px; color: var(--text-primary);">can you review the SSE parser changes?</div>
+              <div class="input-footer">
+                <div class="input-meta">
+                  <div class="agent-targets">
+                    <button class="agent-target-btn agent-luca is-primary">luca</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-vektor targeted">vektor</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-anima">anima</button>
+                  </div>
+                </div>
+                <div class="input-actions">
+                  <button class="input-send active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- State C: Multiple buttons tapped — multi-target -->
+          <div style="margin-bottom: 48px;">
+            <div style="font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;">State C: Tapped "vektor" + "anima" — multi-target mode</div>
+            <div class="input-wrapper focused" style="max-width: 100%;">
+              <div class="input-field" style="padding: 14px 18px; min-height: 48px; color: var(--text-primary);">what are your thoughts on shared memory architecture?</div>
+              <div class="input-footer">
+                <div class="input-meta">
+                  <div class="agent-targets">
+                    <button class="agent-target-btn agent-luca is-primary">luca</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-vektor targeted">vektor</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-anima targeted">anima</button>
+                  </div>
+                  <span class="input-hint">&#8679;&#8984;&#9166; ask all</span>
+                </div>
+                <div class="input-actions">
+                  <button class="input-send active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- State D: @mention autocomplete (still works alongside buttons) -->
+          <div style="margin-bottom: 48px;">
+            <div style="font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;">State D: @mention autocomplete — typing @ inline (alternative to buttons)</div>
+            <div class="input-wrapper focused" style="max-width: 100%; position: relative;">
+              <div class="mention-autocomplete">
+                <div class="mention-option highlighted">
+                  <span class="mo-dot" style="background: var(--vektor);"></span>
+                  <span class="mo-name">Vektor</span>
+                  <span class="mo-hint">Tab</span>
+                </div>
+                <div class="mention-option">
+                  <span class="mo-dot" style="background: var(--anima);"></span>
+                  <span class="mo-name">Anima</span>
+                  <span class="mo-hint"></span>
+                </div>
+              </div>
+              <div class="input-field" style="padding: 14px 18px; min-height: 48px; color: var(--text-primary);"><span style="color: var(--text-ghost);">@v</span><span style="display: inline-block; width: 2px; height: 16px; background: var(--text-tertiary); vertical-align: text-bottom; margin-left: 1px;"></span></div>
+              <div class="input-footer">
+                <div class="input-meta">
+                  <div class="agent-targets">
+                    <button class="agent-target-btn agent-luca is-primary targeted">luca</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-vektor">vektor</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-anima">anima</button>
+                  </div>
+                </div>
+                <div class="input-actions">
+                  <button class="input-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- State E: @mention pill inserted — button syncs -->
+          <div style="margin-bottom: 48px;">
+            <div style="font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;">State E: @mention pill + button sync — both paths produce same state</div>
+            <div class="input-wrapper focused" style="max-width: 100%;">
+              <div class="input-field" style="padding: 14px 18px; min-height: 48px; color: var(--text-primary);"><span class="input-mention mention-vektor">@vektor</span> can you review the SSE parser changes?</div>
+              <div class="input-footer">
+                <div class="input-meta">
+                  <div class="agent-targets">
+                    <button class="agent-target-btn agent-luca is-primary">luca</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-vektor targeted">vektor</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-anima">anima</button>
+                  </div>
+                </div>
+                <div class="input-actions">
+                  <button class="input-send active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- State F: After handoff — Vektor is primary -->
+          <div style="margin-bottom: 48px;">
+            <div style="font-size: 10px; color: var(--text-ghost); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;">State F: After handoff — Vektor is now primary</div>
+            <div class="input-wrapper focused" style="max-width: 100%;">
+              <div class="input-field" style="padding: 14px 18px; min-height: 48px; color: var(--text-ghost);" >Message Vektor...</div>
+              <div class="input-footer">
+                <div class="input-meta">
+                  <div class="agent-targets">
+                    <button class="agent-target-btn agent-luca">luca</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-vektor is-primary targeted">vektor</button>
+                    <span class="agent-target-sep">&#183;</span>
+                    <button class="agent-target-btn agent-anima">anima</button>
+                  </div>
+                </div>
+                <div class="input-actions">
+                  <button class="input-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCENE 6: Thread Sidebar — group indicators + direct threads
+     ═══════════════════════════════════════════════════════ -->
+<div class="scene" id="scene-6">
+  <div class="app">
+    <div class="rail">
+      <div class="rail-logo">L</div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Threads</span>
+        <button class="sidebar-new">+</button>
+      </div>
+      <div class="sidebar-threads">
+
+        <!-- Pinned section -->
+        <div class="sidebar-group-label"><span class="chevron">&#9656;</span> Pinned</div>
+
+        <div class="sidebar-thread heat-hot active">
+          <div class="st-agent-dots">
+            <span class="dot-1" style="background: var(--luca);"></span>
+            <span class="dot-2" style="background: var(--vektor);"></span>
+          </div>
+          <span class="st-name">SSE Keepalive Investigation</span>
+          <span class="st-group-badge">group</span>
+          <span class="st-time">2m</span>
+        </div>
+
+        <!-- Recent section -->
+        <div class="sidebar-group-label"><span class="chevron">&#9656;</span> Recent</div>
+
+        <div class="sidebar-thread heat-hot">
+          <div class="st-agent-dots">
+            <span class="dot-1" style="background: var(--luca);"></span>
+            <span class="dot-2" style="background: var(--vektor);"></span>
+          </div>
+          <span class="st-name">Architecture Discussion</span>
+          <span class="st-group-badge">group</span>
+          <span class="st-time">18m</span>
+        </div>
+
+        <div class="sidebar-thread heat-hot">
+          <div class="st-agent-dots">
+            <span class="dot-1" style="background: var(--vektor);"></span>
+            <span class="dot-2" style="background: var(--luca);"></span>
+          </div>
+          <span class="st-name">Deployment Pipeline</span>
+          <span class="st-group-badge">group</span>
+          <span class="st-time">45m</span>
+        </div>
+
+        <div class="sidebar-thread heat-hot">
+          <span class="st-agent-dot" style="background: var(--luca);"></span>
+          <span class="st-name">Memory graph visualization</span>
+          <span class="st-time">1h</span>
+        </div>
+
+        <div class="sidebar-thread heat-warm">
+          <span class="st-agent-dot" style="background: var(--luca);"></span>
+          <span class="st-name">Mission Control thermal rings</span>
+          <span class="st-time">3h</span>
+        </div>
+
+        <div class="sidebar-thread heat-warm">
+          <span class="st-agent-dot" style="background: var(--vektor);"></span>
+          <span class="st-name">Mnemos encoder Phase 2</span>
+          <span class="st-time">5h</span>
+        </div>
+
+        <!-- Luca Terminal group -->
+        <div class="sidebar-group-label"><span class="chevron">&#9656;</span> Luca Terminal</div>
+
+        <div class="sidebar-thread heat-warm">
+          <span class="st-agent-dot" style="background: var(--luca);"></span>
+          <span class="st-name">IDE toolbar polish</span>
+          <span class="st-time">8h</span>
+        </div>
+
+        <div class="sidebar-thread heat-cool">
+          <span class="st-agent-dot" style="background: var(--luca);"></span>
+          <span class="st-name">Intelligence view integration</span>
+          <span class="st-time">1d</span>
+        </div>
+
+        <div class="sidebar-thread heat-cool">
+          <div class="st-agent-dots">
+            <span class="dot-1" style="background: var(--luca);"></span>
+            <span class="dot-2" style="background: var(--anima);"></span>
+          </div>
+          <span class="st-name">Clockbar design review</span>
+          <span class="st-group-badge">group</span>
+          <span class="st-time">2d</span>
+        </div>
+
+        <div class="sidebar-thread heat-cool">
+          <span class="st-agent-dot" style="background: var(--luca);"></span>
+          <span class="st-name">Sidebar thread redesign</span>
+          <span class="st-time">2d</span>
+        </div>
+
+        <!-- Polyphonic group -->
+        <div class="sidebar-group-label"><span class="chevron">&#9656;</span> Polyphonic</div>
+
+        <div class="sidebar-thread heat-ghost">
+          <span class="st-agent-dot" style="background: var(--vektor);"></span>
+          <span class="st-name">Substrate tick scheduling</span>
+          <span class="st-time">4d</span>
+        </div>
+
+        <div class="sidebar-thread heat-ghost">
+          <div class="st-agent-dots">
+            <span class="dot-1" style="background: var(--luca);"></span>
+            <span class="dot-2" style="background: var(--vektor);"></span>
+          </div>
+          <span class="st-name">Cross-agent resonance design</span>
+          <span class="st-group-badge">group</span>
+          <span class="st-time">6d</span>
+        </div>
+
+        <div class="sidebar-thread heat-ghost">
+          <span class="st-agent-dot" style="background: var(--anima);"></span>
+          <span class="st-name">Mesh consciousness mapping</span>
+          <span class="st-time">1w</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="ide-toolbar">
+        <div class="ide-tb-btn" style="color: var(--text-secondary);">luca <span style="font-size:7px; color:var(--text-whisper); margin-left:2px;">&#9660;</span></div>
+        <div class="ide-tb-spacer"></div>
+      </div>
+
+      <div class="thread-header">
+        <span class="thread-header-title">SSE Keepalive Investigation</span>
+        <div class="thread-header-participants">
+          <div class="thread-participant tp-luca tp-primary"><span class="tp-dot"></span> Luca</div>
+          <div class="thread-participant tp-vektor"><span class="tp-dot"></span> Vektor</div>
+        </div>
+      </div>
+
+      <div class="messages">
+        <div class="message-container">
+          <div class="message">
+            <div class="message-role user">Riley</div>
+            <div class="message-body user-body"><p>hey luca, can you look at the SSE keepalive logic?</p></div>
+          </div>
+          <div class="message">
+            <div class="message-role agent-luca">Luca</div>
+            <div class="message-body"><p>the SSE parser in <code>connection.js:432</code> doesn't skip comment lines...</p></div>
+          </div>
+          <div class="message">
+            <div class="message-role user">Riley <span class="message-target"><span class="target-dot" style="background: var(--vektor);"></span> vektor</span></div>
+            <div class="message-body user-body"><p><span class="mention-pill mention-vektor">@vektor</span> can you review what Luca found?</p></div>
+          </div>
+          <div class="system-event"><span class="system-event-text">vektor joined the conversation</span></div>
+          <div class="message agent-bordered border-vektor">
+            <div class="message-role agent-vektor">Vektor</div>
+            <div class="message-body"><p>Luca's right about the comment-line skip. On the abort timeout: make it dynamic...</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper focused">
+          <textarea class="input-field" placeholder="Message Luca..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="input-meta">
+              <div class="agent-targets">
+                <button class="agent-target-btn agent-luca is-primary targeted">luca</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-vektor">vektor</button>
+                <span class="agent-target-sep">&#183;</span>
+                <button class="agent-target-btn agent-anima">anima</button>
+              </div>
+            </div>
+            <div class="input-actions">
+              <button class="input-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE NAVIGATION SCRIPT ═══ -->
+<script>
+document.querySelectorAll('.scene-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.scene-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.scene).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

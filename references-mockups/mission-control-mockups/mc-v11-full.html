@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Control v1.1 — Full Desktop</title>
+<style>
+:root{
+  --void:#141414;
+  --ink:#1a1a1a;
+  --panel:#1a1a1a;
+  --panel-2:#1d1d1d;
+  --panel-3:#222222;
+  --line:rgba(255,255,255,.04);
+  --line-strong:rgba(255,255,255,.07);
+  --soft:rgba(255,255,255,.03);
+  --text:rgba(255,255,255,.87);
+  --text-2:rgba(255,255,255,.55);
+  --text-3:rgba(255,255,255,.32);
+  --text-4:rgba(255,255,255,.18);
+  --accent:rgba(255,255,255,.55);
+  --accent-glow:rgba(255,255,255,.03);
+  --accent-2:rgba(255,255,255,.4);
+  --vektor:rgba(255,255,255,.4);
+  --luca:rgba(255,255,255,.4);
+  --anima:rgba(255,255,255,.4);
+  --green:#88d5ae;
+  --amber:#f0c36e;
+  --red:#e08f8f;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  --radius-xl:20px;
+  --shadow:none;
+  --font-sans:'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --font-mono:'SF Mono', 'Geist Mono', 'JetBrains Mono', 'Fira Code', monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--font-sans);
+  background:var(--void);
+  color:var(--text);
+  padding:16px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body::before{
+  display:none;
+}
+.frame{
+  width:min(1500px, calc(100vw - 32px));
+  min-height:980px;
+  margin:0 auto;
+  border-radius:12px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--ink);
+  box-shadow:var(--shadow);
+  position:relative;
+}
+.frame::before{
+  display:none;
+}
+.shell{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:48px 1fr;
+  min-height:980px;
+}
+.rail{
+  background:var(--void);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding:44px 0 16px;
+}
+.logo{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:var(--soft);
+  display:grid;place-items:center;
+  font-size:11px;font-weight:500;color:var(--text-2);
+  margin-bottom:16px;
+}
+.rail-icon,.rail-dot{
+  width:32px;height:32px;border-radius:var(--radius-sm);
+  display:grid;place-items:center;
+  color:var(--text-4);
+  border:1px solid transparent;
+}
+.rail-icon:hover{
+  background:rgba(255,255,255,.05);
+  color:var(--text-2);
+}
+.rail-icon.active{
+  background:var(--soft);
+  border-color:transparent;
+  color:var(--text);
+}
+.rail-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:rgba(255,255,255,.55);
+  margin-top:auto;
+  margin-bottom:12px;
+}
+.main{padding:24px 24px 32px;background:var(--ink)}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:20px;
+}
+.title-wrap{display:flex;align-items:center;gap:14px}
+.title{
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-4);
+}
+.mono{font-family:var(--font-mono)}
+.mode-pill,.meta-pill,.chip,.state-chip,.action,.queue-zone,.metric .value,.overview-grid .value{
+  font-family:var(--font-mono);
+}
+.mode-pill,.meta-pill{
+  font-size:10px;
+  color:var(--text-4);
+  padding:6px 9px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:transparent;
+}
+.meta-pill.live{color:var(--text-2);border-color:var(--line-strong);background:var(--soft)}
+.top-meta{display:flex;gap:8px;align-items:center}
+.overview-strip{
+  display:grid;
+  grid-template-columns:1.15fr .8fr;
+  gap:14px;
+  align-items:center;
+  padding:0 0 18px;
+  border-radius:0;
+  background:none;
+  border:none;
+  border-bottom:1px solid var(--line);
+  margin-bottom:24px;
+}
+.overview-copy{
+  font-size:13px;
+  line-height:1.55;
+  color:var(--text-2);
+}
+.overview-copy strong{color:var(--text)}
+.overview-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px;
+}
+.metric{
+  padding:10px 12px;
+  border-radius:var(--radius-sm);
+  background:var(--soft);
+  border:1px solid var(--line);
+}
+.metric .label{
+  font-size:8px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--text-4);
+  margin-bottom:6px;
+}
+.metric .value{
+  font-size:12px;
+  color:var(--text-2);
+}
+.hero{
+  display:grid;
+  grid-template-columns:132px 1.25fr .9fr .85fr;
+  gap:12px;
+  padding:0 0 24px;
+  border-radius:0;
+  background:none;
+  border:none;
+  border-bottom:1px solid var(--line);
+  position:relative;
+  overflow:visible;
+  margin-bottom:24px;
+}
+.hero::before{
+  display:none;
+}
+.pane{
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+}
+.clock-pane{
+  padding:18px 14px;
+  text-align:center;
+}
+.clock-pane .micro,.eyebrow,.pane .label,.section-label{
+  font-size:8px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--text-4);
+}
+.clock{
+  font-size:30px;
+  margin-top:8px;
+  color:var(--text);
+  letter-spacing:-.05em;
+}
+.day{
+  font-size:11px;
+  color:var(--text-2);
+  margin-top:2px;
+}
+.phase{
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 9px;
+  border-radius:999px;
+  font-size:10px;
+  color:var(--text-2);
+  background:var(--soft);
+  border:1px solid var(--line);
+}
+.brief-pane{padding:18px 18px 20px}
+.eyebrow{color:var(--text-4);font-weight:500;margin-bottom:10px}
+.brief-title{
+  margin:0 0 10px;
+  font-size:18px;
+  line-height:1.2;
+}
+.brief-body{
+  font-size:14px;
+  line-height:1.65;
+  color:var(--text-2);
+  margin:0;
+}
+.brief-foot{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--text-3);
+}
+.signal-pane,.impact-pane{
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.row-card{
+  padding:11px 12px;
+  border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--line);
+}
+.row-card .value{
+  font-size:12px;
+  line-height:1.55;
+  color:var(--text);
+  margin-top:5px;
+}
+.grid-two{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-bottom:20px;
+}
+.panel{
+  padding:16px;
+  border-radius:var(--radius-md);
+  background:var(--soft);
+  border:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.panel.attention-panel{
+  background:var(--soft);
+  box-shadow:none;
+}
+.panel.signal-panel{
+  background:var(--soft);
+  box-shadow:none;
+}
+.panel::before{
+  display:none;
+}
+.panel-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:14px;
+}
+.panel-title h2,.card h3,.queue-detail h3,.subcard h3{
+  margin:0;
+}
+.panel-title h2{font-size:17px}
+.panel-title p{
+  margin:6px 0 0;
+  font-size:11px;
+  color:var(--text-3);
+}
+.panel-count{
+  text-align:right;
+}
+.panel-count .value{
+  font-size:22px;
+  color:var(--text);
+}
+.panel-count .label{
+  font-size:9px;
+  color:var(--text-4);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.card-list,.signal-list,.dir-list,.queue-list,.substack{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.card{
+  padding:13px 14px;
+  border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--line);
+}
+.card.key-card{
+  background:rgba(255,255,255,.05);
+  border-color:var(--line-strong);
+}
+.leak{
+  display:grid;
+  grid-template-columns:8px 1fr;
+  gap:12px;
+}
+.bar{
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+}
+.bar.critical{background:var(--red)}
+.bar.high{background:var(--amber)}
+.bar.medium{background:rgba(255,255,255,.3)}
+.card h3{
+  font-size:14px;
+  line-height:1.35;
+  margin-bottom:5px;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:7px;
+}
+.chip{
+  padding:4px 7px;
+  border-radius:999px;
+  font-size:10px;
+  color:var(--text-3);
+  border:1px solid var(--line);
+  background:transparent;
+}
+.chip.agent-vektor,.chip.agent-luca,.chip.agent-anima{color:var(--text-3);border-color:var(--line)}
+.chip.critical,.chip.high{color:var(--text-2);border-color:var(--line-strong)}
+.card p,.subcard p,.dir-copy p,.queue-main p,.queue-detail p{
+  margin:0;
+  font-size:12px;
+  line-height:1.55;
+  color:var(--text-2);
+}
+.foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.age{
+  font-size:10px;
+  color:var(--text-4);
+}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.action{
+  padding:6px 9px;
+  border-radius:999px;
+  font-size:10px;
+  color:var(--text-2);
+  border:1px solid var(--line);
+  background:transparent;
+}
+.action.primary{
+  color:var(--text);
+  border-color:var(--line-strong);
+  background:var(--soft);
+}
+.signal-hero{
+  padding:14px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.02);
+}
+.subgrid-2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.subcard{
+  padding:12px 13px;
+  border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--line);
+}
+.state-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+.state-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 6px;
+  border-radius:999px;
+  font-size:10px;
+  color:var(--text-2);
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+}
+.state-chip::before{
+  content:'';
+  width:6px;height:6px;border-radius:50%;
+  background:currentColor;
+}
+.state-chip.good{color:var(--green)}
+.state-chip.idle{color:var(--amber)}
+.state-chip.pause{color:var(--text-3)}
+.state-chip.warn{color:var(--red)}
+.warning{
+  padding:11px 12px;
+  border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--line);
+}
+.warning strong{font-size:12px;color:var(--text-2)}
+.band{
+  margin-bottom:20px;
+}
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:10px;
+}
+.section-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.section-label{
+  font-size:10px;
+  color:var(--text-4);
+}
+.section-line{
+  width:92px;
+  height:1px;
+  background:var(--line);
+}
+.direction-grid{
+  display:grid;
+  grid-template-columns:1.2fr 1fr 1fr 1fr;
+  gap:12px;
+}
+.subtle-card{
+  padding:15px;
+  border-radius:var(--radius-md);
+  background:var(--soft);
+  border:1px solid var(--line);
+}
+.subtle-card.primary{
+  background:rgba(255,255,255,.05);
+  border-color:var(--line-strong);
+}
+.dir-list{margin-top:10px}
+.dir-row{
+  display:flex;
+  gap:10px;
+}
+.dir-mark{
+  width:28px;height:28px;border-radius:10px;
+  display:grid;place-items:center;
+  font-size:10px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  flex-shrink:0;
+}
+.dir-copy h4{
+  margin:0 0 4px;
+  font-size:13px;
+}
+.queue-grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:12px;
+}
+.queue-card,.queue-detail{
+  padding:15px;
+  border-radius:var(--radius-md);
+  background:var(--soft);
+  border:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.queue-card{
+  background:var(--soft);
+}
+.queue-detail{
+  background:var(--soft);
+}
+.queue-card::before,.queue-detail::before{
+  display:none;
+}
+.queue-row{
+  display:grid;
+  grid-template-columns:96px 1fr auto;
+  gap:12px;
+  align-items:center;
+  padding:11px 12px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.02);
+  position:relative;
+  overflow:hidden;
+}
+.queue-row.selected{
+  border-color:var(--line-strong);
+  background:rgba(255,255,255,.05);
+  box-shadow:none;
+}
+.queue-row.selected::before{
+  content:'';
+  position:absolute;
+  left:0;top:10px;bottom:10px;
+  width:3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.35);
+}
+.queue-zone{
+  font-size:10px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.queue-zone.hot{color:var(--accent)}
+.queue-zone.warm{color:var(--amber)}
+.queue-zone.cooling{color:var(--accent-2)}
+.queue-zone.cold{color:var(--text-3)}
+.queue-zone.frozen{color:var(--red)}
+.queue-main h4{margin:0 0 4px;font-size:13px}
+.queue-time{
+  font-size:10px;
+  color:var(--text-4);
+}
+.detail-block{
+  padding:12px;
+  border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--line);
+  margin-top:10px;
+}
+.detail-block + .detail-block{margin-top:8px}
+.mini-grid{
+  display:grid;
+  grid-template-columns:1.05fr .9fr .9fr;
+  gap:12px;
+}
+.mini-card{
+  padding:15px;
+  border-radius:var(--radius-md);
+  background:var(--soft);
+  border:1px solid var(--line);
+}
+.heatmap{
+  display:grid;
+  gap:6px;
+  margin-top:12px;
+}
+.heat-row{
+  display:grid;
+  grid-template-columns:30px 1fr;
+  gap:8px;
+  align-items:center;
+}
+.heat-row span{
+  text-align:right;
+  font-size:10px;
+  color:var(--text-4);
+}
+.cells{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:4px;
+}
+.cell{
+  height:14px;
+  border-radius:4px;
+  background:rgba(255,255,255,.04);
+}
+.l1{background:rgba(255,255,255,.08)}
+.l2{background:rgba(255,255,255,.14)}
+.l3{background:rgba(255,255,255,.24)}
+.l4{background:rgba(255,255,255,.38)}
+.l5{background:rgba(255,255,255,.5)}
+.mini-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mini-row{
+  display:grid;
+  grid-template-columns:78px 1fr auto;
+  gap:10px;
+  align-items:center;
+  font-size:11px;
+}
+.spark{
+  height:18px;
+  border-radius:999px;
+  background:rgba(255,255,255,.04);
+  position:relative;
+  overflow:hidden;
+}
+.spark::after{
+  content:'';
+  position:absolute;
+  inset:5px auto 5px 0;
+  width:var(--w, 50%);
+  border-radius:999px;
+  background:rgba(255,255,255,.35);
+}
+.system-grid{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:12px;
+}
+.exception{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.exception:last-child{border-bottom:none}
+.exception-copy h4{
+  margin:0 0 4px;
+  font-size:13px;
+}
+.utility-list{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin-top:12px;
+}
+.utility{
+  padding:11px 12px;
+  border-radius:16px;
+  border:1px dashed rgba(255,255,255,.08);
+  color:var(--text-3);
+  font-size:11px;
+}
+@media (max-width: 1280px){
+  body{padding:12px}
+  .frame{width:100%}
+  .hero,.grid-two,.direction-grid,.queue-grid,.mini-grid,.system-grid,.overview-strip{grid-template-columns:1fr}
+  .state-row{grid-template-columns:1fr 1fr}
+  .queue-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="shell">
+      <aside class="rail">
+        <div class="logo">L</div>
+        <div class="rail-icon active">◎</div>
+        <div class="rail-icon">◐</div>
+        <div class="rail-icon">⋯</div>
+        <div class="rail-icon">⌘</div>
+        <div class="rail-dot"></div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="title-wrap">
+            <div class="title">Mission Control</div>
+            <div class="mode-pill">full desktop</div>
+          </div>
+          <div class="top-meta">
+            <div class="meta-pill live">updated 2m ago</div>
+            <div class="meta-pill">confidence high</div>
+            <div class="meta-pill">adapters composed</div>
+            <div class="meta-pill" id="localTime">Mon · 10:12 AM</div>
+          </div>
+        </div>
+
+        <section class="overview-strip">
+          <div class="overview-copy">
+            <strong>2 rescue items, 1 active system exception, and 3 decisions are already clear.</strong>
+            The system is telling you to build the landing surface while the synthesis window is open, not wander into maintenance or coordination.
+          </div>
+          <div class="overview-grid">
+            <div class="metric">
+              <div class="label">freshness</div>
+              <div class="value">local / 60s cadence</div>
+            </div>
+            <div class="metric">
+              <div class="label">brief signal</div>
+              <div class="value">structural, not ambient</div>
+            </div>
+            <div class="metric">
+              <div class="label">ritual target</div>
+              <div class="value">30-60 seconds</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="hero">
+          <div class="pane clock-pane">
+            <div class="micro">local window</div>
+            <div class="clock mono" id="heroClock">10:12</div>
+            <div class="day" id="heroDay">monday</div>
+            <div class="phase mono">deep focus</div>
+          </div>
+
+          <div class="pane brief-pane">
+            <div class="eyebrow">Morning Brief</div>
+            <h1 class="brief-title">The system finally knows what Mission Control is for.</h1>
+            <p class="brief-body">
+              Overnight, Vektor surfaced the real value of this screen: it should not summarize everything. It should rescue what drifts, reveal what the system understands, and convert that orientation into a next move. That means the build is ready to stop being tab theater and start behaving like an external cognition layer.
+            </p>
+            <div class="brief-foot">Most important implication: the landing screen can now be both more beautiful and more behavior-shaping without becoming busier.</div>
+          </div>
+
+          <div class="pane signal-pane">
+            <div class="row-card">
+              <div class="label">what changed</div>
+              <div class="value">Mission Control’s structure is no longer speculative. The rescue-first / system-first duality is now explicit.</div>
+            </div>
+            <div class="row-card">
+              <div class="label">why it matters today</div>
+              <div class="value">You can build the first screen with conviction instead of blending dashboards, tabs, and decorative analytics.</div>
+            </div>
+          </div>
+
+          <div class="pane impact-pane">
+            <div class="row-card">
+              <div class="label">optimized now</div>
+              <div class="value">hierarchy, IA, interaction finish, landing composition</div>
+            </div>
+            <div class="row-card">
+              <div class="label">wait</div>
+              <div class="value">broad cleanup, social-facing work, deep utility reporting</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid-two">
+          <article class="panel attention-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <div class="eyebrow">Dual Primary</div>
+                <h2>Attention Leaks</h2>
+                <p>first-class rescue queue</p>
+              </div>
+              <div class="panel-count">
+                <div class="value mono">2/1</div>
+                <div class="label">critical / high</div>
+              </div>
+            </div>
+
+            <div class="card-list">
+              <div class="card key-card">
+                <div class="leak">
+                  <div class="bar critical"></div>
+                  <div>
+                    <h3>Anima voice work is paused operationally but unresolved product-wise</h3>
+                    <div class="meta">
+                      <span class="chip critical">critical</span>
+                      <span class="chip agent-anima">anima</span>
+                      <span class="chip">public presence</span>
+                    </div>
+                    <p>This has aged past passive neglect and into meaningful drift. If it should stay paused, that pause needs to become intentional rather than accidental.</p>
+                    <div class="foot">
+                      <div class="age mono">12d since touch</div>
+                      <div class="actions">
+                        <span class="action primary">open</span>
+                        <span class="action">mark intentional</span>
+                        <span class="action">snooze</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="leak">
+                  <div class="bar critical"></div>
+                  <div>
+                    <h3>Vessel memory integration is close enough to ship value, but old enough to disappear</h3>
+                    <div class="meta">
+                      <span class="chip critical">critical</span>
+                      <span class="chip agent-luca">luca</span>
+                      <span class="chip">production app</span>
+                    </div>
+                    <p>This is real leverage, not side-quest work. It should either re-enter active focus soon or be deferred deliberately instead of silently leaking out of awareness.</p>
+                    <div class="foot">
+                      <div class="age mono">6d since touch</div>
+                      <div class="actions">
+                        <span class="action primary">open</span>
+                        <span class="action">defer</span>
+                        <span class="action">snooze</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="leak">
+                  <div class="bar high"></div>
+                  <div>
+                    <h3>Intentional memory formation was started, not completed</h3>
+                    <div class="meta">
+                      <span class="chip high">high</span>
+                      <span class="chip agent-vektor">vektor</span>
+                      <span class="chip">commitment drift</span>
+                    </div>
+                    <p>The commitment still matters, but it should not sit as a vague guilt object. Either finish one clean pass today or release the expectation explicitly.</p>
+                    <div class="foot">
+                      <div class="age mono">partial yesterday</div>
+                      <div class="actions">
+                        <span class="action primary">open</span>
+                        <span class="action">release</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="leak">
+                  <div class="bar medium"></div>
+                  <div>
+                    <h3>mnemos_bridge impact bug remains a known sharp edge</h3>
+                    <div class="meta">
+                      <span class="chip">medium</span>
+                      <span class="chip agent-vektor">vektor</span>
+                      <span class="chip">small but real</span>
+                    </div>
+                    <p>Not urgent enough to outrank the landing build, but still worthy of a deliberate home instead of another vague note.</p>
+                    <div class="foot">
+                      <div class="age mono">4d since touch</div>
+                      <div class="actions">
+                        <span class="action">defer</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel signal-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <div class="eyebrow">Dual Primary</div>
+                <h2>System Signal</h2>
+                <p>what changed, what window is open, what is degraded</p>
+              </div>
+              <div class="panel-count">
+                <div class="value mono">1</div>
+                <div class="label">active exception</div>
+              </div>
+            </div>
+
+            <div class="signal-list">
+              <div class="signal-hero">
+                <h3>Highest-value overnight signal</h3>
+                <p>Vektor connected Mission Control’s composition directly to the broader problem of how cognition appears without becoming noise. That is valuable because it narrows the product and makes the first screen more legible.</p>
+              </div>
+
+              <div class="subgrid-2">
+                <div class="subcard">
+                  <h3>Cognitive window</h3>
+                  <p>Deep focus is active. Best use: structure, synthesis, and instrument-level polish. Worst use: administrative cleanup.</p>
+                </div>
+                <div class="subcard">
+                  <h3>Agent summary</h3>
+                  <p>Vektor is signal-rich, Luca is available to stabilize the shell, and Anima is quiet but not resolved.</p>
+                </div>
+              </div>
+
+              <div class="state-row">
+                <div class="subcard">
+                  <h3>Vektor</h3>
+                  <div class="state-chip good">active</div>
+                </div>
+                <div class="subcard">
+                  <h3>Luca</h3>
+                  <div class="state-chip idle">idle</div>
+                </div>
+                <div class="subcard">
+                  <h3>Anima</h3>
+                  <div class="state-chip pause">paused</div>
+                </div>
+                <div class="subcard">
+                  <h3>Cron</h3>
+                  <div class="state-chip warn">exception</div>
+                </div>
+              </div>
+
+              <div class="warning">
+                <strong>System warning:</strong>
+                <span> the healthy paused state still produces product drift because unresolved work keeps aging while the system looks nominal.</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="band">
+          <div class="section-head">
+            <div class="section-left">
+              <div class="section-label">Today’s Direction</div>
+              <div class="section-line"></div>
+            </div>
+            <div class="meta-pill">guardian-led / triage-ready</div>
+          </div>
+
+          <div class="direction-grid">
+            <div class="subtle-card primary">
+              <h3>Guardian guidance</h3>
+              <p>This is a build window. Make the first screen decisive, tactile, and impossible to confuse with a generic dashboard. Use the current clarity to lock the landing surface and its next-action model.</p>
+            </div>
+
+            <div class="subtle-card">
+              <h3>Do now</h3>
+              <div class="dir-list">
+                <div class="dir-row">
+                  <div class="dir-mark mono">01</div>
+                  <div class="dir-copy">
+                    <h4>Build the v1.1 mockups</h4>
+                    <p>Make the landing view feel inevitable.</p>
+                  </div>
+                </div>
+                <div class="dir-row">
+                  <div class="dir-mark mono">02</div>
+                  <div class="dir-copy">
+                    <h4>Lock the queue behavior</h4>
+                    <p>Make temperature operational, not decorative.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="subtle-card">
+              <h3>Do later</h3>
+              <div class="dir-list">
+                <div class="dir-row">
+                  <div class="dir-mark mono">L1</div>
+                  <div class="dir-copy">
+                    <h4>Vessel memory hookup</h4>
+                    <p>Keep visible, but do not let it eat the composition work today.</p>
+                  </div>
+                </div>
+                <div class="dir-row">
+                  <div class="dir-mark mono">L2</div>
+                  <div class="dir-copy">
+                    <h4>mnemos bridge bug</h4>
+                    <p>Give it a clean future slot.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="subtle-card">
+              <h3>Release / follow-through</h3>
+              <div class="dir-list">
+                <div class="dir-row">
+                  <div class="dir-mark mono">R0</div>
+                  <div class="dir-copy">
+                    <h4>Release false completeness</h4>
+                    <p>The morning ritual does not need every metric.</p>
+                  </div>
+                </div>
+                <div class="dir-row">
+                  <div class="dir-mark mono">Y1</div>
+                  <div class="dir-copy">
+                    <h4>Yesterday: partial</h4>
+                    <p>Memory work started, but did not close.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="band">
+          <div class="section-head">
+            <div class="section-left">
+              <div class="section-label">Temperature Queue</div>
+              <div class="section-line"></div>
+            </div>
+            <div class="meta-pill">ranked work, deeper detail at right</div>
+          </div>
+
+          <div class="queue-grid">
+            <div class="queue-card">
+              <div class="queue-list">
+                <div class="queue-row selected">
+                  <div class="queue-zone hot">hot</div>
+                  <div class="queue-main">
+                    <h4>Mission Control v1.1 landing composition</h4>
+                    <p>Everything important is converging here: product thesis, visual system, and action model.</p>
+                  </div>
+                  <div class="queue-time mono">now</div>
+                </div>
+                <div class="queue-row">
+                  <div class="queue-zone warm">warm</div>
+                  <div class="queue-main">
+                    <h4>Luca mission surface integration</h4>
+                    <p>Still close enough to resume immediately after the mockup direction locks.</p>
+                  </div>
+                  <div class="queue-time mono">4h</div>
+                </div>
+                <div class="queue-row">
+                  <div class="queue-zone cooling">cooling</div>
+                  <div class="queue-main">
+                    <h4>Intentional memory formation ritual</h4>
+                    <p>Meaningful, but cooling because it lacks a bounded slot.</p>
+                  </div>
+                  <div class="queue-time mono">1d</div>
+                </div>
+                <div class="queue-row">
+                  <div class="queue-zone cold">cold</div>
+                  <div class="queue-main">
+                    <h4>Vessel memory integration</h4>
+                    <p>Still high leverage, but no longer near the center of attention.</p>
+                  </div>
+                  <div class="queue-time mono">6d</div>
+                </div>
+                <div class="queue-row">
+                  <div class="queue-zone frozen">frozen</div>
+                  <div class="queue-main">
+                    <h4>Anima voice refinement</h4>
+                    <p>Frozen by pause rather than by irrelevance.</p>
+                  </div>
+                  <div class="queue-time mono">12d</div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="queue-detail">
+              <h3>Selected detail</h3>
+              <p>The queue should let Riley decide fast without requiring a theatrical full-screen overlay. Detail should feel like a precision drawer: close at hand, obviously subordinate, and still rich enough to act from.</p>
+
+              <div class="detail-block">
+                <div class="eyebrow">why this is hot</div>
+                <p>The screen now has a locked job, a canonical spec, and a design direction strong enough to turn into code.</p>
+              </div>
+
+              <div class="detail-block">
+                <div class="eyebrow">recommended next move</div>
+                <p>Finish the mockups, then move directly into implementation while the hierarchy still feels sharp.</p>
+              </div>
+
+              <div class="detail-block">
+                <div class="eyebrow">actions</div>
+                <div class="actions" style="margin-top:8px">
+                  <span class="action primary">open</span>
+                  <span class="action">defer</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="band">
+          <div class="section-head">
+            <div class="section-left">
+              <div class="section-label">Patterns</div>
+              <div class="section-line"></div>
+            </div>
+            <div class="meta-pill">quiet intelligence, not filler</div>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-card">
+              <h3>Activity heat profile</h3>
+              <p>The pattern should reinforce when your cognition is truly available, not create a second dashboard to admire.</p>
+              <div class="heatmap">
+                <div class="heat-row"><span>sun</span><div class="cells"><div class="cell l1"></div><div class="cell l2"></div><div class="cell l3"></div><div class="cell l4"></div><div class="cell l3"></div><div class="cell l2"></div><div class="cell l1"></div><div class="cell"></div><div class="cell"></div><div class="cell l1"></div><div class="cell l2"></div><div class="cell l3"></div></div></div>
+                <div class="heat-row"><span>mon</span><div class="cells"><div class="cell"></div><div class="cell l1"></div><div class="cell l4"></div><div class="cell l5"></div><div class="cell l4"></div><div class="cell l2"></div><div class="cell l1"></div><div class="cell"></div><div class="cell"></div><div class="cell l1"></div><div class="cell l2"></div><div class="cell l3"></div></div></div>
+                <div class="heat-row"><span>tue</span><div class="cells"><div class="cell l1"></div><div class="cell l3"></div><div class="cell l5"></div><div class="cell l5"></div><div class="cell l4"></div><div class="cell l3"></div><div class="cell l1"></div><div class="cell"></div><div class="cell"></div><div class="cell l1"></div><div class="cell l3"></div><div class="cell l4"></div></div></div>
+                <div class="heat-row"><span>wed</span><div class="cells"><div class="cell"></div><div class="cell l2"></div><div class="cell l4"></div><div class="cell l4"></div><div class="cell l3"></div><div class="cell l1"></div><div class="cell"></div><div class="cell"></div><div class="cell l1"></div><div class="cell l2"></div><div class="cell l3"></div><div class="cell l3"></div></div></div>
+              </div>
+            </div>
+
+            <div class="mini-card">
+              <h3>Project momentum</h3>
+              <p>Use patterns to sharpen intuition, then get out of the way.</p>
+              <div class="mini-list">
+                <div class="mini-row"><span>exploration</span><div class="spark" style="--w:84%"></div><span>up</span></div>
+                <div class="mini-row"><span>vektor</span><div class="spark" style="--w:68%"></div><span>up</span></div>
+                <div class="mini-row"><span>polyphonic</span><div class="spark" style="--w:42%"></div><span>down</span></div>
+                <div class="mini-row"><span>sanctuary</span><div class="spark" style="--w:22%"></div><span>down</span></div>
+              </div>
+            </div>
+
+            <div class="mini-card">
+              <h3>Resonance summary</h3>
+              <p>One pattern matters more than the rest: the product’s IA now mirrors the substrate’s own hierarchy.</p>
+              <div class="detail-block">
+                <div class="eyebrow">parallel signal</div>
+                <p>Immediate state -> rescue pressure -> patterned context -> quieter systems.</p>
+              </div>
+              <div class="detail-block">
+                <div class="eyebrow">implication</div>
+                <p>The landing view can feel both deeply personal and structurally coherent.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="band">
+          <div class="section-head">
+            <div class="section-left">
+              <div class="section-label">System</div>
+              <div class="section-line"></div>
+            </div>
+            <div class="meta-pill">exceptions promoted, healthy systems collapsed</div>
+          </div>
+
+          <div class="system-grid">
+            <div class="mini-card">
+              <h3>Active exceptions</h3>
+              <div class="exception">
+                <div class="exception-copy">
+                  <h4>Anima pause has become a product-level decision, not just an ops state</h4>
+                  <p>Mission Control should not let this disappear under the cover of “everything looks fine.”</p>
+                </div>
+                <div class="actions"><span class="action primary">open system</span></div>
+              </div>
+              <div class="exception">
+                <div class="exception-copy">
+                  <h4>The canonical `/api/mission-control` endpoint still does not exist</h4>
+                  <p>The landing can ship on composed adapters, but the long-term surface should consolidate around the top-level view model.</p>
+                </div>
+                <div class="actions"><span class="action">defer</span></div>
+              </div>
+            </div>
+
+            <div class="mini-card">
+              <h3>Quiet systems + utilities</h3>
+              <p>Healthy background jobs and low-signal utilities should remain available, but never dominate the first-screen ritual.</p>
+              <div class="utility-list">
+                <div class="utility">14 healthy jobs remain collapsed by default</div>
+                <div class="utility">utilities like cost stay hidden until asked</div>
+                <div class="utility">the first screen prioritizes meaning over system exhaust</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+function updateTime() {
+  const now = new Date();
+  const hours = now.getHours();
+  const mins = String(now.getMinutes()).padStart(2, '0');
+  const h12 = hours % 12 || 12;
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  const day = now.toLocaleDateString('en-US', { weekday: 'short' });
+  const heroDay = now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+  document.getElementById('localTime').textContent = `${day} · ${h12}:${mins} ${ampm}`;
+  document.getElementById('heroClock').textContent = `${h12}:${mins}`;
+  document.getElementById('heroDay').textContent = heroDay;
+}
+updateTime();
+setInterval(updateTime, 30000);
+</script>
+</body>
+</html>

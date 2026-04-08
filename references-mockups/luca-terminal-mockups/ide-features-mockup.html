@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDE Features — Luca Terminal Mockup</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap');
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(220, 219, 216, 0.12); }
+
+:root {
+  --bg-void: #0b0a0e;
+  --bg-deep: #111112;
+  --bg-primary: #161718;
+  --bg-elevated: #1c1d1f;
+  --bg-surface: rgba(220,219,216,0.032);
+  --bg-surface-hover: rgba(220,219,216,0.05);
+  --bg-surface-active: rgba(220,219,216,0.07);
+  --bg-glass: rgba(20,20,22,0.82);
+
+  --text-primary: rgba(244,243,240,0.88);
+  --text-secondary: rgba(194,192,188,0.56);
+  --text-tertiary: rgba(161,159,155,0.34);
+  --text-ghost: rgba(132,130,126,0.18);
+  --text-whisper: rgba(126,123,119,0.10);
+
+  --border: rgba(220,219,216,0.08);
+  --border-subtle: rgba(220,219,216,0.045);
+  --border-focus: rgba(228,225,220,0.18);
+
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', monospace;
+
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+  --ease-premium: cubic-bezier(0.22,1,0.36,1);
+
+  --rail-width: 48px;
+  --explorer-width: 240px;
+  --terminal-height: 280px;
+  --canvas-width: 420px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-void);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(220,219,216,0.06); border-radius: 2px; }
+
+/* ═══ TITLEBAR ═══ */
+.titlebar {
+  height: 36px;
+  background: var(--bg-deep);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  -webkit-app-region: drag;
+  position: relative;
+  z-index: 100;
+}
+.traffic-lights {
+  display: flex; gap: 8px; align-items: center;
+}
+.traffic-light {
+  width: 12px; height: 12px; border-radius: 50%;
+}
+.tl-close { background: #ff5f57; }
+.tl-min { background: #febc2e; }
+.tl-max { background: #28c840; }
+.titlebar-title {
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: var(--text-tertiary);
+  font-weight: 450; letter-spacing: 0.02em;
+}
+
+/* ═══ APP SHELL ═══ */
+.app {
+  display: flex;
+  height: calc(100vh - 36px);
+  background: var(--bg-primary);
+}
+
+/* ═══ RAIL ═══ */
+.rail {
+  width: var(--rail-width);
+  min-width: var(--rail-width);
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 12px 0;
+  gap: 2px;
+  z-index: 10;
+}
+.rail-logo {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--text-secondary);
+  margin-bottom: 12px; cursor: pointer;
+  transition: all 180ms var(--ease-out);
+  position: relative;
+}
+.rail-logo::after {
+  content: ''; position: absolute; inset: -3px;
+  border-radius: 50%; border: 1px solid rgba(220,219,216,0.06);
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.4; border-color: rgba(220,219,216,0.04); }
+  50% { transform: scale(1.12); opacity: 0.8; border-color: rgba(220,219,216,0.08); }
+}
+.rail-logo:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-focus);
+}
+
+.rail-threads {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+  flex: 1; width: 100%; padding: 0 8px;
+  overflow-y: auto;
+}
+.rail-threads::-webkit-scrollbar { display: none; }
+
+.rail-thread {
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 180ms var(--ease-out);
+  color: var(--text-tertiary); font-size: 12px;
+}
+.rail-thread:hover { background: var(--bg-surface-hover); }
+.rail-thread.active { background: var(--bg-surface); }
+.rail-thread-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor;
+}
+.rail-thread.active .rail-thread-dot { color: var(--text-primary); }
+
+.rail-divider {
+  width: 20px; height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0;
+}
+
+.rail-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-tertiary);
+  transition: all 180ms var(--ease-out);
+}
+.rail-icon:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+.rail-icon.active { background: var(--bg-surface); color: var(--text-primary); }
+.rail-icon svg { width: 14px; height: 14px; }
+
+.rail-new {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-ghost);
+  font-size: 16px; font-weight: 300;
+  transition: all 180ms var(--ease-out);
+  margin-top: 6px;
+}
+.rail-new:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+
+/* ═══ EXPLORER PANEL ═══ */
+.explorer-panel {
+  width: 0; overflow: hidden;
+  background: var(--bg-deep);
+  border-right: 1px solid transparent;
+  display: flex; flex-direction: column;
+  transition: width 500ms var(--ease-premium), border-color 300ms;
+  flex-shrink: 0;
+}
+.explorer-panel.open {
+  width: var(--explorer-width);
+  border-right-color: var(--border-subtle);
+}
+
+.explorer-header {
+  height: 36px; min-height: 36px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.explorer-title {
+  font-size: 10px; font-weight: 500;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.explorer-collapse {
+  width: 20px; height: 20px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-ghost);
+  transition: all 180ms;
+}
+.explorer-collapse:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+
+.explorer-search {
+  padding: 8px 10px;
+}
+.explorer-search-input {
+  width: 100%; height: 28px;
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0 8px; outline: none;
+  transition: border-color 180ms;
+}
+.explorer-search-input::placeholder { color: var(--text-ghost); }
+.explorer-search-input:focus { border-color: var(--border-focus); }
+
+.explorer-tree {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 0 4px;
+}
+
+.tree-item {
+  height: 26px; display: flex; align-items: center;
+  padding: 0 8px; border-radius: 4px;
+  cursor: pointer; transition: background 120ms;
+  white-space: nowrap; gap: 6px;
+  font-size: 12px; color: var(--text-secondary);
+}
+.tree-item:hover { background: var(--bg-surface-hover); }
+.tree-item.selected { background: var(--bg-surface-active); color: var(--text-primary); }
+
+.tree-indent { flex-shrink: 0; }
+.tree-chevron {
+  width: 14px; height: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-ghost); font-size: 9px;
+  transition: transform 200ms var(--ease-out);
+}
+.tree-chevron.expanded { transform: rotate(90deg); }
+.tree-icon {
+  width: 14px; height: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.tree-icon svg { width: 12px; height: 12px; }
+.tree-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tree-git-badge {
+  width: 6px; height: 6px; border-radius: 50%;
+  flex-shrink: 0; margin-left: auto;
+}
+.git-modified { background: var(--amber); opacity: 0.7; }
+.git-untracked { background: var(--green); opacity: 0.7; }
+.git-deleted { background: var(--red); opacity: 0.7; }
+
+/* folder icon color */
+.icon-folder { color: var(--text-tertiary); }
+.icon-js { color: #f7df1e; }
+.icon-css { color: #42a5f5; }
+.icon-html { color: #ef6530; }
+.icon-json { color: #fbbf24; }
+.icon-md { color: var(--text-tertiary); }
+.icon-generic { color: var(--text-ghost); }
+
+/* ═══ APP CENTER (main + terminal) ═══ */
+.app-center {
+  flex: 1; display: flex; flex-direction: column;
+  min-width: 0; position: relative;
+}
+
+/* ═══ MAIN CONTENT ═══ */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  min-height: 0; position: relative;
+}
+
+.header {
+  height: 40px; min-height: 40px;
+  display: flex; align-items: center;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.header-title {
+  font-size: 12px; font-weight: 450;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.messages {
+  flex: 1; overflow-y: auto; padding: 24px;
+}
+.message {
+  max-width: 680px; margin-bottom: 20px;
+}
+.message-role {
+  font-size: 10px; font-weight: 500;
+  color: var(--text-ghost);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.message-body {
+  font-size: 13.5px; line-height: 1.6;
+  color: var(--text-primary);
+}
+.message-body.assistant {
+  color: rgba(210,208,204,0.72);
+}
+.message-code {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px; margin: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 12px; line-height: 1.5;
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.input-area {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+.input-wrapper {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color 180ms;
+}
+.input-wrapper:focus-within { border-color: var(--border-focus); }
+.input-field {
+  width: 100%; min-height: 40px; max-height: 140px;
+  font-family: var(--font-sans); font-size: 13px;
+  color: var(--text-primary);
+  background: transparent; border: none;
+  padding: 10px 14px; outline: none; resize: none;
+  line-height: 1.5;
+}
+.input-field::placeholder { color: var(--text-ghost); }
+.input-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px;
+}
+.input-meta {
+  font-size: 11px; color: var(--text-ghost);
+  display: flex; align-items: center; gap: 8px;
+}
+.input-hint { color: var(--text-whisper); }
+.input-send {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  background: transparent; border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-tertiary);
+  transition: all 180ms;
+}
+.input-send:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+.input-send svg { width: 14px; height: 14px; }
+
+/* ═══ TERMINAL RESIZE HANDLE ═══ */
+.terminal-resize-handle {
+  height: 0; cursor: row-resize;
+  background: transparent;
+  transition: height 300ms var(--ease-premium), background 180ms;
+  position: relative;
+  flex-shrink: 0;
+}
+.terminal-resize-handle.visible {
+  height: 4px;
+  background: var(--border-subtle);
+}
+.terminal-resize-handle.visible:hover {
+  background: var(--border-focus);
+}
+.terminal-resize-handle.visible::after {
+  content: '';
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px; height: 2px;
+  border-radius: 1px;
+  background: var(--text-ghost);
+  opacity: 0;
+  transition: opacity 180ms;
+}
+.terminal-resize-handle.visible:hover::after { opacity: 1; }
+
+/* ═══ TERMINAL PANEL ═══ */
+.terminal-panel {
+  height: 0; overflow: hidden;
+  background: var(--bg-deep);
+  display: flex; flex-direction: column;
+  transition: height 500ms var(--ease-premium);
+  flex-shrink: 0;
+}
+.terminal-panel.open {
+  height: var(--terminal-height);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.terminal-header {
+  height: 32px; min-height: 32px;
+  display: flex; align-items: center;
+  padding: 0 8px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 0;
+}
+.terminal-tabs {
+  display: flex; align-items: center; gap: 0;
+  flex: 1; overflow-x: auto;
+}
+.terminal-tabs::-webkit-scrollbar { display: none; }
+
+.terminal-tab {
+  height: 32px; display: flex; align-items: center;
+  padding: 0 12px; gap: 6px;
+  font-size: 11px; color: var(--text-tertiary);
+  cursor: pointer; transition: all 180ms;
+  border-right: 1px solid var(--border-subtle);
+  white-space: nowrap; position: relative;
+}
+.terminal-tab:hover { color: var(--text-secondary); background: var(--bg-surface); }
+.terminal-tab.active {
+  color: var(--text-primary);
+  background: var(--bg-primary);
+}
+.terminal-tab-icon {
+  width: 12px; height: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.terminal-tab-icon svg { width: 10px; height: 10px; }
+.terminal-tab-close {
+  width: 14px; height: 14px; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-ghost); font-size: 10px;
+  cursor: pointer; transition: all 120ms;
+  opacity: 0;
+}
+.terminal-tab:hover .terminal-tab-close { opacity: 1; }
+.terminal-tab-close:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+
+.terminal-actions {
+  display: flex; align-items: center; gap: 2px;
+  padding: 0 4px;
+}
+.terminal-action-btn {
+  width: 24px; height: 24px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-ghost);
+  background: transparent; border: none;
+  transition: all 180ms;
+}
+.terminal-action-btn:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+.terminal-action-btn svg { width: 12px; height: 12px; }
+
+.terminal-body {
+  flex: 1; position: relative; overflow: hidden;
+  background: var(--bg-deep);
+}
+
+/* Fake terminal content */
+.term-content {
+  position: absolute; inset: 0;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px; line-height: 1.5;
+  color: var(--text-primary);
+  overflow-y: auto;
+}
+.term-content.hidden { display: none; }
+.term-prompt { color: var(--text-secondary); }
+.term-cmd { color: var(--text-primary); }
+.term-output { color: rgba(194,192,188,0.56); }
+.term-success { color: var(--green); }
+.term-error { color: var(--red); }
+.term-path { color: var(--blue); }
+.term-cursor {
+  display: inline-block;
+  width: 1px; height: 14px;
+  background: var(--text-secondary);
+  animation: blink 1.2s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 1px;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ═══ CANVAS PANEL (with browser tab) ═══ */
+.canvas-resize-handle {
+  width: 0; cursor: col-resize;
+  background: transparent;
+  transition: width 300ms var(--ease-premium);
+  flex-shrink: 0;
+}
+.canvas-resize-handle.visible {
+  width: 4px;
+  background: var(--border-subtle);
+}
+.canvas-resize-handle.visible:hover { background: var(--border-focus); }
+
+.canvas-panel {
+  width: 0; overflow: hidden;
+  background: var(--bg-primary);
+  border-left: 1px solid transparent;
+  display: flex; flex-direction: column;
+  transition: width 500ms var(--ease-premium), border-color 300ms;
+  flex-shrink: 0;
+}
+.canvas-panel.open {
+  width: var(--canvas-width);
+  border-left-color: var(--border-subtle);
+}
+
+.canvas-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.canvas-header-top {
+  height: 36px; display: flex; align-items: center;
+  padding: 0 12px; gap: 8px;
+}
+.canvas-title {
+  font-size: 12px; font-weight: 450;
+  color: var(--text-secondary);
+  flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.canvas-close {
+  width: 20px; height: 20px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-ghost);
+  background: transparent; border: none;
+  transition: all 180ms;
+}
+.canvas-close:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+
+.canvas-tab-bar {
+  display: flex; padding: 0 12px; gap: 0;
+}
+.canvas-tab {
+  padding: 6px 12px;
+  font-size: 11px; color: var(--text-tertiary);
+  cursor: pointer; transition: all 180ms;
+  border-bottom: 2px solid transparent;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.canvas-tab:hover { color: var(--text-secondary); }
+.canvas-tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-secondary);
+}
+
+.canvas-body {
+  flex: 1; overflow: hidden; position: relative;
+}
+
+/* Browser toolbar (inside canvas body when browser tab active) */
+.browser-toolbar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.browser-nav-btn {
+  width: 24px; height: 24px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-ghost);
+  background: transparent; border: none;
+  transition: all 180ms;
+}
+.browser-nav-btn:hover { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+.browser-nav-btn.disabled { opacity: 0.3; pointer-events: none; }
+.browser-nav-btn svg { width: 12px; height: 12px; }
+
+.browser-url {
+  flex: 1; height: 26px;
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0 10px; outline: none;
+  transition: border-color 180ms;
+}
+.browser-url:focus { border-color: var(--border-focus); color: var(--text-primary); }
+
+.browser-viewport {
+  flex: 1; background: #fff;
+  position: relative; overflow: hidden;
+}
+.browser-page-mock {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: #fafafa;
+  padding: 40px;
+}
+.browser-page-mock h1 {
+  font-family: var(--font-sans);
+  font-size: 24px; font-weight: 600;
+  color: #1a1a1a; margin-bottom: 8px;
+}
+.browser-page-mock p {
+  font-family: var(--font-sans);
+  font-size: 14px; color: #666;
+}
+.browser-page-mock .server-badge {
+  margin-top: 16px; padding: 6px 14px;
+  background: #e8f5e9; color: #2e7d32;
+  border-radius: 20px; font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+/* Canvas code view */
+.canvas-code {
+  position: absolute; inset: 0;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px; line-height: 1.6;
+  color: var(--text-primary);
+  overflow: auto;
+  background: var(--bg-deep);
+}
+.canvas-code .line-num {
+  display: inline-block; width: 28px;
+  text-align: right; margin-right: 12px;
+  color: var(--text-ghost);
+  user-select: none;
+}
+
+/* Canvas browser view */
+.canvas-browser {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+}
+
+/* ═══ CONTROL BAR (bottom floating) ═══ */
+.control-bar {
+  position: fixed; bottom: 16px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 6px 8px;
+  z-index: 1000;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.control-btn {
+  height: 28px; padding: 0 12px;
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--text-secondary);
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 180ms;
+  display: flex; align-items: center; gap: 6px;
+}
+.control-btn:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+.control-btn.active {
+  background: var(--bg-surface-active);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+.control-btn svg { width: 12px; height: 12px; }
+.control-sep {
+  width: 1px; height: 16px;
+  background: var(--border);
+  margin: 0 4px;
+}
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 9px; color: var(--text-ghost);
+  background: var(--bg-surface);
+  border-radius: 3px; padding: 2px 4px;
+  margin-left: 4px;
+}
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: var(--text-ghost); font-size: 14px;
+}
+.empty-state-label { font-size: 28px; font-weight: 300; color: var(--text-tertiary); margin-bottom: 4px; }
+.empty-state-hint { font-size: 12px; color: var(--text-ghost); }
+</style>
+</head>
+<body>
+
+<!-- Titlebar -->
+<div class="titlebar">
+  <div class="traffic-lights">
+    <div class="traffic-light tl-close"></div>
+    <div class="traffic-light tl-min"></div>
+    <div class="traffic-light tl-max"></div>
+  </div>
+  <span class="titlebar-title">luca terminal</span>
+</div>
+
+<!-- App Shell -->
+<div class="app">
+
+  <!-- Rail -->
+  <div class="rail">
+    <div class="rail-logo">L</div>
+
+    <div class="rail-threads">
+      <div class="rail-thread active"><div class="rail-thread-dot"></div></div>
+      <div class="rail-thread"><div class="rail-thread-dot" style="opacity:0.5"></div></div>
+      <div class="rail-thread"><div class="rail-thread-dot" style="opacity:0.3"></div></div>
+      <div class="rail-thread"><div class="rail-thread-dot" style="opacity:0.3"></div></div>
+    </div>
+
+    <div class="rail-divider"></div>
+
+    <!-- NEW: Explorer icon -->
+    <div class="rail-icon" id="railExplorer" title="Explorer (Cmd+E)" onclick="toggleExplorer()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h4.5l1.5 2H14v8H2z"/>
+      </svg>
+    </div>
+
+    <!-- NEW: Terminal icon -->
+    <div class="rail-icon" id="railTerminal" title="Terminal (Ctrl+`)" onclick="toggleTerminal()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1.5" y="2.5" width="13" height="11" rx="2"/>
+        <polyline points="4.5,7 7,9.5 4.5,12"/>
+        <line x1="9" y1="12" x2="12" y2="12"/>
+      </svg>
+    </div>
+
+    <!-- NEW: Browser icon -->
+    <div class="rail-icon" id="railBrowser" title="Browser (Cmd+Shift+B)" onclick="toggleBrowser()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8" cy="8" r="6"/>
+        <ellipse cx="8" cy="8" rx="2.5" ry="6"/>
+        <line x1="2" y1="8" x2="14" y2="8"/>
+      </svg>
+    </div>
+
+    <!-- Existing icons -->
+    <div class="rail-icon" title="Inner Life">
+      <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="4" r="1.25"/><circle cx="8" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="8" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg>
+    </div>
+    <div class="rail-icon" title="Memory Graph">
+      <svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="0.6"><circle cx="4" cy="12" r="1.5" stroke="none"/><circle cx="12" cy="12" r="1.5" stroke="none"/><circle cx="8" cy="4" r="1.5" stroke="none"/><line x1="4" y1="12" x2="12" y2="12"/><line x1="4" y1="12" x2="8" y2="4"/><line x1="12" y1="12" x2="8" y2="4"/></svg>
+    </div>
+    <div class="rail-icon" title="System">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/><line x1="8" y1="2.5" x2="8" y2="1"/><line x1="8" y1="15" x2="8" y2="13.5"/><line x1="2.5" y1="8" x2="1" y2="8"/><line x1="15" y1="8" x2="13.5" y2="8"/></svg>
+    </div>
+    <div class="rail-icon" title="Mission Control">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="1.5" x2="8" y2="4"/><line x1="8" y1="12" x2="8" y2="14.5"/><line x1="1.5" y1="8" x2="4" y2="8"/><line x1="12" y1="8" x2="14.5" y2="8"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+    </div>
+
+    <div class="rail-new" title="New thread">+</div>
+  </div>
+
+  <!-- Explorer Panel -->
+  <div class="explorer-panel" id="explorerPanel">
+    <div class="explorer-header">
+      <span class="explorer-title">Explorer</span>
+      <div class="explorer-collapse" onclick="toggleExplorer()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+      </div>
+    </div>
+    <div class="explorer-search">
+      <input type="text" class="explorer-search-input" placeholder="Filter files...">
+    </div>
+    <div class="explorer-tree" id="explorerTree"></div>
+  </div>
+
+  <!-- App Center (main + terminal) -->
+  <div class="app-center">
+
+    <!-- Main Content -->
+    <div class="main" id="mainContent">
+      <div class="header">
+        <span class="header-title" id="headerTitle">exploring the codebase</span>
+      </div>
+
+      <div class="messages" id="messagesArea">
+        <div class="message">
+          <div class="message-role">you</div>
+          <div class="message-body">can you look at the server.mjs file and explain the websocket handler?</div>
+        </div>
+        <div class="message">
+          <div class="message-role">luca</div>
+          <div class="message-body assistant">
+            the websocket handler in <code>server.mjs</code> manages real-time communication between the frontend and the AI gateway. here's the key flow:
+            <div class="message-code">
+<span style="color:var(--text-ghost)">// line 847 — websocket upgrade handler</span>
+wss.on('connection', (ws, req) => {
+  const agentId = new URL(req.url, 'http://x').searchParams.get('agent');
+
+  ws.on('message', async (raw) => {
+    const msg = JSON.parse(raw);
+    if (msg.type === 'chat') {
+      // proxy to gateway with streaming
+      streamToClient(ws, agentId, msg);
+    }
+  });
+});</div>
+            it accepts an <code>agent</code> query param to route to the correct gateway endpoint, then streams the response token-by-token back through the same websocket connection.
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea class="input-field" placeholder="Write something..." rows="1"></textarea>
+          <div class="input-footer">
+            <div class="input-meta">
+              <span>luca</span>
+              <span class="input-hint">shift+enter for newline</span>
+            </div>
+            <button class="input-send">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2L2 8.5L6.5 10M14 2L10 14L6.5 10M14 2L6.5 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal Resize Handle -->
+    <div class="terminal-resize-handle" id="terminalResizeHandle"></div>
+
+    <!-- Terminal Panel -->
+    <div class="terminal-panel" id="terminalPanel">
+      <div class="terminal-header">
+        <div class="terminal-tabs" id="terminalTabs">
+          <div class="terminal-tab active" data-tab="1" onclick="switchTermTab(this)">
+            <span class="terminal-tab-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,6 7,9 4,12"/></svg>
+            </span>
+            <span>zsh — luca-terminal</span>
+            <span class="terminal-tab-close">&times;</span>
+          </div>
+          <div class="terminal-tab" data-tab="2" onclick="switchTermTab(this)">
+            <span class="terminal-tab-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,6 7,9 4,12"/></svg>
+            </span>
+            <span>claude code</span>
+            <span class="terminal-tab-close">&times;</span>
+          </div>
+          <div class="terminal-tab" data-tab="3" onclick="switchTermTab(this)">
+            <span class="terminal-tab-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,6 7,9 4,12"/></svg>
+            </span>
+            <span>npm dev</span>
+            <span class="terminal-tab-close">&times;</span>
+          </div>
+        </div>
+        <div class="terminal-actions">
+          <button class="terminal-action-btn" title="Split terminal">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="1.5"/><line x1="8" y1="2" x2="8" y2="14"/></svg>
+          </button>
+          <button class="terminal-action-btn" title="New terminal" onclick="addTermTab()">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>
+          </button>
+          <button class="terminal-action-btn" title="Close panel" onclick="toggleTerminal()">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="terminal-body">
+        <!-- Tab 1: regular shell -->
+        <div class="term-content" id="term1">
+          <div><span class="term-prompt">~/clawd-luca/luca-terminal</span> <span class="term-path">main</span></div>
+          <div><span class="term-cmd">$ npm run dev</span></div>
+          <div class="term-output"></div>
+          <div class="term-success">  Luca Terminal running on http://localhost:8089</div>
+          <div class="term-output"></div>
+          <div><span class="term-prompt">~/clawd-luca/luca-terminal</span> <span class="term-path">main</span></div>
+          <div><span class="term-cmd">$ git status</span></div>
+          <div class="term-output">On branch main</div>
+          <div class="term-output">Changes not staged for commit:</div>
+          <div class="term-output">  <span style="color:var(--red)">modified:   public/js/app.js</span></div>
+          <div class="term-output">  <span style="color:var(--red)">modified:   server.mjs</span></div>
+          <div class="term-output"></div>
+          <div class="term-output">Untracked files:</div>
+          <div class="term-output">  <span style="color:var(--green)">public/js/terminal.js</span></div>
+          <div class="term-output">  <span style="color:var(--green)">public/css/terminal.css</span></div>
+          <div class="term-output"></div>
+          <div><span class="term-prompt">~/clawd-luca/luca-terminal</span> <span class="term-path">main</span></div>
+          <div><span class="term-cmd">$ </span><span class="term-cursor"></span></div>
+        </div>
+
+        <!-- Tab 2: claude code -->
+        <div class="term-content hidden" id="term2">
+          <div style="color:var(--text-ghost); margin-bottom: 8px;">
+╭─────────────────────────────────────────────╮
+│                                             │
+│   Claude Code   (claude-opus-4-6)           │
+│                                             │
+│   /Users/riley/clawd-luca/luca-terminal     │
+│                                             │
+╰─────────────────────────────────────────────╯</div>
+          <div><span style="color:var(--blue)">?</span> <span class="term-cmd">add error handling to the websocket connection</span></div>
+          <div class="term-output"></div>
+          <div style="color:var(--text-ghost)">  Reading server.mjs...</div>
+          <div style="color:var(--text-ghost)">  Reading public/js/connection.js...</div>
+          <div class="term-output"></div>
+          <div class="term-success">  I'll add reconnection logic with exponential backoff</div>
+          <div class="term-success">  to both the server and client WebSocket handlers.</div>
+          <div class="term-output"></div>
+          <div style="color:var(--text-ghost)">  Editing server.mjs (3 changes)...</div>
+          <div style="color:var(--text-ghost)">  Editing public/js/connection.js (2 changes)...</div>
+          <div class="term-output"></div>
+          <div><span style="color:var(--blue)">?</span> <span class="term-cursor"></span></div>
+        </div>
+
+        <!-- Tab 3: npm dev server -->
+        <div class="term-content hidden" id="term3">
+          <div><span class="term-cmd">$ npx serve ./dist -l 3000</span></div>
+          <div class="term-output"></div>
+          <div class="term-output">   ┌───────────────────────────────────────┐</div>
+          <div class="term-output">   │                                       │</div>
+          <div class="term-success">   │   Serving!                            │</div>
+          <div class="term-output">   │                                       │</div>
+          <div class="term-output">   │   - Local:    <span style="color:var(--blue); text-decoration: underline; cursor: pointer;" onclick="openBrowserWithUrl('http://localhost:3000')">http://localhost:3000</span>     │</div>
+          <div class="term-output">   │   - Network:  http://192.168.1.42:3000│</div>
+          <div class="term-output">   │                                       │</div>
+          <div class="term-output">   └───────────────────────────────────────┘</div>
+          <div class="term-output"></div>
+          <div style="color:var(--text-ghost)">  Accepting connections...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas Resize Handle -->
+  <div class="canvas-resize-handle" id="canvasResizeHandle"></div>
+
+  <!-- Canvas Panel (with browser mode) -->
+  <div class="canvas-panel" id="canvasPanel">
+    <div class="canvas-header">
+      <div class="canvas-header-top">
+        <span class="canvas-title" id="canvasTitle">localhost:3000</span>
+        <div style="margin-left:auto; display:flex; gap:4px;">
+          <button class="canvas-close" onclick="toggleBrowser()">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="canvas-tab-bar">
+        <button class="canvas-tab" data-mode="preview" onclick="switchCanvasTab(this)">Preview</button>
+        <button class="canvas-tab" data-mode="code" onclick="switchCanvasTab(this)">Code</button>
+        <button class="canvas-tab active" data-mode="browser" onclick="switchCanvasTab(this)">Browser</button>
+      </div>
+    </div>
+    <div class="canvas-body">
+      <!-- Code view (hidden) -->
+      <div class="canvas-code" id="canvasCode" style="display:none">
+        <div><span class="line-num">1</span><span style="color:var(--text-ghost)">// server.mjs — WebSocket handler</span></div>
+        <div><span class="line-num">2</span><span style="color:#c586c0">import</span> { WebSocketServer } <span style="color:#c586c0">from</span> <span style="color:#ce9178">'ws'</span>;</div>
+        <div><span class="line-num">3</span></div>
+        <div><span class="line-num">4</span><span style="color:#c586c0">const</span> wss = <span style="color:#c586c0">new</span> <span style="color:#4ec9b0">WebSocketServer</span>({ noServer: <span style="color:#569cd6">true</span> });</div>
+      </div>
+
+      <!-- Browser view -->
+      <div class="canvas-browser" id="canvasBrowser">
+        <div class="browser-toolbar">
+          <button class="browser-nav-btn disabled" title="Back">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="10,3 5,8 10,13"/></svg>
+          </button>
+          <button class="browser-nav-btn disabled" title="Forward">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6,3 11,8 6,13"/></svg>
+          </button>
+          <button class="browser-nav-btn" title="Reload">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 019.5-2M13 2v4h-4"/><path d="M13 8a5 5 0 01-9.5 2M3 14v-4h4"/></svg>
+          </button>
+          <input type="text" class="browser-url" value="http://localhost:3000" id="browserUrl">
+          <button class="browser-nav-btn" title="Dev Tools">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="1.5"/><line x1="2" y1="5.5" x2="14" y2="5.5"/><line x1="6" y1="5.5" x2="6" y2="14"/></svg>
+          </button>
+        </div>
+        <div class="browser-viewport">
+          <div class="browser-page-mock">
+            <h1>My App</h1>
+            <p>Development server running</p>
+            <div class="server-badge">localhost:3000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Control Bar -->
+<div class="control-bar">
+  <button class="control-btn" id="ctrlExplorer" onclick="toggleExplorer()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h4.5l1.5 2H14v8H2z"/></svg>
+    Explorer <span class="kbd">&#8984;E</span>
+  </button>
+  <button class="control-btn" id="ctrlTerminal" onclick="toggleTerminal()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><polyline points="4.5,7 7,9.5 4.5,12"/><line x1="9" y1="12" x2="12" y2="12"/></svg>
+    Terminal <span class="kbd">^`</span>
+  </button>
+  <button class="control-btn" id="ctrlBrowser" onclick="toggleBrowser()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.5" ry="6"/><line x1="2" y1="8" x2="14" y2="8"/></svg>
+    Browser <span class="kbd">&#8984;&#8679;B</span>
+  </button>
+  <div class="control-sep"></div>
+  <button class="control-btn" id="ctrlAll" onclick="toggleAll()">
+    All Panels
+  </button>
+  <button class="control-btn" id="ctrlReset" onclick="resetAll()">
+    Reset
+  </button>
+</div>
+
+<script>
+// ═══ STATE ═══
+const panels = {
+  explorer: false,
+  terminal: false,
+  browser: false,
+};
+
+// ═══ FILE TREE DATA ═══
+const fileTree = [
+  { name: 'luca-terminal', type: 'dir', depth: 0, expanded: true, children: [
+    { name: 'electron', type: 'dir', depth: 1, expanded: true, children: [
+      { name: 'main.js', type: 'file', ext: 'js', depth: 2, git: 'modified' },
+      { name: 'preload.js', type: 'file', ext: 'js', depth: 2, git: 'untracked' },
+      { name: 'pty-manager.js', type: 'file', ext: 'js', depth: 2, git: 'untracked' },
+      { name: 'browser-manager.js', type: 'file', ext: 'js', depth: 2, git: 'untracked' },
+    ]},
+    { name: 'public', type: 'dir', depth: 1, expanded: true, children: [
+      { name: 'css', type: 'dir', depth: 2, expanded: false, children: [
+        { name: 'layout.css', type: 'file', ext: 'css', depth: 3 },
+        { name: 'tokens.css', type: 'file', ext: 'css', depth: 3 },
+        { name: 'terminal.css', type: 'file', ext: 'css', depth: 3, git: 'untracked' },
+        { name: 'explorer.css', type: 'file', ext: 'css', depth: 3, git: 'untracked' },
+        { name: 'browser.css', type: 'file', ext: 'css', depth: 3, git: 'untracked' },
+        { name: 'messages.css', type: 'file', ext: 'css', depth: 3 },
+      ]},
+      { name: 'js', type: 'dir', depth: 2, expanded: false, children: [
+        { name: 'app.js', type: 'file', ext: 'js', depth: 3, git: 'modified' },
+        { name: 'terminal.js', type: 'file', ext: 'js', depth: 3, git: 'untracked' },
+        { name: 'explorer.js', type: 'file', ext: 'js', depth: 3, git: 'untracked' },
+        { name: 'browser.js', type: 'file', ext: 'js', depth: 3, git: 'untracked' },
+        { name: 'state.js', type: 'file', ext: 'js', depth: 3, git: 'modified' },
+        { name: 'connection.js', type: 'file', ext: 'js', depth: 3 },
+        { name: 'messages.js', type: 'file', ext: 'js', depth: 3 },
+      ]},
+      { name: 'vendor', type: 'dir', depth: 2, expanded: false, children: [
+        { name: 'xterm', type: 'dir', depth: 3, expanded: false, children: [] },
+      ]},
+      { name: 'index.html', type: 'file', ext: 'html', depth: 2, git: 'modified' },
+    ]},
+    { name: 'data', type: 'dir', depth: 1, expanded: false, children: [] },
+    { name: 'mockups', type: 'dir', depth: 1, expanded: false, children: [] },
+    { name: 'server.mjs', type: 'file', ext: 'js', depth: 1, git: 'modified' },
+    { name: 'package.json', type: 'file', ext: 'json', depth: 1, git: 'modified' },
+    { name: '.env', type: 'file', ext: 'generic', depth: 1 },
+  ]},
+];
+
+function getFileIcon(type, ext, expanded) {
+  if (type === 'dir') {
+    return expanded
+      ? '<svg class="icon-folder" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.5h4l1.5 1.5h7.5v8h-13z" opacity="0.6"/></svg>'
+      : '<svg class="icon-folder" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.5h4l1.5 1.5h7.5v8h-13z" opacity="0.4"/></svg>';
+  }
+  const colors = { js: 'icon-js', css: 'icon-css', html: 'icon-html', json: 'icon-json', md: 'icon-md' };
+  const cls = colors[ext] || 'icon-generic';
+  return `<svg class="${cls}" viewBox="0 0 16 16" fill="currentColor" opacity="0.7"><path d="M4 1.5h5l3.5 3.5v9.5h-8.5z"/></svg>`;
+}
+
+function renderTree(items, container) {
+  let html = '';
+  function walk(items) {
+    for (const item of items) {
+      const indent = item.depth * 16;
+      const chevron = item.type === 'dir'
+        ? `<span class="tree-chevron ${item.expanded ? 'expanded' : ''}">&#9654;</span>`
+        : '<span class="tree-chevron" style="visibility:hidden">&#9654;</span>';
+      const icon = getFileIcon(item.type, item.ext, item.expanded);
+      const gitBadge = item.git
+        ? `<span class="tree-git-badge git-${item.git}"></span>`
+        : '';
+      html += `<div class="tree-item" style="padding-left:${indent + 8}px" data-name="${item.name}" data-type="${item.type}" onclick="treeClick(this, event)">
+        ${chevron}
+        <span class="tree-icon">${icon}</span>
+        <span class="tree-name">${item.name}</span>
+        ${gitBadge}
+      </div>`;
+      if (item.type === 'dir' && item.expanded && item.children) {
+        walk(item.children);
+      }
+    }
+  }
+  walk(items);
+  container.innerHTML = html;
+}
+
+function treeClick(el, e) {
+  document.querySelectorAll('.tree-item.selected').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  if (el.dataset.type === 'dir') {
+    const chevron = el.querySelector('.tree-chevron');
+    chevron.classList.toggle('expanded');
+  }
+}
+
+// ═══ PANEL TOGGLES ═══
+function toggleExplorer() {
+  panels.explorer = !panels.explorer;
+  document.getElementById('explorerPanel').classList.toggle('open', panels.explorer);
+  document.getElementById('railExplorer').classList.toggle('active', panels.explorer);
+  document.getElementById('ctrlExplorer').classList.toggle('active', panels.explorer);
+}
+
+function toggleTerminal() {
+  panels.terminal = !panels.terminal;
+  document.getElementById('terminalPanel').classList.toggle('open', panels.terminal);
+  document.getElementById('terminalResizeHandle').classList.toggle('visible', panels.terminal);
+  document.getElementById('railTerminal').classList.toggle('active', panels.terminal);
+  document.getElementById('ctrlTerminal').classList.toggle('active', panels.terminal);
+}
+
+function toggleBrowser() {
+  panels.browser = !panels.browser;
+  document.getElementById('canvasPanel').classList.toggle('open', panels.browser);
+  document.getElementById('canvasResizeHandle').classList.toggle('visible', panels.browser);
+  document.getElementById('railBrowser').classList.toggle('active', panels.browser);
+  document.getElementById('ctrlBrowser').classList.toggle('active', panels.browser);
+}
+
+function toggleAll() {
+  const anyOpen = panels.explorer || panels.terminal || panels.browser;
+  if (anyOpen) {
+    if (panels.explorer) toggleExplorer();
+    if (panels.terminal) toggleTerminal();
+    if (panels.browser) toggleBrowser();
+  } else {
+    toggleExplorer();
+    toggleTerminal();
+    toggleBrowser();
+  }
+}
+
+function resetAll() {
+  if (panels.explorer) toggleExplorer();
+  if (panels.terminal) toggleTerminal();
+  if (panels.browser) toggleBrowser();
+}
+
+// ═══ TERMINAL TABS ═══
+function switchTermTab(el) {
+  document.querySelectorAll('.terminal-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const tabId = el.dataset.tab;
+  document.querySelectorAll('.term-content').forEach(c => c.classList.add('hidden'));
+  document.getElementById('term' + tabId).classList.remove('hidden');
+}
+
+let termTabCount = 3;
+function addTermTab() {
+  termTabCount++;
+  const tab = document.createElement('div');
+  tab.className = 'terminal-tab';
+  tab.dataset.tab = termTabCount;
+  tab.onclick = function() { switchTermTab(this); };
+  tab.innerHTML = `
+    <span class="terminal-tab-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,6 7,9 4,12"/></svg></span>
+    <span>zsh</span>
+    <span class="terminal-tab-close">&times;</span>
+  `;
+  document.getElementById('terminalTabs').appendChild(tab);
+
+  const content = document.createElement('div');
+  content.className = 'term-content hidden';
+  content.id = 'term' + termTabCount;
+  content.innerHTML = `
+    <div><span class="term-prompt">~</span></div>
+    <div><span class="term-cmd">$ </span><span class="term-cursor"></span></div>
+  `;
+  document.querySelector('.terminal-body').appendChild(content);
+  switchTermTab(tab);
+}
+
+// ═══ CANVAS TABS ═══
+function switchCanvasTab(el) {
+  document.querySelectorAll('.canvas-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const mode = el.dataset.mode;
+
+  document.getElementById('canvasCode').style.display = mode === 'code' ? 'block' : 'none';
+  document.getElementById('canvasBrowser').style.display = mode === 'browser' ? 'flex' : 'none';
+
+  if (mode === 'browser') {
+    document.getElementById('canvasTitle').textContent = 'localhost:3000';
+  } else if (mode === 'code') {
+    document.getElementById('canvasTitle').textContent = 'server.mjs';
+  } else {
+    document.getElementById('canvasTitle').textContent = 'Untitled';
+  }
+}
+
+// ═══ BROWSER FROM TERMINAL ═══
+function openBrowserWithUrl(url) {
+  if (!panels.browser) toggleBrowser();
+  document.getElementById('browserUrl').value = url;
+
+  // Switch to browser tab
+  const browserTab = document.querySelector('.canvas-tab[data-mode="browser"]');
+  switchCanvasTab(browserTab);
+}
+
+// ═══ KEYBOARD SHORTCUTS ═══
+document.addEventListener('keydown', (e) => {
+  // Ctrl+` — toggle terminal
+  if (e.ctrlKey && e.key === '`') {
+    e.preventDefault();
+    toggleTerminal();
+  }
+  // Cmd+E — toggle explorer
+  if ((e.metaKey || e.ctrlKey) && e.key === 'e') {
+    e.preventDefault();
+    toggleExplorer();
+  }
+  // Cmd+Shift+B — toggle browser
+  if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'B') {
+    e.preventDefault();
+    toggleBrowser();
+  }
+});
+
+// ═══ INIT ═══
+document.addEventListener('DOMContentLoaded', () => {
+  renderTree(fileTree, document.getElementById('explorerTree'));
+});
+</script>
+</body>
+</html>

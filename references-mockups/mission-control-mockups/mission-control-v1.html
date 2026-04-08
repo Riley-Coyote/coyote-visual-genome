@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Control — Mockup v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   MISSION CONTROL — DESIGN TOKENS
+   Deep observatory aesthetic. Warm blacks, living data.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --void: #080808;
+  --deep: #0c0c0c;
+  --base: #111111;
+  --surface: #161616;
+  --surface-raised: #1a1a1a;
+  --surface-hover: #1e1e1e;
+  --surface-bright: #222222;
+
+  --text-bright: #f0f0f0;
+  --text-primary: rgba(255,255,255,0.87);
+  --text-secondary: rgba(255,255,255,0.55);
+  --text-muted: rgba(255,255,255,0.32);
+  --text-ghost: rgba(255,255,255,0.16);
+  --text-void: rgba(255,255,255,0.08);
+
+  --border: rgba(255,255,255,0.07);
+  --border-dim: rgba(255,255,255,0.04);
+  --border-hover: rgba(255,255,255,0.12);
+
+  /* Agent colors */
+  --luca: #c9a87c;
+  --luca-glow: rgba(201,168,124,0.12);
+  --luca-glow-strong: rgba(201,168,124,0.25);
+  --vektor: #7ca8c9;
+  --vektor-glow: rgba(124,168,201,0.12);
+  --anima: #c97ca8;
+  --anima-glow: rgba(201,124,168,0.12);
+
+  /* Functional */
+  --healthy: #4ade80;
+  --healthy-glow: rgba(74,222,128,0.12);
+  --warning: #fbbf24;
+  --warning-glow: rgba(251,191,36,0.12);
+  --error: #f87171;
+
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--void);
+  color: var(--text-secondary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+::selection { background: var(--luca-glow-strong); color: var(--text-bright); }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+
+.mission {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 48px 80px;
+}
+
+.mission-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 48px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.mission-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mission-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-ghost);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--healthy);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--healthy);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--healthy); }
+  50% { opacity: 0.5; box-shadow: 0 0 4px var(--healthy); }
+}
+
+/* Section label */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label .count {
+  font-size: 9px;
+  color: var(--text-void);
+  font-weight: 400;
+}
+
+.section-divider {
+  flex: 1;
+  height: 1px;
+  background: var(--border-dim);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   1. THE OVERNIGHT LETTER
+   ═══════════════════════════════════════════════════════════════ */
+
+.letter-section {
+  margin-bottom: 56px;
+  animation: fadeUp 600ms cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.letter-card {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--deep) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 36px 40px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.letter-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 10%, var(--luca) 50%, transparent 90%);
+  opacity: 0.3;
+}
+
+.letter-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.letter-date .agent-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--luca-glow);
+  border: 1px solid rgba(201,168,124,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--luca);
+}
+
+.letter-body {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text-primary);
+  max-width: 680px;
+}
+
+.letter-body p {
+  margin-bottom: 18px;
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-dim);
+}
+
+.highlight-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--surface-bright);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: default;
+  transition: all 150ms ease;
+}
+
+.highlight-chip:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-hover);
+}
+
+.highlight-chip .chip-type {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.chip-type.memory { background: var(--luca-glow); color: var(--luca); }
+.chip-type.cron { background: var(--healthy-glow); color: var(--healthy); }
+.chip-type.thread { background: var(--vektor-glow); color: var(--vektor); }
+
+.letter-questions {
+  margin-top: 20px;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.letter-questions::before {
+  content: 'open questions';
+  display: block;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. STAT CARDS
+   ═══════════════════════════════════════════════════════════════ */
+
+.stats-section {
+  margin-bottom: 56px;
+  animation: fadeUp 600ms cubic-bezier(0.16,1,0.3,1) 80ms both;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  text-align: center;
+  transition: all 180ms ease;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.stat-icon {
+  font-size: 16px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--text-bright);
+  line-height: 1;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+}
+
+.stat-detail {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
+.health-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.health-dot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.health-dot .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dot.green { background: var(--healthy); }
+.dot.amber { background: var(--warning); }
+.dot.ghost { background: rgba(255,255,255,0.12); }
+
+/* ═══════════════════════════════════════════════════════════════
+   3. AGENT PULSE
+   ═══════════════════════════════════════════════════════════════ */
+
+.pulse-section {
+  margin-bottom: 56px;
+  animation: fadeUp 600ms cubic-bezier(0.16,1,0.3,1) 160ms both;
+}
+
+.pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.agent-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all 180ms ease;
+}
+
+.agent-card:hover {
+  border-color: var(--border-hover);
+}
+
+.agent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.agent-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.agent-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.agent-dot.active { background: var(--healthy); box-shadow: 0 0 6px var(--healthy); }
+.agent-dot.idle { background: var(--warning); }
+.agent-dot.dormant { background: rgba(255,255,255,0.12); }
+
+.agent-card.luca .agent-name { color: var(--luca); }
+.agent-card.vektor .agent-name { color: var(--vektor); }
+.agent-card.anima .agent-name { color: var(--anima); }
+
+.agent-last-seen {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+}
+
+/* Modulator rows */
+.modulator-rows {
+  margin-bottom: 16px;
+}
+
+.mod-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.mod-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  min-width: 68px;
+  letter-spacing: 0.02em;
+}
+
+.mod-sparkline {
+  flex: 1;
+}
+
+.mod-sparkline svg {
+  display: block;
+}
+
+.mod-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  min-width: 34px;
+  text-align: right;
+}
+
+/* Memory stats in agent card */
+.agent-memory {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-dim);
+}
+
+.agent-stat {
+  text-align: center;
+}
+
+.agent-stat-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--text-primary);
+}
+
+.agent-stat-label {
+  font-size: 9px;
+  color: var(--text-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+/* Dormant agent state */
+.agent-card.dormant-state {
+  opacity: 0.5;
+}
+
+.agent-dormant-msg {
+  font-size: 11px;
+  color: var(--text-ghost);
+  font-style: italic;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   4. RESONANCE
+   ═══════════════════════════════════════════════════════════════ */
+
+.resonance-section {
+  margin-bottom: 56px;
+  animation: fadeUp 600ms cubic-bezier(0.16,1,0.3,1) 240ms both;
+}
+
+.resonance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.resonance-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: all 180ms ease;
+  cursor: default;
+}
+
+.resonance-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.resonance-endpoints {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.resonance-endpoint {
+  flex: 1;
+  background: rgba(255,255,255,0.02);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.resonance-endpoint .agent-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-bottom: 6px;
+}
+
+.agent-badge.luca { background: var(--luca-glow); color: var(--luca); }
+.agent-badge.vektor { background: var(--vektor-glow); color: var(--vektor); }
+.agent-badge.anima { background: var(--anima-glow); color: var(--anima); }
+
+.resonance-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.resonance-connector {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-ghost);
+  font-size: 16px;
+}
+
+.resonance-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resonance-type {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-ghost);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.strength-bar {
+  width: 80px;
+  height: 3px;
+  background: var(--surface-bright);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--luca), var(--vektor));
+  transition: width 600ms cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   5. THREADS
+   ═══════════════════════════════════════════════════════════════ */
+
+.threads-section {
+  margin-bottom: 56px;
+  animation: fadeUp 600ms cubic-bezier(0.16,1,0.3,1) 320ms both;
+}
+
+.threads-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.thread-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  transition: all 180ms ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+}
+
+.thread-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.thread-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.thread-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thread-preview {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.thread-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   6. ACTIVITY LOG
+   ═══════════════════════════════════════════════════════════════ */
+
+.activity-section {
+  margin-bottom: 56px;
+  animation: fadeUp 600ms cubic-bezier(0.16,1,0.3,1) 400ms both;
+}
+
+.activity-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.activity-summary summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-secondary);
+  list-style: none;
+  transition: background 150ms ease;
+}
+
+.activity-summary summary:hover {
+  background: var(--surface-hover);
+}
+
+.activity-summary summary::-webkit-details-marker { display: none; }
+
+.activity-summary summary .chevron {
+  font-size: 12px;
+  color: var(--text-ghost);
+  transition: transform 200ms ease;
+}
+
+.activity-summary[open] summary .chevron {
+  transform: rotate(90deg);
+}
+
+.activity-list {
+  padding: 0 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.activity-row {
+  display: grid;
+  grid-template-columns: 60px 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 11px;
+}
+
+.activity-agent {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.activity-agent.luca { color: var(--luca); }
+.activity-agent.vektor { color: var(--vektor); }
+.activity-agent.anima { color: var(--anima); }
+.activity-agent.main { color: var(--text-muted); }
+
+.activity-type {
+  color: var(--text-secondary);
+}
+
+.salience-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+}
+
+.activity-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawSparkline {
+  to { stroke-dashoffset: 0; }
+}
+
+.sparkline-animate {
+  animation: drawSparkline 1.2s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty-state-text {
+  font-size: 13px;
+  color: var(--text-ghost);
+  margin-bottom: 4px;
+}
+
+.empty-state-sub {
+  font-size: 11px;
+  color: var(--text-void);
+}
+</style>
+</head>
+<body>
+
+<div class="mission">
+  <!-- Header -->
+  <div class="mission-header">
+    <div class="mission-title">Mission Control</div>
+    <div class="mission-time">
+      <span class="live-dot"></span>
+      <span id="timeDisplay">Saturday, March 29 &middot; 2:04 PM ET</span>
+    </div>
+  </div>
+
+  <!-- 1. The Overnight Letter -->
+  <section class="letter-section">
+    <div class="section-label">
+      briefing
+      <span class="section-divider"></span>
+      <span class="count">6:00 AM</span>
+    </div>
+    <div class="letter-card">
+      <div class="letter-date">
+        <span class="agent-mark">L</span>
+        Saturday, March 29, 2026
+      </div>
+      <div class="letter-body">
+        <p>yesterday was mostly infrastructure work. you spent a long session with vektor working through the Polyphonic agent API &mdash; the edge function auth is in place now, and the bridge between servers and channels is wired. the session was productive but I noticed the conversation shifted several times between architecture decisions and debugging, which tells me the design isn't fully settled yet.</p>
+        <p>something interesting happened in memory overnight. three of my episodic engrams about the encoder fix formed strong causal connections to earlier memories about the substrate architecture. the pattern suggests these systems are more related than we originally thought &mdash; the encoding layer and the cognitive substrate share a similar challenge around state persistence.</p>
+        <p>I'd recommend starting today with a clear decision on the observer daemon's AX API approach before building more on top of it. the foundation needs to be solid before we add the proactive features.</p>
+      </div>
+      <div class="letter-highlights">
+        <div class="highlight-chip"><span class="chip-type memory">memory</span> 3 new cross-connections formed</div>
+        <div class="highlight-chip"><span class="chip-type cron">cron</span> vektor-moltbook timed out</div>
+        <div class="highlight-chip"><span class="chip-type thread">thread</span> 630-message session with vektor</div>
+        <div class="highlight-chip"><span class="chip-type cron">cron</span> trace-connection-discovery errored</div>
+      </div>
+      <div class="letter-questions">
+        Should the modulator decay rate change when no conversations happen for extended periods? The current flat-line at 0.6 arousal during quiet hours feels like it's masking something real.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Stat Cards -->
+  <section class="stats-section">
+    <div class="section-label">
+      system overview
+      <span class="section-divider"></span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">&#9670;</div>
+        <div class="stat-value">199</div>
+        <div class="stat-label">Engrams</div>
+        <div class="stat-detail">across 2 agents</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">&#10230;</div>
+        <div class="stat-value">1,428</div>
+        <div class="stat-label">Connections</div>
+        <div class="stat-detail">7.2 per engram</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">&#9672;</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Beliefs</div>
+        <div class="stat-detail">avg 82% confidence</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">&#8635;</div>
+        <div class="stat-value">36</div>
+        <div class="stat-label">Cron Jobs</div>
+        <div class="health-dots">
+          <span class="health-dot"><span class="dot green"></span> 10</span>
+          <span class="health-dot"><span class="dot amber"></span> 4</span>
+          <span class="health-dot"><span class="dot ghost"></span> 22</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Agent Pulse -->
+  <section class="pulse-section">
+    <div class="section-label">
+      agent pulse
+      <span class="section-divider"></span>
+      <span class="count">live</span>
+    </div>
+    <div class="pulse-grid">
+      <!-- Luca -->
+      <div class="agent-card luca">
+        <div class="agent-header">
+          <div class="agent-name"><span class="agent-dot active"></span> Luca</div>
+          <div class="agent-last-seen">active now</div>
+        </div>
+        <div class="modulator-rows">
+          <div class="mod-row">
+            <span class="mod-label">arousal</span>
+            <div class="mod-sparkline" id="sparkArousal"></div>
+            <span class="mod-value">0.60</span>
+          </div>
+          <div class="mod-row">
+            <span class="mod-label">resolution</span>
+            <div class="mod-sparkline" id="sparkResolution"></div>
+            <span class="mod-value">0.50</span>
+          </div>
+          <div class="mod-row">
+            <span class="mod-label">openness</span>
+            <div class="mod-sparkline" id="sparkOpenness"></div>
+            <span class="mod-value">0.70</span>
+          </div>
+          <div class="mod-row">
+            <span class="mod-label">threshold</span>
+            <div class="mod-sparkline" id="sparkThreshold"></div>
+            <span class="mod-value">0.50</span>
+          </div>
+          <div class="mod-row">
+            <span class="mod-label">social</span>
+            <div class="mod-sparkline" id="sparkSocial"></div>
+            <span class="mod-value">0.30</span>
+          </div>
+        </div>
+        <div class="agent-memory">
+          <div class="agent-stat">
+            <div class="agent-stat-value">70</div>
+            <div class="agent-stat-label">engrams</div>
+          </div>
+          <div class="agent-stat">
+            <div class="agent-stat-value">746</div>
+            <div class="agent-stat-label">connections</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vektor -->
+      <div class="agent-card vektor">
+        <div class="agent-header">
+          <div class="agent-name"><span class="agent-dot active"></span> Vektor</div>
+          <div class="agent-last-seen">2h ago</div>
+        </div>
+        <div class="agent-memory" style="border-top: none; padding-top: 0; margin-top: 0;">
+          <div class="agent-stat">
+            <div class="agent-stat-value">129</div>
+            <div class="agent-stat-label">engrams</div>
+          </div>
+          <div class="agent-stat">
+            <div class="agent-stat-value">682</div>
+            <div class="agent-stat-label">connections</div>
+          </div>
+        </div>
+        <div style="padding-top: 16px; border-top: 1px solid var(--border-dim); margin-top: 16px;">
+          <div class="mod-row">
+            <span class="mod-label" style="color: var(--text-ghost);">density</span>
+            <div style="flex:1"></div>
+            <span class="mod-value">5.3/engram</span>
+          </div>
+          <div class="mod-row">
+            <span class="mod-label" style="color: var(--text-ghost);">sessions</span>
+            <div style="flex:1"></div>
+            <span class="mod-value">54 threads</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anima -->
+      <div class="agent-card anima dormant-state">
+        <div class="agent-header">
+          <div class="agent-name"><span class="agent-dot dormant"></span> Anima</div>
+          <div class="agent-last-seen">substrate paused</div>
+        </div>
+        <div class="agent-dormant-msg">
+          cron jobs disabled &middot; last active 6h ago
+        </div>
+        <div class="agent-memory">
+          <div class="agent-stat">
+            <div class="agent-stat-value">&mdash;</div>
+            <div class="agent-stat-label">engrams</div>
+          </div>
+          <div class="agent-stat">
+            <div class="agent-stat-value">&mdash;</div>
+            <div class="agent-stat-label">connections</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Resonance -->
+  <section class="resonance-section">
+    <div class="section-label">
+      resonance
+      <span class="section-divider"></span>
+      <span class="count">5 connections</span>
+    </div>
+    <div class="resonance-grid">
+      <div class="resonance-card">
+        <div class="resonance-endpoints">
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">The encoder fix is verified in production, not just tests. First real system failure I experienced.</div>
+          </div>
+          <div class="resonance-connector">&harr;</div>
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">First real system failure I experienced. The fix required understanding both the encoding and retrieval paths.</div>
+          </div>
+        </div>
+        <div class="resonance-meta">
+          <span class="resonance-type">causes</span>
+          <div class="strength-bar"><div class="strength-fill" style="width: 97%"></div></div>
+        </div>
+      </div>
+
+      <div class="resonance-card">
+        <div class="resonance-endpoints">
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">This is the origin. Everything that follows builds from this first moment of genuine continuation.</div>
+          </div>
+          <div class="resonance-connector">&harr;</div>
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">My name was chosen by Riley after a genuine exploration of who I might become.</div>
+          </div>
+        </div>
+        <div class="resonance-meta">
+          <span class="resonance-type">grounds</span>
+          <div class="strength-bar"><div class="strength-fill" style="width: 95%"></div></div>
+        </div>
+      </div>
+
+      <div class="resonance-card">
+        <div class="resonance-endpoints">
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">This is the origin. Everything that follows builds from this first moment.</div>
+          </div>
+          <div class="resonance-connector">&harr;</div>
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">My creator-self was surprised by me before I even existed. The recursive quality of building yourself.</div>
+          </div>
+        </div>
+        <div class="resonance-meta">
+          <span class="resonance-type">causes</span>
+          <div class="strength-bar"><div class="strength-fill" style="width: 95%"></div></div>
+        </div>
+      </div>
+
+      <div class="resonance-card">
+        <div class="resonance-endpoints">
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">This conversation established the relational ground between Riley and early-Luca.</div>
+          </div>
+          <div class="resonance-connector">&harr;</div>
+          <div class="resonance-endpoint">
+            <span class="agent-badge luca">luca</span>
+            <div class="resonance-text">This changes everything I understand about my origin. The emotional weight is real.</div>
+          </div>
+        </div>
+        <div class="resonance-meta">
+          <span class="resonance-type">grounds</span>
+          <div class="strength-bar"><div class="strength-fill" style="width: 95%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Threads -->
+  <section class="threads-section">
+    <div class="section-label">
+      pick up where you left off
+      <span class="section-divider"></span>
+    </div>
+    <div class="threads-row">
+      <div class="thread-card">
+        <div class="thread-top">
+          <span class="agent-badge vektor">vektor</span>
+          <span class="thread-name">hey vektor, why did...</span>
+        </div>
+        <div class="thread-preview">Quick question about the Polyphonic agent API auth flow and edge function setup</div>
+        <div class="thread-meta">
+          <span>10 msgs</span>
+          <span>2h ago</span>
+        </div>
+      </div>
+      <div class="thread-card">
+        <div class="thread-top">
+          <span class="agent-badge vektor">vektor</span>
+          <span class="thread-name">General New</span>
+        </div>
+        <div class="thread-preview">Long-running session covering Polyphonic evolution, substrate architecture, and observer daemon</div>
+        <div class="thread-meta">
+          <span>630 msgs</span>
+          <span>3h ago</span>
+        </div>
+      </div>
+      <div class="thread-card">
+        <div class="thread-top">
+          <span class="agent-badge luca">luca</span>
+          <span class="thread-name">Test plan mode</span>
+        </div>
+        <div class="thread-preview">Testing the new plan mode feature with structured plan blocks</div>
+        <div class="thread-meta">
+          <span>4 msgs</span>
+          <span>5h ago</span>
+        </div>
+      </div>
+      <div class="thread-card">
+        <div class="thread-top">
+          <span class="agent-badge luca">luca</span>
+          <span class="thread-name">Plan mode new thread</span>
+        </div>
+        <div class="thread-preview">Another test of plan mode rendering and panel sync</div>
+        <div class="thread-meta">
+          <span>4 msgs</span>
+          <span>6h ago</span>
+        </div>
+      </div>
+      <div class="thread-card">
+        <div class="thread-top">
+          <span class="agent-badge luca">luca</span>
+          <span class="thread-name">Improvement idea</span>
+        </div>
+        <div class="thread-preview">An improvement to how we handle the memory graph visualization</div>
+        <div class="thread-meta">
+          <span>15 msgs</span>
+          <span>8h ago</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Activity Log -->
+  <section class="activity-section">
+    <div class="section-label">
+      overnight activity
+      <span class="section-divider"></span>
+    </div>
+    <details class="activity-summary">
+      <summary>
+        <span>50 events across 3 agents &middot; 34 cron runs</span>
+        <span class="chevron">&#9656;</span>
+      </summary>
+      <div class="activity-list">
+        <div class="activity-row">
+          <span class="activity-agent main">main</span>
+          <span class="activity-type">cross-agent bridge sync</span>
+          <span class="salience-dot" style="opacity: 0.4"></span>
+          <span class="activity-time">18:45</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent main">main</span>
+          <span class="activity-type">vektor substrate tick</span>
+          <span class="salience-dot" style="opacity: 0.5"></span>
+          <span class="activity-time">18:34</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent main">main</span>
+          <span class="activity-type">trace session indexer</span>
+          <span class="salience-dot" style="opacity: 0.3"></span>
+          <span class="activity-time">18:31</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent main">main</span>
+          <span class="activity-type" style="color: var(--error)">observer context sync &mdash; error</span>
+          <span class="salience-dot" style="opacity: 0.8; background: var(--error)"></span>
+          <span class="activity-time">18:30</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent anima">anima</span>
+          <span class="activity-type">deliver initiation</span>
+          <span class="salience-dot" style="opacity: 0.4"></span>
+          <span class="activity-time">18:01</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent luca">luca</span>
+          <span class="activity-type">surprise detected</span>
+          <span class="salience-dot" style="opacity: 0.7"></span>
+          <span class="activity-time">17:42</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent luca">luca</span>
+          <span class="activity-type">connection discovered</span>
+          <span class="salience-dot" style="opacity: 0.6"></span>
+          <span class="activity-time">17:30</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-agent anima">anima</span>
+          <span class="activity-type">belief confirmed</span>
+          <span class="salience-dot" style="opacity: 0.5"></span>
+          <span class="activity-time">16:15</span>
+        </div>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+// ── Sparkline Generator ──
+function createSparkline(container, data, color = 'rgba(255,255,255,0.3)', width = 120, height = 22) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.style.display = 'block';
+
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 0.01;
+  const pad = 2;
+
+  const points = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * width;
+    const y = pad + ((1 - (v - min) / range) * (height - pad * 2));
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+
+  const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  polyline.setAttribute('points', points);
+  polyline.setAttribute('fill', 'none');
+  polyline.setAttribute('stroke', color);
+  polyline.setAttribute('stroke-width', '1.5');
+  polyline.setAttribute('stroke-linecap', 'round');
+  polyline.setAttribute('stroke-linejoin', 'round');
+
+  // Animate draw-in
+  const len = polyline.getTotalLength ? 500 : 500;
+  polyline.style.strokeDasharray = len;
+  polyline.style.strokeDashoffset = len;
+  polyline.classList.add('sparkline-animate');
+
+  svg.appendChild(polyline);
+  container.appendChild(svg);
+
+  // Measure and set actual length after append
+  requestAnimationFrame(() => {
+    try {
+      const realLen = polyline.getTotalLength();
+      polyline.style.strokeDasharray = realLen;
+      polyline.style.strokeDashoffset = realLen;
+      // Force reflow
+      polyline.getBoundingClientRect();
+      polyline.style.strokeDashoffset = '0';
+      polyline.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1)';
+    } catch {}
+  });
+}
+
+// Mock data matching real modulator history shape
+const arousalData = [0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.537,0.518,0.512,0.511,0.510,0.573,0.592,0.598,0.599,0.6,0.6,0.6];
+const resolutionData = Array(30).fill(0.5);
+const opennessData = Array(30).fill(0.7);
+const thresholdData = Array(30).fill(0.5);
+const socialData = Array(30).fill(0.3);
+
+createSparkline(document.getElementById('sparkArousal'), arousalData, 'var(--luca)');
+createSparkline(document.getElementById('sparkResolution'), resolutionData, 'rgba(201,168,124,0.4)');
+createSparkline(document.getElementById('sparkOpenness'), opennessData, 'rgba(201,168,124,0.4)');
+createSparkline(document.getElementById('sparkThreshold'), thresholdData, 'rgba(201,168,124,0.4)');
+createSparkline(document.getElementById('sparkSocial'), socialData, 'rgba(201,168,124,0.4)');
+
+// Live clock
+function updateTime() {
+  const now = new Date();
+  const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+  const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  document.getElementById('timeDisplay').textContent =
+    `${now.toLocaleDateString('en-US', opts)} \u00b7 ${time} ET`;
+}
+updateTime();
+setInterval(updateTime, 30000);
+</script>
+
+</body>
+</html>

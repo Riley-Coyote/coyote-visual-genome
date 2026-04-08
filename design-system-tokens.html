@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — Canonical Token Reference</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   CANONICAL TOKEN SET — v1.0
+   This is the single source of truth.
+   Every other file mirrors or imports these values.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+
+  /* ── BACKGROUNDS ──────────────────────────────────────────────
+     Neutral flat palette. No deep black. Surfaces within a
+     narrow tonal band (~14 hex stops total). Depth through
+     context and elevation, not dramatic contrast.
+     ──────────────────────────────────────────────────────────── */
+  --bg-base:       #141414;   /* Page body, lowest surface          */
+  --bg-raised:     #181818;   /* Cards, panels — one step up        */
+  --bg-elevated:   #1c1c1c;   /* Popovers, dropdowns, modals        */
+  --bg-overlay:    #202020;   /* Highest elevation (tooltips, toast) */
+  --bg-inset:      #111111;   /* Recessed: code blocks, inputs      */
+  --bg-glass:      rgba(20, 20, 20, 0.85); /* Frosted glass       */
+
+  /* ── TEXT HIERARCHY ───────────────────────────────────────────
+     6 levels. Pure white at varying opacity. No warm tint.
+     Each level has a clear role and enough perceptual distance
+     that the choice is always obvious.
+
+     Accessibility tiers:
+       ★★★  Safe for all text (WCAG AA 4.5:1+)
+       ★★   Large text only (WCAG AA 3:1, 18px+ or 14px+ bold)
+       ★    Decorative only (fails contrast, use aria-hidden)
+     ──────────────────────────────────────────────────────────── */
+  --ink:            rgba(255, 255, 255, 0.92);  /* ★★★ Titles, hero text. Rare.                */
+  --text-primary:   rgba(255, 255, 255, 0.87);  /* ★★★ Headings, emphasis, interactive labels   */
+  --text-secondary: rgba(255, 255, 255, 0.60);  /* ★★★ Body copy, descriptions                  */
+  --text-tertiary:  rgba(255, 255, 255, 0.32);  /* ★★  Captions, metadata, timestamps            */
+  --text-ghost:     rgba(255, 255, 255, 0.14);  /* ★   Decorative: chapter nums, dividers         */
+  --text-invisible: rgba(255, 255, 255, 0.07);  /* ★   Watermarks, purely atmospheric             */
+
+  /* ── TYPE SCALE ──────────────────────────────────────────────
+     Minor third ratio (1.2) from 14px base.
+     8 stops. Each perceptually distinct. No half-pixels.
+     ──────────────────────────────────────────────────────────── */
+  --type-xs:   10px;   /* Mono labels, badges                      */
+  --type-sm:   12px;   /* Code, captions, metadata                 */
+  --type-base: 14px;   /* Body copy baseline                       */
+  --type-md:   17px;   /* Subheadings, lead text                   */
+  --type-lg:   20px;   /* Section titles                           */
+  --type-xl:   24px;   /* Chapter titles                           */
+  --type-2xl:  29px;   /* Page titles                              */
+  --type-3xl:  35px;   /* Hero, display                            */
+
+  /* ── SPACING ─────────────────────────────────────────────────
+     4px base grid. Name = multiplier (--space-4 = 4×4 = 16px).
+     ──────────────────────────────────────────────────────────── */
+  --space-1:   4px;    /* Micro: inline padding, icon gap          */
+  --space-2:   8px;    /* Tight: related elements                  */
+  --space-3:   12px;   /* Compact: label to content                */
+  --space-4:   16px;   /* Default: component internal padding      */
+  --space-5:   20px;   /* Comfortable: card padding                */
+  --space-6:   24px;   /* Generous: section spacing                */
+  --space-8:   32px;   /* Section breaks                           */
+  --space-10:  40px;   /* Major breaks                             */
+  --space-12:  48px;   /* Chapter breaks                           */
+  --space-16:  64px;   /* Phase/page section gaps                  */
+  --space-20:  80px;   /* Page top/bottom margins                  */
+
+  /* ── FONT WEIGHTS ────────────────────────────────────────────
+     Variable font weight tokens. Pick a role, not a number.
+     ──────────────────────────────────────────────────────────── */
+  --weight-thin:     280;  /* Display/hero titles                   */
+  --weight-light:    320;  /* Page/chapter titles                   */
+  --weight-normal:   400;  /* Body copy                             */
+  --weight-medium:   450;  /* Card titles, emphasis                 */
+  --weight-semibold: 540;  /* Buttons, strong labels                */
+  --weight-bold:     620;  /* Reserved — almost never used          */
+
+  /* ── MOTION ──────────────────────────────────────────────────
+     Easing curves and durations. Tokenized everywhere.
+     ──────────────────────────────────────────────────────────── */
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);        /* General         */
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);        /* High-polish     */
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);     /* Bounce/spring   */
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);  /* Settling        */
+
+  --dur-micro:   120ms;   /* Hover states, toggles                 */
+  --dur-fast:    180ms;   /* Button press, focus ring               */
+  --dur-normal:  300ms;   /* Panel transitions, fades               */
+  --dur-settle:  320ms;   /* Elements finding their place           */
+  --dur-slow:    500ms;   /* Major state changes                    */
+  --dur-breath:  3000ms;  /* Organic breathing baseline             */
+
+  /* ── BORDERS ─────────────────────────────────────────────────
+     3 levels. Ultra-subtle.
+     ──────────────────────────────────────────────────────────── */
+  --border:        rgba(255, 255, 255, 0.06);   /* Default          */
+  --border-subtle: rgba(255, 255, 255, 0.03);   /* Barely there     */
+  --border-focus:  rgba(255, 255, 255, 0.16);   /* Interactive      */
+
+  /* ── DEPTH ───────────────────────────────────────────────────
+     Structural shadows. Felt more than seen.
+     ──────────────────────────────────────────────────────────── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25),
+               0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.30),
+               0 1px 3px rgba(0, 0, 0, 0.20);
+
+  /* ── RADIUS ──────────────────────────────────────────────────*/
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  /* ── COLOR: TIER 2 — SEMANTIC ────────────────────────────────
+     Meaning carriers. Used only when color IS the information.
+     Each has: vivid (text/icon), soft (bg tint), dim (subtle).
+     ──────────────────────────────────────────────────────────── */
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  /* ── COLOR: TIER 3 — BRAND / IDENTITY ────────────────────────
+     Agent identity only. Optional — system must be fully
+     functional without these. Appear only when communicating
+     WHICH agent.
+     ──────────────────────────────────────────────────────────── */
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  /* ── TYPOGRAPHY STACKS ───────────────────────────────────────*/
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  /* ── INTERACTIVE STATES ──────────────────────────────────────
+     State matrix: consistent values for all interactive elements.
+     Components pick which properties to animate.
+     ──────────────────────────────────────────────────────────── */
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);  /* = --text-primary */
+
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255, 255, 255, 0.16);
+
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+
+  --state-disabled-opacity: 0.35;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   SPECIMEN PAGE STYLES
+   Everything below is for the token reference page itself.
+   ═══════════════════════════════════════════════════════════════════ */
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+  font-size: var(--type-base);
+}
+
+::selection { background: rgba(255, 255, 255, 0.15); color: var(--ink); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+
+.page { max-width: 860px; margin: 0 auto; padding: var(--space-20) var(--space-10) 120px; }
+
+/* ── Header ── */
+.page-header {
+  margin-bottom: var(--space-16);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.page-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-4);
+}
+.page-title {
+  font-size: var(--type-3xl);
+  font-weight: var(--weight-thin);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: var(--space-4);
+}
+.page-subtitle {
+  font-size: var(--type-md);
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 640px;
+}
+
+/* ── Chapter ── */
+.chapter {
+  margin-bottom: var(--space-16);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.chapter:last-child { border-bottom: none; }
+.ch-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-2);
+}
+.ch-title {
+  font-size: var(--type-xl);
+  font-weight: var(--weight-light);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: var(--space-2);
+}
+.ch-sub {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--space-8);
+  max-width: 600px;
+}
+
+.section { margin-bottom: var(--space-8); }
+.section-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+}
+.prose {
+  font-size: var(--type-base);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}
+.prose strong { color: var(--text-primary); font-weight: var(--weight-medium); }
+.prose code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   SPECIMEN COMPONENTS
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Background swatches ── */
+.swatch-row {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.swatch {
+  width: 120px;
+  height: 80px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-2);
+  position: relative;
+}
+.swatch-name {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+.swatch-hex {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+}
+
+/* ── Text level specimens ── */
+.text-specimen {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 140px 1fr 100px 60px;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.text-specimen:last-child { border-bottom: none; }
+.ts-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+}
+.ts-sample { line-height: 1.4; }
+.ts-opacity {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-align: right;
+}
+.ts-tier {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-align: right;
+  letter-spacing: 0.02em;
+}
+.tier-aaa { color: var(--green); }
+.tier-aa  { color: var(--amber); }
+.tier-dec { color: var(--text-ghost); }
+
+/* ── Type scale specimens ── */
+.type-specimen {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 90px 60px 1fr;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.type-specimen:last-child { border-bottom: none; }
+.typ-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+}
+.typ-size {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-align: right;
+}
+.typ-sample {
+  color: var(--text-primary);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Spacing scale ── */
+.space-specimen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 6px 0;
+}
+.sp-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  flex-shrink: 0;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.sp-bar:hover { background: rgba(255, 255, 255, 0.16); }
+.sp-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  min-width: 80px;
+}
+.sp-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+}
+
+/* ── Weight specimens ── */
+.weight-specimen {
+  padding: var(--space-2) 0;
+  display: grid;
+  grid-template-columns: 120px 50px 1fr;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.wt-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+}
+.wt-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+  text-align: right;
+}
+.wt-sample {
+  font-size: var(--type-lg);
+  color: var(--text-primary);
+}
+
+/* ── Motion specimens ── */
+.ease-specimen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  cursor: pointer;
+}
+.ease-dot {
+  width: 10px; height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--text-tertiary);
+  flex-shrink: 0;
+  transform: translateX(0);
+}
+.ease-specimen:hover .ease-dot {
+  transform: translateX(120px);
+  background: var(--text-primary);
+}
+.ease-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  min-width: 110px;
+}
+.ease-value {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+}
+
+.dur-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 6px 0;
+}
+.dur-bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.dur-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  min-width: 90px;
+}
+.dur-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-ghost);
+}
+
+/* ── Border specimens ── */
+.border-specimen {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.border-box {
+  width: 140px; height: 80px;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.border-box .bb-name {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+.border-box .bb-value {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-ghost);
+}
+
+/* ── Shadow specimens ── */
+.shadow-specimen {
+  display: flex;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+.shadow-box {
+  width: 160px; height: 100px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.shadow-box .sb-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+}
+
+/* ── Color tier specimens ── */
+.color-tier {
+  margin-bottom: var(--space-6);
+}
+.color-tier-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+}
+.color-row {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+.color-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.color-dot {
+  width: 12px; height: 12px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+.color-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* ── Interactive state specimens ── */
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.state-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  text-align: center;
+  transition: background var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-spring);
+}
+.state-card-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-2);
+}
+.state-card-title {
+  font-size: var(--type-sm);
+  color: var(--text-secondary);
+}
+
+.state-card.interactive:hover {
+  background: var(--state-hover-bg);
+  border-color: var(--state-hover-border);
+}
+.state-card.interactive:hover .state-card-title {
+  color: var(--state-hover-text);
+}
+.state-card.interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--state-focus-ring);
+}
+.state-card.interactive:active {
+  background: var(--state-active-bg);
+  transform: scale(var(--state-active-scale));
+}
+
+.state-card.show-focus {
+  outline: none;
+  box-shadow: var(--state-focus-ring);
+}
+.state-card.show-active {
+  background: var(--state-active-bg);
+  transform: scale(var(--state-active-scale));
+}
+.state-card.show-disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ── Radius specimens ── */
+.radius-row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+.radius-box {
+  width: 64px; height: 64px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.radius-box .rb-name {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-tertiary);
+}
+.radius-box .rb-value {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-ghost);
+}
+
+/* ── Contrast table ── */
+.contrast-grid {
+  display: grid;
+  grid-template-columns: 140px repeat(5, 1fr);
+  gap: 2px;
+  margin-bottom: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.contrast-header {
+  padding: var(--space-2);
+  color: var(--text-ghost);
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+.contrast-label {
+  padding: var(--space-2);
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+}
+.contrast-cell {
+  padding: var(--space-2);
+  text-align: center;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.contrast-cell .ratio { font-size: 11px; font-weight: var(--weight-medium); }
+.contrast-cell .badge { font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+.contrast-cell.pass { background: var(--green-dim); }
+.contrast-cell.pass .ratio { color: var(--green); }
+.contrast-cell.pass .badge { color: rgba(74, 222, 128, 0.6); }
+.contrast-cell.large { background: var(--amber-dim); }
+.contrast-cell.large .ratio { color: var(--amber); }
+.contrast-cell.large .badge { color: rgba(251, 191, 36, 0.6); }
+.contrast-cell.fail { background: var(--red-dim); }
+.contrast-cell.fail .ratio { color: var(--red); }
+.contrast-cell.fail .badge { color: rgba(248, 113, 113, 0.5); }
+
+/* ── Elevation stack ── */
+.elevation-stack {
+  position: relative;
+  height: 220px;
+  margin-bottom: var(--space-6);
+}
+.elevation-layer {
+  position: absolute;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-3);
+}
+.elevation-layer .el-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+
+/* ── Principle cards ── */
+.principle-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.principle-card {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.principle-card:hover { border-color: var(--border-focus); }
+.principle-icon {
+  font-size: var(--type-lg);
+  line-height: 1;
+  color: var(--text-ghost);
+  padding-top: 2px;
+}
+.principle-name {
+  font-size: var(--type-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+.principle-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ── Typography pairing specimens ── */
+.pairing-specimen {
+  padding: var(--space-5);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
+}
+.pairing-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+}
+
+/* ── Breathing animation specimens ── */
+@property --breath-opacity {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.08;
+}
+
+.breath-demo {
+  display: flex;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+.breath-card {
+  flex: 1;
+  min-width: 200px;
+  padding: var(--space-6);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.breath-card-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+}
+
+/* Breathing dot */
+.breath-dot {
+  width: 12px; height: 12px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, var(--breath-opacity));
+  animation: breathe-dot 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+@keyframes breathe-dot {
+  0%, 100% { --breath-opacity: 0.08; transform: scale(1); }
+  50% { --breath-opacity: 0.45; transform: scale(1.15); }
+}
+
+/* 3x3 dot grid */
+.grid-3x3 {
+  display: grid;
+  grid-template-columns: repeat(3, 5px);
+  grid-template-rows: repeat(3, 5px);
+  gap: 3px;
+}
+.grid-3x3 .dot {
+  width: 5px; height: 5px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  animation: twinkle-sm 1s ease-in-out infinite;
+}
+.grid-3x3 .dot:nth-child(1) { animation-duration: 2.3s; animation-delay: 0.0s; }
+.grid-3x3 .dot:nth-child(2) { animation-duration: 3.1s; animation-delay: 0.7s; }
+.grid-3x3 .dot:nth-child(3) { animation-duration: 2.7s; animation-delay: 1.3s; }
+.grid-3x3 .dot:nth-child(4) { animation-duration: 3.7s; animation-delay: 0.4s; }
+.grid-3x3 .dot:nth-child(5) { animation-duration: 2.1s; animation-delay: 1.1s; }
+.grid-3x3 .dot:nth-child(6) { animation-duration: 2.9s; animation-delay: 0.2s; }
+.grid-3x3 .dot:nth-child(7) { animation-duration: 3.3s; animation-delay: 1.8s; }
+.grid-3x3 .dot:nth-child(8) { animation-duration: 2.5s; animation-delay: 0.9s; }
+.grid-3x3 .dot:nth-child(9) { animation-duration: 3.5s; animation-delay: 1.5s; }
+@keyframes twinkle-sm {
+  0%, 100% { background: rgba(255,255,255,0.06); transform: scale(1); }
+  50% { background: rgba(255,255,255,0.45); transform: scale(1.15); }
+}
+
+/* Breathing border ring */
+@property --g1 { syntax: '<number>'; inherits: false; initial-value: 0.15; }
+@property --g2 { syntax: '<number>'; inherits: false; initial-value: 0.15; }
+@property --g3 { syntax: '<number>'; inherits: false; initial-value: 0.15; }
+@property --g4 { syntax: '<number>'; inherits: false; initial-value: 0.15; }
+
+.breath-ring {
+  width: 64px; height: 64px;
+  border-radius: var(--radius-full);
+  position: relative;
+}
+.breath-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  padding: 1.5px;
+  background: conic-gradient(
+    rgba(255,255,255, var(--g1)) 0deg,
+    rgba(255,255,255, var(--g2)) 90deg,
+    rgba(255,255,255, var(--g3)) 180deg,
+    rgba(255,255,255, var(--g4)) 270deg,
+    rgba(255,255,255, var(--g1)) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation:
+    ring-g1 3s ease-in-out infinite,
+    ring-g2 5s ease-in-out infinite,
+    ring-g3 7s ease-in-out infinite,
+    ring-g4 11s ease-in-out infinite;
+}
+@keyframes ring-g1 { 0%,100% { --g1: 0.08; } 50% { --g1: 0.40; } }
+@keyframes ring-g2 { 0%,100% { --g2: 0.12; } 50% { --g2: 0.35; } }
+@keyframes ring-g3 { 0%,100% { --g3: 0.06; } 50% { --g3: 0.38; } }
+@keyframes ring-g4 { 0%,100% { --g4: 0.10; } 50% { --g4: 0.42; } }
+
+/* Shimmer text */
+.shimmer-text {
+  font-size: 13px;
+  font-weight: var(--weight-normal);
+  letter-spacing: 0.03em;
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0.15) 0%,
+    rgba(255,255,255,0.35) 40%,
+    rgba(255,255,255,0.50) 50%,
+    rgba(255,255,255,0.35) 60%,
+    rgba(255,255,255,0.15) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-sweep 2.8s ease-in-out infinite;
+}
+@keyframes shimmer-sweep {
+  0% { background-position: 100% 50%; }
+  100% { background-position: -100% 50%; }
+}
+
+/* Prime intervals reference */
+.prime-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 5px 0;
+}
+.prime-bar {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.prime-bar::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 20%;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+  animation: prime-pulse var(--prime-dur) ease-in-out infinite;
+}
+@keyframes prime-pulse {
+  0%, 100% { transform: translateX(0); opacity: 0.3; }
+  50% { transform: translateX(400%); opacity: 1; }
+}
+.prime-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  color: var(--text-tertiary);
+  min-width: 32px;
+  text-align: right;
+}
+.prime-desc {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-ghost);
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .page { padding: var(--space-10) var(--space-5) var(--space-20); }
+  .page-title { font-size: var(--type-2xl); }
+  .text-specimen { grid-template-columns: 1fr; gap: var(--space-1); }
+  .type-specimen { grid-template-columns: 1fr; gap: var(--space-1); }
+  .state-grid { grid-template-columns: repeat(3, 1fr); }
+  .contrast-grid { grid-template-columns: 100px repeat(5, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="page-header">
+    <div class="page-label">Canonical Token Reference — v1.0</div>
+    <h1 class="page-title">Design System Tokens</h1>
+    <p class="page-subtitle">
+      Single source of truth. Every value defined here governs every surface, every component, every interaction across the system. Monochromatic by default. Color earned through function. Tonal spectrum as primary design driver.
+    </p>
+  </header>
+
+
+  <!-- ═══ CH 0: PRINCIPLES ═══ -->
+  <div class="chapter" id="ch-principles">
+    <div class="ch-num">00</div>
+    <h2 class="ch-title">Principles</h2>
+    <div class="ch-sub">
+      Tokens tell you what values to use. Principles tell you why those values exist — and guide the decisions tokens can't anticipate. Two people using the same tokens without shared principles will produce visually different work.
+    </div>
+
+    <div class="principle-grid">
+      <div class="principle-card">
+        <div class="principle-icon">◐</div>
+        <div>
+          <div class="principle-name">Tonal range over color</div>
+          <div class="principle-desc">The spectrum of white-at-varying-opacity does 90% of the visual work. Lightness and darkness are the primary design tools. Color enters only when it carries information that tone alone cannot — semantic states, agent identity, syntax differentiation. If something can be communicated through tone, it must be.</div>
+        </div>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-icon">◌</div>
+        <div>
+          <div class="principle-name">Biological rhythm over mechanical timing</div>
+          <div class="principle-desc">Animations use prime-number intervals so cycles never visibly align. Nothing pulses in lockstep. Everything breathes at its own rate, the way living systems do. The result should feel organic — present but never metronomic. A user should never be able to predict when the next glow will peak.</div>
+        </div>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-icon">◡</div>
+        <div>
+          <div class="principle-name">Earned presence over decoration</div>
+          <div class="principle-desc">Every visual element must justify its existence through function. A border separates regions. A shadow communicates elevation. A color carries meaning. If an element is purely decorative — if removing it changes nothing about comprehension — it should not exist. Beauty emerges from precision, not ornament.</div>
+        </div>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-icon">⊟</div>
+        <div>
+          <div class="principle-name">Flat surfaces, narrow band</div>
+          <div class="principle-desc">The background palette spans only ~14 hex stops from deepest to highest surface. This forces content to be the visual signal, not chrome. Surfaces differentiate through context — what's inside them — as much as through color. The system resists dramatic contrast between UI layers.</div>
+        </div>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-icon">⌀</div>
+        <div>
+          <div class="principle-name">Absence is structure</div>
+          <div class="principle-desc">Negative space is not emptiness — it's a design element with the same weight as any visible element. Generous spacing signals importance. Tight spacing signals relationship. The space between components carries as much meaning as the components themselves. When in doubt, add space, not chrome.</div>
+        </div>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-icon">⊡</div>
+        <div>
+          <div class="principle-name">Systematic over expressive</div>
+          <div class="principle-desc">Every value derives from a system: type from a ratio, spacing from a grid, color from a tier, motion from a token. Ad hoc values — a padding that "looks right" at 18px, a font size of 13.5px — are the first sign of drift. If a value doesn't come from the system, the system needs to grow to include it, or the value needs to change.</div>
+        </div>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-icon">⟐</div>
+        <div>
+          <div class="principle-name">The Tier 3 test</div>
+          <div class="principle-desc">Remove all brand/identity color from a screen. If it still communicates everything it needs to, the color usage is correct. If removing brand color breaks comprehension, something that should be Tier 1 (neutral) or Tier 2 (semantic) has been incorrectly assigned to Tier 3. This test is the final arbiter of every color decision.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 1: BACKGROUNDS ═══ -->
+  <div class="chapter" id="ch-bg">
+    <div class="ch-num">01</div>
+    <h2 class="ch-title">Background Palette</h2>
+    <div class="ch-sub">
+      Neutral flat. No deep black. Surfaces within ~14 hex stops total. Depth through context and elevation, not contrast.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Solid Surfaces</div>
+      <div class="swatch-row">
+        <div class="swatch" style="background: #111111;">
+          <div class="swatch-name">--bg-inset</div>
+          <div class="swatch-hex">#111111</div>
+        </div>
+        <div class="swatch" style="background: #141414;">
+          <div class="swatch-name">--bg-base</div>
+          <div class="swatch-hex">#141414</div>
+        </div>
+        <div class="swatch" style="background: #181818;">
+          <div class="swatch-name">--bg-raised</div>
+          <div class="swatch-hex">#181818</div>
+        </div>
+        <div class="swatch" style="background: #1c1c1c;">
+          <div class="swatch-name">--bg-elevated</div>
+          <div class="swatch-hex">#1c1c1c</div>
+        </div>
+        <div class="swatch" style="background: #202020;">
+          <div class="swatch-name">--bg-overlay</div>
+          <div class="swatch-hex">#202020</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Elevation Stack</div>
+      <div class="elevation-stack">
+        <div class="elevation-layer" style="background: #141414; left: 0; top: 0; width: 100%; height: 100%;">
+          <div class="el-label">--bg-base</div>
+        </div>
+        <div class="elevation-layer" style="background: #181818; left: 30px; top: 20px; width: calc(100% - 60px); height: calc(100% - 40px); box-shadow: var(--shadow-sm);">
+          <div class="el-label">--bg-raised</div>
+        </div>
+        <div class="elevation-layer" style="background: #1c1c1c; left: 60px; top: 50px; width: calc(100% - 120px); height: calc(100% - 80px); box-shadow: var(--shadow-sm);">
+          <div class="el-label">--bg-elevated</div>
+        </div>
+        <div class="elevation-layer" style="background: #202020; left: 90px; top: 80px; width: calc(100% - 180px); height: calc(100% - 120px); box-shadow: var(--shadow-md);">
+          <div class="el-label">--bg-overlay</div>
+        </div>
+      </div>
+      <div class="prose">
+        Each layer is barely distinguishable from the one below it. The shadows do the separation work — especially at the higher elevations.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 2: TEXT HIERARCHY ═══ -->
+  <div class="chapter" id="ch-text">
+    <div class="ch-num">02</div>
+    <h2 class="ch-title">Text Hierarchy</h2>
+    <div class="ch-sub">
+      6 levels. Pure white at varying opacity. Each has a clear role, enough perceptual distance for obvious choice, and an explicit accessibility tier.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Live Specimens</div>
+      <div class="text-specimen">
+        <div class="ts-name">--ink</div>
+        <div class="ts-sample" style="color: var(--ink); font-size: var(--type-lg); font-weight: var(--weight-light);">Titles, hero text. Rare.</div>
+        <div class="ts-opacity">0.92</div>
+        <div class="ts-tier tier-aaa">★★★</div>
+      </div>
+      <div class="text-specimen">
+        <div class="ts-name">--text-primary</div>
+        <div class="ts-sample" style="color: var(--text-primary); font-weight: var(--weight-medium);">Headings, emphasis, interactive labels</div>
+        <div class="ts-opacity">0.87</div>
+        <div class="ts-tier tier-aaa">★★★</div>
+      </div>
+      <div class="text-specimen">
+        <div class="ts-name">--text-secondary</div>
+        <div class="ts-sample" style="color: var(--text-secondary);">Body copy, descriptions, the default reading voice</div>
+        <div class="ts-opacity">0.60</div>
+        <div class="ts-tier tier-aaa">★★★</div>
+      </div>
+      <div class="text-specimen">
+        <div class="ts-name">--text-tertiary</div>
+        <div class="ts-sample" style="color: var(--text-tertiary); font-size: var(--type-sm);">Captions, metadata, timestamps — still readable</div>
+        <div class="ts-opacity">0.32</div>
+        <div class="ts-tier tier-aa">★★</div>
+      </div>
+      <div class="text-specimen">
+        <div class="ts-name">--text-ghost</div>
+        <div class="ts-sample" style="color: var(--text-ghost); font-family: var(--font-mono); font-size: var(--type-xs); letter-spacing: 0.08em; text-transform: uppercase;">Chapter 01 — Decorative label</div>
+        <div class="ts-opacity">0.14</div>
+        <div class="ts-tier tier-dec">★</div>
+      </div>
+      <div class="text-specimen">
+        <div class="ts-name">--text-invisible</div>
+        <div class="ts-sample" style="color: var(--text-invisible); font-size: var(--type-2xl); font-weight: var(--weight-thin);">Atmospheric watermark</div>
+        <div class="ts-opacity">0.07</div>
+        <div class="ts-tier tier-dec">★</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Contrast Ratios vs Backgrounds</div>
+      <div class="contrast-grid">
+        <div class="contrast-header"></div>
+        <div class="contrast-header">--bg-inset<br>#111</div>
+        <div class="contrast-header">--bg-base<br>#141414</div>
+        <div class="contrast-header">--bg-raised<br>#181818</div>
+        <div class="contrast-header">--bg-elevated<br>#1c1c1c</div>
+        <div class="contrast-header">--bg-overlay<br>#202020</div>
+
+        <div class="contrast-label">--ink (0.92)</div>
+        <div class="contrast-cell pass"><span class="ratio">13.2</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">12.4</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">11.5</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">10.7</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">9.9</span><span class="badge">AAA</span></div>
+
+        <div class="contrast-label">--text-primary (0.87)</div>
+        <div class="contrast-cell pass"><span class="ratio">12.5</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">11.7</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">10.9</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">10.1</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">9.4</span><span class="badge">AAA</span></div>
+
+        <div class="contrast-label">--text-secondary (0.60)</div>
+        <div class="contrast-cell pass"><span class="ratio">8.8</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">8.3</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">7.7</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">7.2</span><span class="badge">AAA</span></div>
+        <div class="contrast-cell pass"><span class="ratio">6.6</span><span class="badge">AAA</span></div>
+
+        <div class="contrast-label">--text-tertiary (0.32)</div>
+        <div class="contrast-cell large"><span class="ratio">4.9</span><span class="badge">AA</span></div>
+        <div class="contrast-cell large"><span class="ratio">4.6</span><span class="badge">AA</span></div>
+        <div class="contrast-cell large"><span class="ratio">4.3</span><span class="badge">AA-lg</span></div>
+        <div class="contrast-cell large"><span class="ratio">4.0</span><span class="badge">AA-lg</span></div>
+        <div class="contrast-cell large"><span class="ratio">3.7</span><span class="badge">AA-lg</span></div>
+
+        <div class="contrast-label">--text-ghost (0.14)</div>
+        <div class="contrast-cell fail"><span class="ratio">2.3</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">2.1</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">2.0</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">1.9</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">1.8</span><span class="badge">Fail</span></div>
+
+        <div class="contrast-label">--text-invisible (0.07)</div>
+        <div class="contrast-cell fail"><span class="ratio">1.5</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">1.4</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">1.4</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">1.3</span><span class="badge">Fail</span></div>
+        <div class="contrast-cell fail"><span class="ratio">1.3</span><span class="badge">Fail</span></div>
+      </div>
+      <div class="prose">
+        <strong>Green = safe for all text.</strong> <strong style="color: var(--amber);">Amber = large text only</strong> (18px+ or 14px+ bold). <strong style="color: var(--red);">Red = decorative only</strong> (must pair with <code>aria-hidden="true"</code> if used on informational text).
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 3: TYPE SCALE ═══ -->
+  <div class="chapter" id="ch-type">
+    <div class="ch-num">03</div>
+    <h2 class="ch-title">Type Scale</h2>
+    <div class="ch-sub">
+      Minor third ratio (1.2×) from 14px base. 8 stops. Each perceptually distinct. No half-pixels.
+    </div>
+
+    <div class="section">
+      <div class="type-specimen">
+        <div class="typ-name">--type-xs</div>
+        <div class="typ-size">10px</div>
+        <div class="typ-sample" style="font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;">Mono labels, badges, structural markers</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-sm</div>
+        <div class="typ-size">12px</div>
+        <div class="typ-sample" style="font-size: 12px;">Code blocks, captions, metadata, timestamps</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-base</div>
+        <div class="typ-size">14px</div>
+        <div class="typ-sample" style="font-size: 14px;">Body copy baseline — the default reading voice of the system</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-md</div>
+        <div class="typ-size">17px</div>
+        <div class="typ-sample" style="font-size: 17px;">Subheadings, lead text, prominent descriptions</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-lg</div>
+        <div class="typ-size">20px</div>
+        <div class="typ-sample" style="font-size: 20px; font-weight: var(--weight-medium);">Section titles</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-xl</div>
+        <div class="typ-size">24px</div>
+        <div class="typ-sample" style="font-size: 24px; font-weight: var(--weight-light);">Chapter titles</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-2xl</div>
+        <div class="typ-size">29px</div>
+        <div class="typ-sample" style="font-size: 29px; font-weight: var(--weight-light); letter-spacing: -0.01em;">Page titles</div>
+      </div>
+      <div class="type-specimen">
+        <div class="typ-name">--type-3xl</div>
+        <div class="typ-size">35px</div>
+        <div class="typ-sample" style="font-size: 35px; font-weight: var(--weight-thin); letter-spacing: -0.02em;">Hero display</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Typography Pairing Rules</div>
+      <div class="prose">
+        The system uses two font stacks: <strong>sans</strong> (<code>SF Pro Display / Inter</code>) and <strong>mono</strong> (<code>SF Mono / Geist Mono / JetBrains Mono</code>). When each appears is not arbitrary — it's structural.
+      </div>
+
+      <div class="pairing-specimen">
+        <div class="pairing-label">Mono — structural voice</div>
+        <div style="font-family: var(--font-mono); font-size: var(--type-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-ghost); margin-bottom: var(--space-2);">Chapter 03</div>
+        <div style="font-family: var(--font-mono); font-size: var(--type-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-ghost);">Section Label</div>
+        <div style="font-family: var(--font-mono); font-size: var(--type-sm); color: var(--text-secondary); margin-top: var(--space-3);">code blocks, token names, file paths, data</div>
+        <div style="font-size: var(--type-sm); color: var(--text-tertiary); margin-top: var(--space-3);">Mono appears at <strong style="color: var(--text-primary);">--type-xs</strong> and <strong style="color: var(--text-primary);">--type-sm</strong> only. Never larger. It is the system's metadata voice — structural labels, code, identifiers. Always uppercase when used as a label. Always with letter-spacing ≥ 0.05em.</div>
+      </div>
+
+      <div class="pairing-specimen">
+        <div class="pairing-label">Sans — content voice</div>
+        <div style="font-size: var(--type-xl); font-weight: var(--weight-light); color: var(--ink); margin-bottom: var(--space-2);">Chapter Title</div>
+        <div style="font-size: var(--type-base); color: var(--text-secondary); line-height: 1.6;">Body copy, descriptions, the words people actually read. Sans carries everything from --type-base upward. Headings use lighter weights (280-320) and negative letter-spacing. Body stays at 400. Emphasis at 450.</div>
+      </div>
+
+      <div class="prose">
+        The two voices never compete. On any given line, the typeface is determined by the content's role: is it <strong>structure</strong> (mono) or <strong>content</strong> (sans)? There is no third option.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 4: SPACING ═══ -->
+  <div class="chapter" id="ch-space">
+    <div class="ch-num">04</div>
+    <h2 class="ch-title">Spacing Scale</h2>
+    <div class="ch-sub">
+      4px base grid. Name encodes the multiplier: --space-4 = 4 × 4px = 16px. Hover to highlight.
+    </div>
+
+    <div class="section">
+      <div class="space-specimen"><div class="sp-label">--space-1</div><div class="sp-bar" style="width: 4px;"></div><div class="sp-value">4px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-2</div><div class="sp-bar" style="width: 8px;"></div><div class="sp-value">8px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-3</div><div class="sp-bar" style="width: 12px;"></div><div class="sp-value">12px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-4</div><div class="sp-bar" style="width: 16px;"></div><div class="sp-value">16px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-5</div><div class="sp-bar" style="width: 20px;"></div><div class="sp-value">20px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-6</div><div class="sp-bar" style="width: 24px;"></div><div class="sp-value">24px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-8</div><div class="sp-bar" style="width: 32px;"></div><div class="sp-value">32px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-10</div><div class="sp-bar" style="width: 40px;"></div><div class="sp-value">40px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-12</div><div class="sp-bar" style="width: 48px;"></div><div class="sp-value">48px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-16</div><div class="sp-bar" style="width: 64px;"></div><div class="sp-value">64px</div></div>
+      <div class="space-specimen"><div class="sp-label">--space-20</div><div class="sp-bar" style="width: 80px;"></div><div class="sp-value">80px</div></div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 5: FONT WEIGHTS ═══ -->
+  <div class="chapter" id="ch-weight">
+    <div class="ch-num">05</div>
+    <h2 class="ch-title">Font Weights</h2>
+    <div class="ch-sub">
+      Variable font weight tokens. Pick a role, not a number.
+    </div>
+
+    <div class="section">
+      <div class="weight-specimen">
+        <div class="wt-name">--weight-thin</div>
+        <div class="wt-value">280</div>
+        <div class="wt-sample" style="font-weight: 280;">Display and hero titles</div>
+      </div>
+      <div class="weight-specimen">
+        <div class="wt-name">--weight-light</div>
+        <div class="wt-value">320</div>
+        <div class="wt-sample" style="font-weight: 320;">Page and chapter titles</div>
+      </div>
+      <div class="weight-specimen">
+        <div class="wt-name">--weight-normal</div>
+        <div class="wt-value">400</div>
+        <div class="wt-sample" style="font-weight: 400;">Body copy, the default</div>
+      </div>
+      <div class="weight-specimen">
+        <div class="wt-name">--weight-medium</div>
+        <div class="wt-value">450</div>
+        <div class="wt-sample" style="font-weight: 450;">Card titles, emphasis</div>
+      </div>
+      <div class="weight-specimen">
+        <div class="wt-name">--weight-semibold</div>
+        <div class="wt-value">540</div>
+        <div class="wt-sample" style="font-weight: 540;">Buttons, strong labels</div>
+      </div>
+      <div class="weight-specimen">
+        <div class="wt-name">--weight-bold</div>
+        <div class="wt-value">620</div>
+        <div class="wt-sample" style="font-weight: 620;">Reserved — rarely used</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 6: MOTION ═══ -->
+  <div class="chapter" id="ch-motion">
+    <div class="ch-num">06</div>
+    <h2 class="ch-title">Motion</h2>
+    <div class="ch-sub">
+      Easing curves and durations. Hover each row to see the curve in action.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Easing Curves</div>
+      <div class="ease-specimen">
+        <div class="ease-name">--ease-out</div>
+        <div class="ease-dot" style="transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), background 500ms cubic-bezier(0.16, 1, 0.3, 1);"></div>
+        <div class="ease-value">cubic-bezier(0.16, 1, 0.3, 1)</div>
+      </div>
+      <div class="ease-specimen">
+        <div class="ease-name">--ease-premium</div>
+        <div class="ease-dot" style="transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), background 500ms cubic-bezier(0.22, 1, 0.36, 1);"></div>
+        <div class="ease-value">cubic-bezier(0.22, 1, 0.36, 1)</div>
+      </div>
+      <div class="ease-specimen">
+        <div class="ease-name">--ease-spring</div>
+        <div class="ease-dot" style="transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1), background 500ms cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
+        <div class="ease-value">cubic-bezier(0.34, 1.56, 0.64, 1)</div>
+      </div>
+      <div class="ease-specimen">
+        <div class="ease-name">--ease-settle</div>
+        <div class="ease-dot" style="transition: transform 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94), background 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);"></div>
+        <div class="ease-value">cubic-bezier(0.25, 0.46, 0.45, 0.94)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Duration Scale</div>
+      <div class="dur-row"><div class="dur-label">--dur-micro</div><div class="dur-bar" style="width: 24px;"></div><div class="dur-value">120ms</div></div>
+      <div class="dur-row"><div class="dur-label">--dur-fast</div><div class="dur-bar" style="width: 36px;"></div><div class="dur-value">180ms</div></div>
+      <div class="dur-row"><div class="dur-label">--dur-normal</div><div class="dur-bar" style="width: 60px;"></div><div class="dur-value">300ms</div></div>
+      <div class="dur-row"><div class="dur-label">--dur-settle</div><div class="dur-bar" style="width: 64px;"></div><div class="dur-value">320ms</div></div>
+      <div class="dur-row"><div class="dur-label">--dur-slow</div><div class="dur-bar" style="width: 100px;"></div><div class="dur-value">500ms</div></div>
+      <div class="dur-row"><div class="dur-label">--dur-breath</div><div class="dur-bar" style="width: 300px; background: rgba(255,255,255,0.06);"></div><div class="dur-value">3000ms</div></div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 7: BORDERS & DEPTH ═══ -->
+  <div class="chapter" id="ch-depth">
+    <div class="ch-num">07</div>
+    <h2 class="ch-title">Borders & Depth</h2>
+    <div class="ch-sub">
+      3 border levels. 2 shadow levels. Ultra-subtle structural tools.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Border Tokens</div>
+      <div class="border-specimen">
+        <div class="border-box" style="border: 1px solid var(--border-subtle);">
+          <div class="bb-name">--border-subtle</div>
+          <div class="bb-value">white @ 3%</div>
+        </div>
+        <div class="border-box" style="border: 1px solid var(--border);">
+          <div class="bb-name">--border</div>
+          <div class="bb-value">white @ 6%</div>
+        </div>
+        <div class="border-box" style="border: 1px solid var(--border-focus);">
+          <div class="bb-name">--border-focus</div>
+          <div class="bb-value">white @ 16%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Shadow Tokens</div>
+      <div class="shadow-specimen">
+        <div class="shadow-box" style="background: var(--bg-raised);">
+          <div class="sb-name">No shadow</div>
+        </div>
+        <div class="shadow-box" style="background: var(--bg-raised); box-shadow: var(--shadow-sm);">
+          <div class="sb-name">--shadow-sm</div>
+        </div>
+        <div class="shadow-box" style="background: var(--bg-elevated); box-shadow: var(--shadow-md);">
+          <div class="sb-name">--shadow-md</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Radius Tokens</div>
+      <div class="radius-row">
+        <div class="radius-box" style="border-radius: var(--radius-sm);">
+          <div class="rb-name">--radius-sm</div>
+          <div class="rb-value">6px</div>
+        </div>
+        <div class="radius-box" style="border-radius: var(--radius-md);">
+          <div class="rb-name">--radius-md</div>
+          <div class="rb-value">10px</div>
+        </div>
+        <div class="radius-box" style="border-radius: var(--radius-lg);">
+          <div class="rb-name">--radius-lg</div>
+          <div class="rb-value">14px</div>
+        </div>
+        <div class="radius-box" style="border-radius: var(--radius-xl);">
+          <div class="rb-name">--radius-xl</div>
+          <div class="rb-value">20px</div>
+        </div>
+        <div class="radius-box" style="border-radius: var(--radius-full); width: 64px;">
+          <div class="rb-name">--radius-full</div>
+          <div class="rb-value">9999px</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 8: COLOR TIERS ═══ -->
+  <div class="chapter" id="ch-color">
+    <div class="ch-num">08</div>
+    <h2 class="ch-title">Color Classification</h2>
+    <div class="ch-sub">
+      Three tiers. If you remove all Tier 3 color and the screen still communicates everything, the color usage is correct.
+    </div>
+
+    <div class="color-tier">
+      <div class="color-tier-label">Tier 1 — Neutral (default, does 90% of the work)</div>
+      <div class="prose">White at varying opacity. Backgrounds, text, borders. No hue.</div>
+      <div class="color-row">
+        <div class="color-chip"><div class="color-dot" style="background: var(--ink);"></div><div class="color-name">--ink (0.92)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--text-primary);"></div><div class="color-name">--text-primary (0.87)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--text-secondary);"></div><div class="color-name">--text-secondary (0.60)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--text-tertiary);"></div><div class="color-name">--text-tertiary (0.32)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--text-ghost);"></div><div class="color-name">--text-ghost (0.14)</div></div>
+      </div>
+    </div>
+
+    <div class="color-tier">
+      <div class="color-tier-label">Tier 2 — Semantic (color IS the information)</div>
+      <div class="prose">Pass/fail, warning/error, online/offline. Each has vivid, soft, and dim variants.</div>
+      <div class="color-row">
+        <div class="color-chip"><div class="color-dot" style="background: var(--green);"></div><div class="color-name">--green (success, pass, online)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--red);"></div><div class="color-name">--red (error, fail, critical)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--amber);"></div><div class="color-name">--amber (warning, caution, pending)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--blue);"></div><div class="color-name">--blue (info, link, active)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--purple);"></div><div class="color-name">--purple (special, premium, code)</div></div>
+      </div>
+      <div class="color-row" style="margin-top: var(--space-2);">
+        <div class="color-chip" style="background: var(--green-soft);"><div class="color-dot" style="background: var(--green); width: 8px; height: 8px;"></div><div class="color-name">--green-soft</div></div>
+        <div class="color-chip" style="background: var(--red-soft);"><div class="color-dot" style="background: var(--red); width: 8px; height: 8px;"></div><div class="color-name">--red-soft</div></div>
+        <div class="color-chip" style="background: var(--amber-soft);"><div class="color-dot" style="background: var(--amber); width: 8px; height: 8px;"></div><div class="color-name">--amber-soft</div></div>
+        <div class="color-chip" style="background: var(--blue-soft);"><div class="color-dot" style="background: var(--blue); width: 8px; height: 8px;"></div><div class="color-name">--blue-soft</div></div>
+        <div class="color-chip" style="background: var(--purple-soft);"><div class="color-dot" style="background: var(--purple); width: 8px; height: 8px;"></div><div class="color-name">--purple-soft</div></div>
+      </div>
+    </div>
+
+    <div class="color-tier">
+      <div class="color-tier-label">Tier 3 — Brand / Identity (optional, agent-specific)</div>
+      <div class="prose">Agent identity only. System must be fully functional without these. Each has identity, dim, and glow variants.</div>
+      <div class="color-row">
+        <div class="color-chip"><div class="color-dot" style="background: var(--agent-luca);"></div><div class="color-name">--agent-luca (warm)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--agent-vektor);"></div><div class="color-name">--agent-vektor (cool)</div></div>
+        <div class="color-chip"><div class="color-dot" style="background: var(--agent-anima);"></div><div class="color-name">--agent-anima (rose)</div></div>
+      </div>
+      <div class="color-row" style="margin-top: var(--space-2);">
+        <div class="color-chip" style="background: var(--agent-luca-dim); border-color: rgba(201, 168, 124, 0.12);"><div class="color-dot" style="background: var(--agent-luca); width: 8px; height: 8px;"></div><div class="color-name">--agent-luca-dim</div></div>
+        <div class="color-chip" style="background: var(--agent-vektor-dim); border-color: rgba(124, 168, 201, 0.12);"><div class="color-dot" style="background: var(--agent-vektor); width: 8px; height: 8px;"></div><div class="color-name">--agent-vektor-dim</div></div>
+        <div class="color-chip" style="background: var(--agent-anima-dim); border-color: rgba(201, 124, 168, 0.12);"><div class="color-dot" style="background: var(--agent-anima); width: 8px; height: 8px;"></div><div class="color-name">--agent-anima-dim</div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 9: INTERACTIVE STATES ═══ -->
+  <div class="chapter" id="ch-states">
+    <div class="ch-num">09</div>
+    <h2 class="ch-title">Interactive States</h2>
+    <div class="ch-sub">
+      Defined once, applied everywhere. Hover the first card to see the state matrix in action. The others show each state frozen.
+    </div>
+
+    <div class="section">
+      <div class="state-grid">
+        <div class="state-card interactive" tabindex="0">
+          <div class="state-card-label">Resting → Hover me</div>
+          <div class="state-card-title">Interactive</div>
+        </div>
+        <div class="state-card" style="background: var(--state-hover-bg); border-color: var(--state-hover-border);">
+          <div class="state-card-label">Hover</div>
+          <div class="state-card-title" style="color: var(--state-hover-text);">Hovered</div>
+        </div>
+        <div class="state-card show-focus">
+          <div class="state-card-label">Focus</div>
+          <div class="state-card-title">Focused</div>
+        </div>
+        <div class="state-card show-active">
+          <div class="state-card-label">Active</div>
+          <div class="state-card-title">Pressed</div>
+        </div>
+        <div class="state-card show-disabled">
+          <div class="state-card-label">Disabled</div>
+          <div class="state-card-title">Unavailable</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">The Rule</div>
+      <div class="prose">
+        <strong>Components pick which properties. The system picks which values.</strong> A card might animate background and border on hover. A link might animate only text color. But the target brightness and the transition timing always come from the same tokens — <code>--state-hover-bg</code>, <code>--state-hover-text</code>, <code>--dur-micro</code>, <code>--ease-out</code>.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 10: ORGANIC ANIMATION ═══ -->
+  <div class="chapter" id="ch-organic">
+    <div class="ch-num">10</div>
+    <h2 class="ch-title">Organic Animation</h2>
+    <div class="ch-sub">
+      The signature that separates this system from every other dark-mode UI. Biological rhythm — prime-number intervals, never-repeating cycles, breathing as metaphor for presence.
+    </div>
+
+    <div class="section">
+      <div class="section-label">The Breathing Primitives</div>
+      <div class="breath-demo">
+        <div class="breath-card">
+          <div class="breath-dot"></div>
+          <div class="breath-card-label">Single breath</div>
+        </div>
+        <div class="breath-card">
+          <div class="grid-3x3">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+          <div class="breath-card-label">Dot grid (twinkle)</div>
+        </div>
+        <div class="breath-card">
+          <div class="breath-ring"></div>
+          <div class="breath-card-label">Border ring</div>
+        </div>
+        <div class="breath-card">
+          <div class="shimmer-text">Thinking about your question...</div>
+          <div class="breath-card-label">Shimmer text</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Prime-Number Intervals</div>
+      <div class="prose">
+        The breathing border glow uses 8 radial gradient control points animated at prime-number durations. Because primes share no common factors, the combined waveform never visibly repeats. The effective cycle length is the least common multiple of all intervals: <strong>3 × 5 × 7 × 11 × 13 × 17 × 19 × 23 = 223,092,870 seconds</strong> — roughly 7 years.
+      </div>
+
+      <div class="prime-row"><div class="prime-label">3s</div><div class="prime-bar" style="width: 60px; --prime-dur: 3s;"></div><div class="prime-desc">Fastest pulse — the heartbeat</div></div>
+      <div class="prime-row"><div class="prime-label">5s</div><div class="prime-bar" style="width: 100px; --prime-dur: 5s;"></div><div class="prime-desc">Resting breath rate</div></div>
+      <div class="prime-row"><div class="prime-label">7s</div><div class="prime-bar" style="width: 140px; --prime-dur: 7s;"></div><div class="prime-desc">Slower undulation</div></div>
+      <div class="prime-row"><div class="prime-label">11s</div><div class="prime-bar" style="width: 220px; --prime-dur: 11s;"></div><div class="prime-desc">Deep rhythm</div></div>
+      <div class="prime-row"><div class="prime-label">13s</div><div class="prime-bar" style="width: 260px; --prime-dur: 13s;"></div><div class="prime-desc">Geological drift</div></div>
+      <div class="prime-row"><div class="prime-label">17s</div><div class="prime-bar" style="width: 340px; --prime-dur: 17s;"></div><div class="prime-desc">Tidal pull</div></div>
+      <div class="prime-row"><div class="prime-label">19s</div><div class="prime-bar" style="width: 380px; --prime-dur: 19s;"></div><div class="prime-desc">Ambient shift</div></div>
+      <div class="prime-row"><div class="prime-label">23s</div><div class="prime-bar" style="width: 460px; --prime-dur: 23s;"></div><div class="prime-desc">Slowest — background evolution</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">The Technique — @property</div>
+      <div class="prose">
+        CSS cannot natively animate custom properties inside gradients. The <code>@property</code> rule registers a custom property with an explicit syntax (e.g., <code>&lt;number&gt;</code>), which makes it interpolatable. Each gradient control point gets its own registered property animated at its own prime-number duration. The gradient is then re-evaluated every frame using the interpolated values.
+      </div>
+      <div class="prose">
+        This is not a hack or a workaround. It's the intended use of CSS Houdini's <code>@property</code>. But it requires Chrome/Edge (or any Chromium-based browser). Firefox support is emerging. Safari supports it as of 15.4. The system is designed for Chromium first.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Animation Tokens</div>
+      <div class="prose">
+        Beyond the UI motion tokens (--dur-micro through --dur-slow), the organic animation system defines its own timing layer:
+      </div>
+      <div class="prose">
+        <code>--dur-breath: 3000ms</code> — the baseline organic cycle. Used for single-element breathing (the dot, the shimmer). Slow enough to feel alive, fast enough to be noticed.
+      </div>
+      <div class="prose">
+        <strong>Prime intervals (3s, 5s, 7s, 11s, 13s, 17s, 19s, 23s)</strong> — never tokenized as individual variables because they're not meant to be reused independently. They exist only as a set, applied to the breathing border. The magic is in the combination.
+      </div>
+      <div class="prose">
+        <strong>Easing: always <code>--ease-settle</code></strong> for breathing animations. The settle curve (<code>cubic-bezier(0.25, 0.46, 0.45, 0.94)</code>) has a gentle acceleration and a soft deceleration — it mimics the biomechanics of actual respiration. The faster UI easings (--ease-out, --ease-spring) are too abrupt for organic motion.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ CH 11: TOKEN REFERENCE ═══ -->
+  <div class="chapter" id="ch-ref">
+    <div class="ch-num">11</div>
+    <h2 class="ch-title">Quick Reference</h2>
+    <div class="ch-sub">
+      Every token at a glance. This is the source of truth.
+    </div>
+
+    <div class="section">
+      <div class="section-label">Copy this :root block into every file</div>
+      <div class="prose">
+        The complete canonical token set is defined in the <code>&lt;style&gt;</code> block at the top of this page. That block — from the opening comment to the closing brace of <code>:root</code> — is the single source. Every other file either imports it or copies it verbatim with a comment pointing back here.
+      </div>
+      <div class="prose">
+        <strong>Token count:</strong> 6 backgrounds, 6 text levels, 8 type sizes, 11 spacing values, 6 font weights, 4 easings, 6 durations, 3 borders, 2 shadows, 5 radii, 5 semantic colors (×3 variants each), 3 brand colors (×3 variants each), 3 interactive state sets. Total: ~80 tokens governing every visual decision in the system.
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

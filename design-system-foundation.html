@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en" data-density="comfortable">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@280;320;400;450;540;620&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-overlay:    #202020;
+  --bg-inset:      #111111;
+  --bg-glass:      rgba(20, 20, 20, 0.85);
+
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --text-invisible: rgba(255, 255, 255, 0.07);
+
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-2xl:  29px;
+  --type-3xl:  35px;
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-normal:   400;
+  --weight-medium:   450;
+  --weight-semibold: 540;
+  --weight-bold:     620;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --dur-micro:   120ms;
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --dur-settle:  320ms;
+  --dur-slow:    500ms;
+  --dur-breath:  3000ms;
+
+  --border:        rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.20);
+
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255, 255, 255, 0.16);
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+  --state-disabled-opacity: 0.35;
+}
+
+[data-density="comfortable"] {
+  --density-padding: var(--space-5);
+  --density-gap: var(--space-4);
+  --density-text: var(--type-base);
+  --density-label: var(--type-xs);
+  --density-radius: var(--radius-md);
+}
+[data-density="compact"] {
+  --density-padding: var(--space-3);
+  --density-gap: var(--space-2);
+  --density-text: var(--type-sm);
+  --density-label: 9px;
+  --density-radius: var(--radius-sm);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-base);
+  font-weight: var(--weight-normal);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* ── Article Container ── */
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-20) var(--space-6);
+}
+
+/* ── Header ── */
+.page-header {
+  text-align: center;
+  padding-bottom: var(--space-20);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-16);
+}
+.page-header h1 {
+  font-size: var(--type-3xl);
+  font-weight: var(--weight-thin);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: var(--space-4);
+}
+.page-header .subtitle {
+  font-size: var(--type-md);
+  font-weight: var(--weight-light);
+  color: var(--text-tertiary);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* ── TOC ── */
+.toc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-8);
+  margin-bottom: var(--space-16);
+  padding: var(--space-6);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.toc a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: var(--type-base);
+  font-weight: var(--weight-normal);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.toc a:hover {
+  background: var(--state-hover-bg);
+  color: var(--state-hover-text);
+}
+.toc a:focus-visible {
+  outline: none;
+  box-shadow: var(--state-focus-ring);
+}
+.toc .toc-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  min-width: 28px;
+}
+
+/* ── Chapter ── */
+.chapter {
+  padding-top: var(--space-16);
+  margin-top: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.chapter:first-of-type {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0;
+}
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+}
+.chapter-title {
+  font-size: var(--type-xl);
+  font-weight: var(--weight-light);
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: var(--space-6);
+}
+.chapter p {
+  margin-bottom: var(--space-4);
+  max-width: 680px;
+}
+.chapter p + p { margin-top: var(--space-2) }
+
+/* ── Section within chapter ── */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  margin-top: var(--space-10);
+  margin-bottom: var(--space-4);
+}
+
+/* ── Specimen Containers ── */
+.specimen {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin: var(--space-6) 0;
+}
+.specimen-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-4);
+}
+.specimen-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.specimen-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ── Principle Cards ── */
+.principle-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+}
+.principle-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.principle-card:hover {
+  border-color: var(--state-hover-border);
+  background: var(--bg-elevated);
+}
+.principle-icon {
+  font-size: var(--type-lg);
+  color: var(--text-ghost);
+  margin-bottom: var(--space-3);
+  line-height: 1;
+}
+.principle-name {
+  font-size: var(--type-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+.principle-desc {
+  font-size: var(--type-base);
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: var(--space-3);
+}
+.principle-practice {
+  font-size: var(--type-sm);
+  color: var(--text-tertiary);
+  font-style: italic;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── Color Swatches ── */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.swatch {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.swatch-color {
+  height: 48px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.swatch-info {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+.swatch-name {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+.swatch-value {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.05em;
+  color: var(--text-ghost);
+  text-transform: uppercase;
+}
+
+/* ── Elevation Stack ── */
+.elevation-stack {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+}
+.elevation-layer {
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+}
+.elevation-layer .elevation-layer {
+  padding: var(--space-6);
+}
+.elevation-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-3);
+}
+
+/* ── Type Scale ── */
+.type-specimen {
+  margin: var(--space-3) 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+}
+.type-specimen .label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  min-width: 90px;
+  flex-shrink: 0;
+}
+
+/* ── Spacing Bars ── */
+.space-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-2) 0;
+}
+.space-bar-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  min-width: 80px;
+  text-align: right;
+}
+.space-bar {
+  height: 6px;
+  background: var(--text-ghost);
+  border-radius: var(--radius-full);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.space-bar:hover {
+  background: var(--text-tertiary);
+}
+.space-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.05em;
+  color: var(--text-ghost);
+  text-transform: uppercase;
+}
+
+/* ── Easing Curves ── */
+.ease-specimen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+  cursor: pointer;
+}
+.ease-track {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+  border-radius: var(--radius-full);
+  position: relative;
+}
+.ease-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--text-secondary);
+  border-radius: var(--radius-full);
+  position: absolute;
+  top: -4.5px;
+  left: 0;
+}
+.ease-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  min-width: 100px;
+}
+
+/* ── Duration Bars ── */
+.dur-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-2) 0;
+}
+
+/* ── Breathing Ring ── */
+@property --g1 { syntax: '<number>'; inherits: false; initial-value: 0.15 }
+@property --g2 { syntax: '<number>'; inherits: false; initial-value: 0.08 }
+@property --g3 { syntax: '<number>'; inherits: false; initial-value: 0.12 }
+@property --g4 { syntax: '<number>'; inherits: false; initial-value: 0.05 }
+
+.breathing-ring {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  position: relative;
+  background: var(--bg-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.breathing-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    rgba(255,255,255, var(--g1)) 0deg,
+    rgba(255,255,255, var(--g2)) 90deg,
+    rgba(255,255,255, var(--g3)) 180deg,
+    rgba(255,255,255, var(--g4)) 270deg,
+    rgba(255,255,255, var(--g1)) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation:
+    ring-g1 3s ease-in-out infinite,
+    ring-g2 5s ease-in-out infinite,
+    ring-g3 7s ease-in-out infinite,
+    ring-g4 11s ease-in-out infinite;
+}
+.breathing-ring-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+}
+
+@keyframes ring-g1 { 0%,100%{ --g1: 0.15 } 50%{ --g1: 0.35 } }
+@keyframes ring-g2 { 0%,100%{ --g2: 0.08 } 50%{ --g2: 0.28 } }
+@keyframes ring-g3 { 0%,100%{ --g3: 0.12 } 50%{ --g3: 0.30 } }
+@keyframes ring-g4 { 0%,100%{ --g4: 0.05 } 50%{ --g4: 0.22 } }
+
+/* ── Shimmer Text ── */
+.shimmer-text {
+  font-size: var(--type-2xl);
+  font-weight: var(--weight-light);
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.35) 40%,
+    rgba(255,255,255,0.50) 50%, rgba(255,255,255,0.35) 60%,
+    rgba(255,255,255,0.15) 100%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-sweep 2.8s ease-in-out infinite;
+}
+@keyframes shimmer-sweep {
+  0% { background-position: 100% 0 }
+  100% { background-position: -100% 0 }
+}
+
+/* ── Dot Grid ── */
+.dot-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.dot-grid.display { gap: 10px }
+.dot-grid .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-ghost);
+}
+.dot-grid.display .dot {
+  width: 6px;
+  height: 6px;
+}
+
+/* Twinkle */
+.dot-grid.twinkle .dot {
+  animation: twinkle var(--dur-breath) var(--ease-settle) infinite;
+}
+.dot-grid.twinkle .dot:nth-child(1) { animation-delay: 0ms }
+.dot-grid.twinkle .dot:nth-child(2) { animation-delay: 337ms }
+.dot-grid.twinkle .dot:nth-child(3) { animation-delay: 673ms }
+.dot-grid.twinkle .dot:nth-child(4) { animation-delay: 1010ms }
+.dot-grid.twinkle .dot:nth-child(5) { animation-delay: 1347ms }
+.dot-grid.twinkle .dot:nth-child(6) { animation-delay: 1683ms }
+.dot-grid.twinkle .dot:nth-child(7) { animation-delay: 2020ms }
+.dot-grid.twinkle .dot:nth-child(8) { animation-delay: 2357ms }
+.dot-grid.twinkle .dot:nth-child(9) { animation-delay: 2693ms }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2 }
+  50% { opacity: 0.9 }
+}
+
+/* Drift */
+.dot-grid.drift .dot {
+  animation: drift 4s var(--ease-settle) infinite;
+}
+.dot-grid.drift .dot:nth-child(1) { animation-delay: 0ms }
+.dot-grid.drift .dot:nth-child(2) { animation-delay: 444ms }
+.dot-grid.drift .dot:nth-child(3) { animation-delay: 888ms }
+.dot-grid.drift .dot:nth-child(4) { animation-delay: 1332ms }
+.dot-grid.drift .dot:nth-child(5) { animation-delay: 1776ms }
+.dot-grid.drift .dot:nth-child(6) { animation-delay: 2220ms }
+.dot-grid.drift .dot:nth-child(7) { animation-delay: 2664ms }
+.dot-grid.drift .dot:nth-child(8) { animation-delay: 3108ms }
+.dot-grid.drift .dot:nth-child(9) { animation-delay: 3552ms }
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.3 }
+  50% { transform: translate(2px, -2px); opacity: 0.7 }
+}
+
+/* Firefly */
+.dot-grid.firefly .dot {
+  animation: firefly 5s var(--ease-settle) infinite;
+}
+.dot-grid.firefly .dot:nth-child(1) { animation-delay: 0ms }
+.dot-grid.firefly .dot:nth-child(2) { animation-delay: 556ms }
+.dot-grid.firefly .dot:nth-child(3) { animation-delay: 1111ms }
+.dot-grid.firefly .dot:nth-child(4) { animation-delay: 1667ms }
+.dot-grid.firefly .dot:nth-child(5) { animation-delay: 2222ms }
+.dot-grid.firefly .dot:nth-child(6) { animation-delay: 2778ms }
+.dot-grid.firefly .dot:nth-child(7) { animation-delay: 3333ms }
+.dot-grid.firefly .dot:nth-child(8) { animation-delay: 3889ms }
+.dot-grid.firefly .dot:nth-child(9) { animation-delay: 4444ms }
+@keyframes firefly {
+  0%, 100% { opacity: 0.05; transform: scale(1) }
+  30% { opacity: 0.9; transform: scale(1.4) }
+  35% { opacity: 0.1; transform: scale(1) }
+}
+
+/* ── Skeleton ── */
+.skeleton {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+  background-size: 250% 100%;
+  animation: shimmer-sweep 2s ease-in-out infinite;
+}
+.skeleton-text { height: 12px; width: 80%; margin: var(--space-2) 0 }
+.skeleton-text.short { width: 50% }
+.skeleton-avatar { width: 36px; height: 36px; border-radius: var(--radius-full) }
+.skeleton-card {
+  height: 120px;
+  border-radius: var(--radius-md);
+}
+
+/* ── Code Block ── */
+.code-block {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  overflow-x: auto;
+  margin: var(--space-4) 0;
+  position: relative;
+}
+.code-block code {
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+  white-space: pre;
+  display: block;
+}
+.code-block .ln {
+  color: var(--text-ghost);
+  user-select: none;
+  display: inline-block;
+  min-width: 28px;
+  text-align: right;
+  margin-right: var(--space-4);
+}
+.code-block .kw { color: var(--purple) }
+.code-block .fn { color: var(--blue) }
+.code-block .str { color: var(--green) }
+.code-block .num { color: var(--amber) }
+.code-block .cmt { color: var(--text-ghost) }
+.code-block .prop { color: var(--text-primary) }
+.code-block-collapse {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.code-block-collapse:hover { color: var(--text-tertiary); background: var(--state-hover-bg) }
+.code-block.collapsed code { display: none }
+
+/* ── Callout ── */
+.callout {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--border);
+  background: var(--bg-raised);
+  margin: var(--space-4) 0;
+}
+.callout.warning { border-left-color: var(--amber); background: var(--amber-dim) }
+.callout.error { border-left-color: var(--red); background: var(--red-dim) }
+.callout.success { border-left-color: var(--green); background: var(--green-dim) }
+.callout-title {
+  font-size: var(--type-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+.callout.warning .callout-title { color: var(--amber) }
+.callout.error .callout-title { color: var(--red) }
+.callout.success .callout-title { color: var(--green) }
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border);
+}
+.badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(74, 222, 128, 0.12) }
+.badge.amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(251, 191, 36, 0.12) }
+.badge.red { background: var(--red-soft); color: var(--red); border-color: rgba(248, 113, 113, 0.12) }
+.badge.blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(96, 165, 250, 0.12) }
+.badge.purple { background: var(--purple-soft); color: var(--purple); border-color: rgba(167, 139, 250, 0.12) }
+.badge.luca { background: var(--agent-luca-dim); color: var(--agent-luca); border-color: rgba(201, 168, 124, 0.12) }
+.badge.vektor { background: var(--agent-vektor-dim); color: var(--agent-vektor); border-color: rgba(124, 168, 201, 0.12) }
+.badge.anima { background: var(--agent-anima-dim); color: var(--agent-anima); border-color: rgba(201, 124, 168, 0.12) }
+
+/* ── Tooltip ── */
+.tooltip-trigger {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+  border-bottom: 1px dashed var(--text-ghost);
+}
+.tooltip-trigger .tooltip {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  font-size: var(--type-sm);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  z-index: 100;
+}
+.tooltip-trigger .tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--bg-overlay);
+}
+.tooltip-trigger:hover .tooltip,
+.tooltip-trigger:focus .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Button ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--density-text, var(--type-base));
+  font-weight: var(--weight-medium);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--density-radius, var(--radius-md));
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  user-select: none;
+  position: relative;
+}
+.btn:hover {
+  background: var(--state-hover-bg);
+  border-color: var(--state-hover-border);
+}
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--state-focus-ring);
+}
+.btn:active {
+  transform: scale(var(--state-active-scale));
+  background: var(--state-active-bg);
+}
+.btn[disabled] {
+  opacity: var(--state-disabled-opacity);
+  pointer-events: none;
+}
+.btn.primary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+}
+.btn.primary:hover { background: rgba(255, 255, 255, 0.12) }
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+.btn.ghost:hover {
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
+}
+.btn .loading-dots { display: none }
+.btn.loading .btn-label { visibility: hidden }
+.btn.loading .loading-dots {
+  display: flex;
+  position: absolute;
+  gap: var(--space-1);
+}
+.btn.loading .loading-dots span {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: loading-dot 1s var(--ease-settle) infinite;
+}
+.btn.loading .loading-dots span:nth-child(2) { animation-delay: 167ms }
+.btn.loading .loading-dots span:nth-child(3) { animation-delay: 334ms }
+@keyframes loading-dot {
+  0%, 100% { opacity: 0.3; transform: scale(0.8) }
+  50% { opacity: 1; transform: scale(1) }
+}
+
+/* ── Input ── */
+.input-field {
+  font-family: var(--font-sans);
+  font-size: var(--density-text, var(--type-base));
+  color: var(--text-primary);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius, var(--radius-md));
+  padding: var(--space-2) var(--space-4);
+  width: 100%;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  outline: none;
+}
+.input-field::placeholder { color: var(--text-ghost) }
+.input-field:hover { border-color: var(--state-hover-border) }
+.input-field:focus {
+  border-color: var(--border-focus);
+  box-shadow: var(--state-focus-ring);
+}
+.input-field[disabled] { opacity: var(--state-disabled-opacity); pointer-events: none }
+.input-field.luca:focus {
+  border-color: var(--agent-luca);
+  box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--agent-luca-glow);
+}
+textarea.input-field {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.6;
+}
+
+/* ── Toggle ── */
+.toggle {
+  width: 40px;
+  height: 22px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--text-tertiary);
+  border-radius: 50%;
+  transition: transform var(--dur-normal) var(--ease-spring), background var(--dur-fast) var(--ease-out);
+}
+.toggle.on { background: rgba(255, 255, 255, 0.08); border-color: var(--state-hover-border) }
+.toggle.on::after {
+  transform: translateX(18px);
+  background: var(--text-primary);
+}
+.toggle:hover { border-color: var(--state-hover-border) }
+.toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--state-focus-ring);
+}
+
+/* ── Card ── */
+.card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--density-radius, var(--radius-md));
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.card:hover {
+  border-color: var(--state-hover-border);
+}
+.card:focus-within {
+  box-shadow: var(--state-focus-ring);
+}
+.card-header {
+  padding: var(--density-padding, var(--space-5)) var(--density-padding, var(--space-5)) var(--space-2);
+}
+.card-body {
+  padding: var(--space-2) var(--density-padding, var(--space-5));
+}
+.card-footer {
+  padding: var(--space-2) var(--density-padding, var(--space-5)) var(--density-padding, var(--space-5));
+}
+.card-title {
+  font-size: var(--type-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+}
+.card-desc {
+  font-size: var(--density-text, var(--type-base));
+  color: var(--text-secondary);
+}
+
+/* ── Feed Item ── */
+.feed-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--density-padding, var(--space-5));
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background var(--dur-fast) var(--ease-out);
+  position: relative;
+}
+.feed-item:hover { background: var(--state-hover-bg) }
+.feed-item .feed-time {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-ghost);
+  white-space: nowrap;
+}
+.feed-item .feed-content {
+  font-size: var(--density-text, var(--type-base));
+  color: var(--text-secondary);
+}
+.feed-item .feed-content strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+.feed-item .dwell-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--text-ghost);
+  transition: width 2s linear;
+}
+.feed-item:hover .dwell-bar { width: 100% }
+
+/* ── Contrast Grid ── */
+.contrast-grid {
+  display: grid;
+  gap: 2px;
+  margin: var(--space-4) 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.contrast-cell {
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  border-radius: var(--radius-sm);
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.contrast-cell.pass-aaa { outline: 1px solid var(--green); outline-offset: -1px }
+.contrast-cell.pass-aa { outline: 1px solid var(--amber); outline-offset: -1px }
+.contrast-cell.fail { outline: 1px solid var(--border); outline-offset: -1px }
+.contrast-header {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-ghost);
+  padding: var(--space-1) var(--space-2);
+  text-align: center;
+}
+
+/* ── State Matrix ── */
+.state-row {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  align-items: flex-start;
+}
+.state-cell {
+  flex: 1;
+  text-align: center;
+}
+.state-cell-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  margin-bottom: var(--space-2);
+}
+
+/* ── Token Table ── */
+.token-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-4) 0;
+  font-size: var(--type-sm);
+}
+.token-table th {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ghost);
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-weight: var(--weight-normal);
+}
+.token-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.token-table td:first-child {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+}
+
+/* ── List Item ── */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+}
+.list-item:hover { background: var(--state-hover-bg) }
+.list-item:focus-visible { outline: none; box-shadow: var(--state-focus-ring) }
+.list-item:active { background: var(--state-active-bg); transform: scale(var(--state-active-scale)) }
+.list-item[aria-disabled="true"] { opacity: var(--state-disabled-opacity); pointer-events: none }
+
+/* ── Icon Button ── */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  font-size: var(--type-base);
+}
+.icon-btn:hover { background: var(--state-hover-bg); border-color: var(--state-hover-border); color: var(--text-primary) }
+.icon-btn:focus-visible { outline: none; box-shadow: var(--state-focus-ring) }
+.icon-btn:active { transform: scale(var(--state-active-scale)) }
+.icon-btn[disabled] { opacity: var(--state-disabled-opacity); pointer-events: none }
+
+/* ── Density Toggle (fixed) ── */
+.density-toggle {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-4);
+  z-index: 1000;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.density-toggle:hover { border-color: var(--state-hover-border) }
+.density-toggle-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+
+/* ── Text Link ── */
+.text-link {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--text-ghost);
+  transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
+}
+.text-link:hover {
+  color: var(--text-primary);
+  text-decoration-color: var(--text-tertiary);
+}
+.text-link:focus-visible {
+  outline: none;
+  box-shadow: var(--state-focus-ring);
+  border-radius: 2px;
+}
+
+/* ── ARIA Table ── */
+.aria-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-sm);
+  margin: var(--space-4) 0;
+}
+.aria-table th {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-ghost);
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-weight: var(--weight-normal);
+}
+.aria-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.aria-table td code {
+  font-family: var(--font-mono);
+  font-size: var(--type-xs);
+  letter-spacing: 0.03em;
+  background: var(--bg-inset);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+}
+
+/* ── Grid helpers ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-4) }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4) }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .page { padding: var(--space-10) var(--space-4) }
+  .toc { grid-template-columns: 1fr }
+  .grid-2, .grid-3 { grid-template-columns: 1fr }
+  .state-row { flex-wrap: wrap }
+  .swatch-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)) }
+  .type-specimen { flex-direction: column; gap: var(--space-2) }
+  .contrast-grid { overflow-x: auto }
+}
+@media (max-width: 480px) {
+  .page-header h1 { font-size: var(--type-2xl) }
+  .specimen { padding: var(--space-4) }
+}
+
+/* ── Utility ── */
+.mt-1 { margin-top: var(--space-1) } .mt-2 { margin-top: var(--space-2) }
+.mt-3 { margin-top: var(--space-3) } .mt-4 { margin-top: var(--space-4) }
+.mt-6 { margin-top: var(--space-6) } .mt-8 { margin-top: var(--space-8) }
+.mb-2 { margin-bottom: var(--space-2) } .mb-4 { margin-bottom: var(--space-4) }
+.mb-6 { margin-bottom: var(--space-6) }
+.gap-2 { gap: var(--space-2) } .gap-3 { gap: var(--space-3) } .gap-4 { gap: var(--space-4) }
+.flex { display: flex } .flex-col { flex-direction: column } .flex-wrap { flex-wrap: wrap }
+.items-center { align-items: center } .justify-center { justify-content: center }
+.text-center { text-align: center }
+.inline { display: inline }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="page-header">
+    <h1>Design System Foundation</h1>
+    <p class="subtitle">The definitive reference for building dark, monochromatic interfaces with systematic precision</p>
+  </header>
+
+  <!-- ═══════════ TABLE OF CONTENTS ═══════════ -->
+  <nav class="toc" aria-label="Table of contents">
+    <a href="#philosophy"><span class="toc-num">01</span> Philosophy</a>
+    <a href="#color"><span class="toc-num">02</span> Color System</a>
+    <a href="#typography"><span class="toc-num">03</span> Typography</a>
+    <a href="#spacing"><span class="toc-num">04</span> Spacing &amp; Layout</a>
+    <a href="#motion"><span class="toc-num">05</span> Motion</a>
+    <a href="#depth"><span class="toc-num">06</span> Depth &amp; Surface</a>
+    <a href="#states"><span class="toc-num">07</span> Interactive States</a>
+    <a href="#accessibility"><span class="toc-num">08</span> Accessibility</a>
+    <a href="#components"><span class="toc-num">09</span> Components</a>
+    <a href="#animations"><span class="toc-num">10</span> Signature Animations</a>
+    <a href="#tokens"><span class="toc-num">11</span> Token Reference</a>
+  </nav>
+
+  <!-- ═══════════ CHAPTER 1: PHILOSOPHY ═══════════ -->
+  <section class="chapter" id="philosophy">
+    <div class="chapter-num">Chapter 01</div>
+    <h2 class="chapter-title">Philosophy</h2>
+    <p>Seven principles govern every decision in this system. They are not guidelines to aspire toward but constraints to design within. When in doubt, return here.</p>
+
+    <div class="principle-grid">
+      <div class="principle-card">
+        <div class="principle-icon">&#x25D0;</div>
+        <div class="principle-name">Tonal range over color</div>
+        <div class="principle-desc">The spectrum of white-at-varying-opacity does 90% of the visual work. Color enters only when it carries information that tone cannot.</div>
+        <div class="principle-practice">In practice: a card header uses <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--text-primary</code> against <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--bg-raised</code>. No accent color needed for hierarchy.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">&#x25CC;</div>
+        <div class="principle-name">Biological rhythm over mechanical timing</div>
+        <div class="principle-desc">Animations use prime-number intervals so cycles never align. Everything breathes at its own rate, creating an organic, living feel.</div>
+        <div class="principle-practice">In practice: a breathing ring uses 3s, 5s, 7s, and 11s animation durations. The pattern never repeats within human attention span.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">&#x25E1;</div>
+        <div class="principle-name">Earned presence over decoration</div>
+        <div class="principle-desc">Every element justifies its existence through function. Beauty emerges from precision, not ornament.</div>
+        <div class="principle-practice">In practice: a status dot is 4px. It communicates state without demanding attention. Remove it and something is lost.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">&#x229F;</div>
+        <div class="principle-name">Flat surfaces, narrow band</div>
+        <div class="principle-desc">The background palette spans approximately 14 hex stops from <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">#111</code> to <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">#202020</code>. Content is the signal, not chrome.</div>
+        <div class="principle-practice">In practice: the difference between <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--bg-base</code> and <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--bg-raised</code> is only 4 hex stops. Subtle yet perceptible.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">&#x2300;</div>
+        <div class="principle-name">Absence is structure</div>
+        <div class="principle-desc">Negative space is a design element. Generous spacing signals importance and creates breathing room for content.</div>
+        <div class="principle-practice">In practice: sections use <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--space-16</code> (64px) between them. The emptiness itself communicates separation.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">&#x22A1;</div>
+        <div class="principle-name">Systematic over expressive</div>
+        <div class="principle-desc">Every value derives from a system. Ad hoc values are the first sign of drift. If a value is not a token, it should not exist.</div>
+        <div class="principle-practice">In practice: there is no "13px font" or "7px padding." If the scale does not have it, find the nearest token or question the need.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">&#x27D0;</div>
+        <div class="principle-name">The Tier 3 test</div>
+        <div class="principle-desc">Remove all brand color. If comprehension breaks, the color usage is wrong. Brand color is identity, never information.</div>
+        <div class="principle-practice">In practice: agent Luca's warm gold appears in avatar rings and subtle backgrounds. Remove it and the interface still works perfectly.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 2: COLOR SYSTEM ═══════════ -->
+  <section class="chapter" id="color">
+    <div class="chapter-num">Chapter 02</div>
+    <h2 class="chapter-title">Color System</h2>
+    <p>Color is organized into three tiers of increasing specificity. The vast majority of any interface is built with Tier 1 alone.</p>
+
+    <div class="section-label">Tier 1 — Neutral (White at Opacity)</div>
+    <p>These six text levels and five background surfaces form the foundation. They handle hierarchy, emphasis, and structure without any hue.</p>
+
+    <div class="specimen">
+      <div class="specimen-label">Text Hierarchy</div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+        <div style="display:flex;align-items:baseline;gap:var(--space-4)">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--text-ghost);min-width:120px">--ink</span>
+          <span style="color:var(--ink);font-size:var(--type-md)">The highest emphasis — titles and primary actions</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:var(--space-4)">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--text-ghost);min-width:120px">--text-primary</span>
+          <span style="color:var(--text-primary);font-size:var(--type-md)">High emphasis — headings, active items, key info</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:var(--space-4)">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--text-ghost);min-width:120px">--text-secondary</span>
+          <span style="color:var(--text-secondary);font-size:var(--type-md)">Default body text — readable, comfortable</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:var(--space-4)">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--text-ghost);min-width:120px">--text-tertiary</span>
+          <span style="color:var(--text-tertiary);font-size:var(--type-md)">Captions, timestamps, supplementary info</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:var(--space-4)">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--text-ghost);min-width:120px">--text-ghost</span>
+          <span style="color:var(--text-ghost);font-size:var(--type-md)">Decorative — rules, line numbers, chapter markers</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:var(--space-4)">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--text-ghost);min-width:120px">--text-invisible</span>
+          <span style="color:var(--text-invisible);font-size:var(--type-md)">Barely there — grid lines, extreme subtlety</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Background Elevation Stack</div>
+      <div class="elevation-stack">
+        <div class="elevation-layer" style="background:var(--bg-inset);padding:var(--space-10);border:1px solid var(--border-subtle);position:relative;border-radius:var(--radius-lg)">
+          <span class="elevation-label">inset</span>
+          <div class="elevation-layer" style="background:var(--bg-base);border:1px solid var(--border-subtle);position:relative;border-radius:var(--radius-md)">
+            <span class="elevation-label">base</span>
+            <div class="elevation-layer" style="background:var(--bg-raised);border:1px solid var(--border-subtle);position:relative;border-radius:var(--radius-md)">
+              <span class="elevation-label">raised</span>
+              <div class="elevation-layer" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);position:relative;border-radius:var(--radius-sm)">
+                <span class="elevation-label">elevated</span>
+                <div class="elevation-layer" style="background:var(--bg-overlay);border:1px solid var(--border);position:relative;border-radius:var(--radius-sm);padding:var(--space-4)">
+                  <span class="elevation-label">overlay</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Tier 2 — Semantic (Meaning Carriers)</div>
+    <p>Semantic colors carry functional meaning. They only appear when tone cannot communicate the information — success, warning, error, informational, or accent.</p>
+
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--green)"></div>
+        <div class="swatch-info"><div class="swatch-name">Green</div><div class="swatch-value">#4ade80</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--amber)"></div>
+        <div class="swatch-info"><div class="swatch-name">Amber</div><div class="swatch-value">#fbbf24</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--red)"></div>
+        <div class="swatch-info"><div class="swatch-name">Red</div><div class="swatch-value">#f87171</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--blue)"></div>
+        <div class="swatch-info"><div class="swatch-name">Blue</div><div class="swatch-value">#60a5fa</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--purple)"></div>
+        <div class="swatch-info"><div class="swatch-name">Purple</div><div class="swatch-value">#a78bfa</div></div>
+      </div>
+    </div>
+
+    <div class="specimen" style="margin-top:var(--space-6)">
+      <div class="specimen-label">Semantic Usage Examples</div>
+      <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center">
+        <span class="badge green">Online</span>
+        <span class="badge amber">Pending</span>
+        <span class="badge red">Error</span>
+        <span class="badge blue">Info</span>
+        <span class="badge purple">Draft</span>
+      </div>
+    </div>
+
+    <div class="section-label">Tier 3 — Brand / Identity</div>
+    <p>Agent colors create identity without carrying information. The Tier 3 test: remove these colors entirely and the interface must still be fully comprehensible.</p>
+
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--agent-luca)"></div>
+        <div class="swatch-info"><div class="swatch-name">Luca</div><div class="swatch-value">#c9a87c</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--agent-vektor)"></div>
+        <div class="swatch-info"><div class="swatch-name">Vektor</div><div class="swatch-value">#7ca8c9</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:var(--agent-anima)"></div>
+        <div class="swatch-info"><div class="swatch-name">Anima</div><div class="swatch-value">#c97ca8</div></div>
+      </div>
+    </div>
+
+    <div class="specimen" style="margin-top:var(--space-6)">
+      <div class="specimen-label">The Tier 3 Test</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-3)">With Brand Color</div>
+          <div class="card">
+            <div class="card-header" style="display:flex;align-items:center;gap:var(--space-3)">
+              <div style="width:28px;height:28px;border-radius:var(--radius-full);background:var(--agent-luca-dim);border:2px solid var(--agent-luca);display:flex;align-items:center;justify-content:center">
+                <span style="font-size:var(--type-xs);color:var(--agent-luca);font-weight:var(--weight-medium)">L</span>
+              </div>
+              <div class="card-title">Luca</div>
+            </div>
+            <div class="card-body"><div class="card-desc">Reasoning complete. 3 insights found.</div></div>
+            <div class="card-footer"><span class="badge luca">Agent</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-3)">Without Brand Color</div>
+          <div class="card">
+            <div class="card-header" style="display:flex;align-items:center;gap:var(--space-3)">
+              <div style="width:28px;height:28px;border-radius:var(--radius-full);background:var(--bg-elevated);border:2px solid var(--border);display:flex;align-items:center;justify-content:center">
+                <span style="font-size:var(--type-xs);color:var(--text-tertiary);font-weight:var(--weight-medium)">L</span>
+              </div>
+              <div class="card-title">Luca</div>
+            </div>
+            <div class="card-body"><div class="card-desc">Reasoning complete. 3 insights found.</div></div>
+            <div class="card-footer"><span class="badge">Agent</span></div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:var(--space-4);font-size:var(--type-sm);color:var(--text-tertiary)">Both cards communicate identical information. The brand color adds personality, not meaning.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 3: TYPOGRAPHY ═══════════ -->
+  <section class="chapter" id="typography">
+    <div class="chapter-num">Chapter 03</div>
+    <h2 class="chapter-title">Typography</h2>
+    <p>Two voices. Sans speaks as content — comfortable, readable, warm. Mono speaks as structure — labels, codes, system data. They never cross roles.</p>
+
+    <div class="section-label">Type Scale</div>
+    <div class="specimen">
+      <div class="specimen-label">Sans — Content Voice</div>
+      <div class="type-specimen"><span class="label">--type-3xl</span><span style="font-size:var(--type-3xl);color:var(--ink);font-weight:var(--weight-thin)">Design System</span></div>
+      <div class="type-specimen"><span class="label">--type-2xl</span><span style="font-size:var(--type-2xl);color:var(--ink);font-weight:var(--weight-light)">Foundation</span></div>
+      <div class="type-specimen"><span class="label">--type-xl</span><span style="font-size:var(--type-xl);color:var(--text-primary);font-weight:var(--weight-light)">Chapter Heading</span></div>
+      <div class="type-specimen"><span class="label">--type-lg</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-normal)">Section Title</span></div>
+      <div class="type-specimen"><span class="label">--type-md</span><span style="font-size:var(--type-md);color:var(--text-secondary);font-weight:var(--weight-normal)">Lead paragraph text</span></div>
+      <div class="type-specimen"><span class="label">--type-base</span><span style="font-size:var(--type-base);color:var(--text-secondary);font-weight:var(--weight-normal)">Body text — the default reading size</span></div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Mono — Structural Voice</div>
+      <div class="type-specimen"><span class="label">--type-sm</span><span style="font-family:var(--font-mono);font-size:var(--type-sm);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-tertiary)">Section Label / Code</span></div>
+      <div class="type-specimen"><span class="label">--type-xs</span><span style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost)">Chapter Marker / Metadata</span></div>
+    </div>
+
+    <div class="section-label">Font Weights</div>
+    <div class="specimen">
+      <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+        <div class="type-specimen"><span class="label">--weight-thin</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-thin)">280 — Display titles</span></div>
+        <div class="type-specimen"><span class="label">--weight-light</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-light)">320 — Section headings</span></div>
+        <div class="type-specimen"><span class="label">--weight-normal</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-normal)">400 — Body text</span></div>
+        <div class="type-specimen"><span class="label">--weight-medium</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-medium)">450 — Emphasis</span></div>
+        <div class="type-specimen"><span class="label">--weight-semibold</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-semibold)">540 — Buttons, labels</span></div>
+        <div class="type-specimen"><span class="label">--weight-bold</span><span style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-bold)">620 — Strong emphasis</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Text Hierarchy &amp; Accessibility</div>
+    <div class="specimen">
+      <div class="specimen-label">Usage Tiers</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-3)">
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--ink);font-size:var(--type-md);margin-bottom:var(--space-2)">&#9733;&#9733;&#9733;</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">--ink / --text-primary</div>
+          <div style="color:var(--text-tertiary);font-size:var(--type-sm)">WCAG AAA compliant. Safe for any content at any size.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--ink);font-size:var(--type-md);margin-bottom:var(--space-2)">&#9733;&#9733;</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">--text-secondary</div>
+          <div style="color:var(--text-tertiary);font-size:var(--type-sm)">WCAG AA at --type-base and above. The workhorse level.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--ink);font-size:var(--type-md);margin-bottom:var(--space-2)">&#9733;</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">--text-tertiary</div>
+          <div style="color:var(--text-tertiary);font-size:var(--type-sm)">Supplementary only. Never for essential content.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Pairing Rules</div>
+    <div class="callout">
+      <div class="callout-title">Typography Voice Protocol</div>
+      <p><strong style="color:var(--text-primary)">Sans</strong> is the content voice. Used at <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--type-base</code> and above for headings, body copy, descriptions, and all reader-facing text.</p>
+      <p style="margin-top:var(--space-3)"><strong style="color:var(--text-primary)">Mono</strong> is the structural voice. Used only at <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--type-xs</code> and <code style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary)">--type-sm</code>, always uppercase with letter-spacing of at least 0.05em. For labels, metadata, code, system identifiers.</p>
+      <p style="margin-top:var(--space-3);color:var(--text-tertiary);font-size:var(--type-sm)">There is no scenario where mono appears at --type-base or larger. There is no scenario where sans appears below --type-base.</p>
+    </div>
+
+    <div class="section-label">Fluid Typography</div>
+    <div class="specimen">
+      <div class="specimen-label">Clamp Examples</div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+        <div>
+          <div style="font-size:clamp(var(--type-xl), 3vw, var(--type-3xl));font-weight:var(--weight-thin);color:var(--ink)">Fluid Display</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">clamp(--type-xl, 3vw, --type-3xl)</div>
+        </div>
+        <div>
+          <div style="font-size:clamp(var(--type-base), 1.5vw, var(--type-lg));color:var(--text-secondary)">Fluid body text scales gracefully between viewport sizes</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">clamp(--type-base, 1.5vw, --type-lg)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 4: SPACING & LAYOUT ═══════════ -->
+  <section class="chapter" id="spacing">
+    <div class="chapter-num">Chapter 04</div>
+    <h2 class="chapter-title">Spacing &amp; Layout</h2>
+    <p>Spacing is the invisible architecture that makes everything feel intentional. Every gap, margin, and padding derives from the token scale.</p>
+
+    <div class="section-label">Spacing Scale</div>
+    <div class="specimen">
+      <div id="spacing-bars"></div>
+    </div>
+
+    <div class="section-label">Composition Rules</div>
+    <div class="specimen">
+      <div class="specimen-label">Spacing Context Guide</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-3)">
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Within Components</div>
+          <div style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-light)">2–5</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary);margin-top:var(--space-1)">8px – 20px</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Between Siblings</div>
+          <div style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-light)">3–6</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary);margin-top:var(--space-1)">12px – 24px</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Between Sections</div>
+          <div style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-light)">8–12</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary);margin-top:var(--space-1)">32px – 48px</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Between Regions</div>
+          <div style="font-size:var(--type-lg);color:var(--text-primary);font-weight:var(--weight-light)">16–20</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary);margin-top:var(--space-1)">64px – 80px</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Layout Contexts</div>
+    <div class="specimen">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-3)">
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium)">Article</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">860px max-width</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium)">Panel</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">280–400px</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium)">Dashboard</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">Responsive grid</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium)">Canvas</div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">Infinite scroll</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Density Variants</div>
+    <p>Two density modes allow the same components to serve different contexts. Comfortable for reading, compact for data-dense interfaces.</p>
+    <div class="specimen" id="density-demo">
+      <div class="specimen-label">Side-by-Side Density Comparison</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-3)">Comfortable</div>
+          <div class="card" style="--density-padding:var(--space-5);--density-gap:var(--space-4);--density-text:var(--type-base);--density-radius:var(--radius-md)">
+            <div class="card-header"><div class="card-title">Session Overview</div></div>
+            <div class="card-body"><div class="card-desc">3 agents active, 12 messages processed in the current window.</div></div>
+            <div class="card-footer"><span class="badge green">Active</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-3)">Compact</div>
+          <div class="card" style="--density-padding:var(--space-3);--density-gap:var(--space-2);--density-text:var(--type-sm);--density-radius:var(--radius-sm)">
+            <div class="card-header"><div class="card-title" style="font-size:var(--type-sm)">Session Overview</div></div>
+            <div class="card-body"><div class="card-desc" style="font-size:var(--type-sm)">3 agents active, 12 messages processed.</div></div>
+            <div class="card-footer"><span class="badge green" style="font-size:9px">Active</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Grid System</div>
+    <div class="specimen">
+      <div class="specimen-label">.grid-2</div>
+      <div class="grid-2" style="margin-bottom:var(--space-6)">
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">1/2</div>
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">1/2</div>
+      </div>
+      <div class="specimen-label">.grid-3</div>
+      <div class="grid-3" style="margin-bottom:var(--space-6)">
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">1/3</div>
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">1/3</div>
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">1/3</div>
+      </div>
+      <div class="specimen-label">.grid-auto</div>
+      <div class="grid-auto">
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">auto</div>
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">auto</div>
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">auto</div>
+        <div style="background:var(--bg-elevated);padding:var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;color:var(--text-ghost)">auto</div>
+      </div>
+    </div>
+
+    <div class="section-label">Responsive Strategy</div>
+    <div class="specimen">
+      <div class="specimen-label">Breakpoints</div>
+      <table class="token-table">
+        <thead><tr><th>Breakpoint</th><th>Width</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>Mobile</td><td style="color:var(--text-secondary)">375px</td><td style="color:var(--text-secondary)">Single column, reduced padding</td></tr>
+          <tr><td>Tablet</td><td style="color:var(--text-secondary)">768px</td><td style="color:var(--text-secondary)">2-column grids, full padding</td></tr>
+          <tr><td>Desktop</td><td style="color:var(--text-secondary)">1024px</td><td style="color:var(--text-secondary)">Full layout with sidebars</td></tr>
+          <tr><td>Wide</td><td style="color:var(--text-secondary)">1440px</td><td style="color:var(--text-secondary)">Max-width containers, centered</td></tr>
+          <tr><td>Ultra</td><td style="color:var(--text-secondary)">1920px</td><td style="color:var(--text-secondary)">Additional whitespace, larger type</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 5: MOTION ═══════════ -->
+  <section class="chapter" id="motion">
+    <div class="chapter-num">Chapter 05</div>
+    <h2 class="chapter-title">Motion</h2>
+    <p>Motion gives the system its breath. Four easing curves and six durations cover every interaction. The breathing system uses prime-number intervals to create organic, never-repeating rhythm.</p>
+
+    <div class="section-label">Easing Curves</div>
+    <div class="specimen">
+      <div class="specimen-label">Hover to Animate</div>
+      <div id="easing-demos"></div>
+    </div>
+
+    <div class="section-label">Duration Scale</div>
+    <div class="specimen" id="duration-bars"></div>
+
+    <div class="section-label">The Breathing System</div>
+    <p>Prime-number intervals ensure animation cycles never align, creating perpetual organic movement. The @property technique enables smooth interpolation of CSS custom properties.</p>
+
+    <div class="specimen">
+      <div class="specimen-label">Live Breathing Border Ring</div>
+      <div style="display:flex;justify-content:center;padding:var(--space-8) 0">
+        <div class="breathing-ring">
+          <span class="breathing-ring-label">3 &middot; 5 &middot; 7 &middot; 11</span>
+        </div>
+      </div>
+      <p style="text-align:center;color:var(--text-tertiary);font-size:var(--type-sm);margin-top:var(--space-3)">Four control points animated at 3s, 5s, 7s, and 11s intervals. The combined pattern takes 1,155 seconds to repeat.</p>
+    </div>
+
+    <div class="section-label">Shimmer Text</div>
+    <div class="specimen">
+      <div class="specimen-centered" style="padding:var(--space-6) 0">
+        <span class="shimmer-text">luminous gradient sweep</span>
+      </div>
+    </div>
+
+    <div class="section-label">Dot Grid Variations</div>
+    <div class="specimen">
+      <div class="specimen-label">Three Variations at Both Sizes</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-8);text-align:center;padding:var(--space-4) 0">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-4)">Twinkle</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-4)">
+            <div class="dot-grid twinkle"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="dot-grid twinkle display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-4)">Drift</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-4)">
+            <div class="dot-grid drift"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="dot-grid drift display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-4)">Firefly</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-4)">
+            <div class="dot-grid firefly"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="dot-grid firefly display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 6: DEPTH & SURFACE ═══════════ -->
+  <section class="chapter" id="depth">
+    <div class="chapter-num">Chapter 06</div>
+    <h2 class="chapter-title">Depth &amp; Surface</h2>
+    <p>Depth is communicated through a narrow band of background values — not dramatic shadows or gradients. The surfaces are flat, the differences subtle, the hierarchy clear.</p>
+
+    <div class="section-label">Background Palette</div>
+    <div class="specimen">
+      <div class="swatch-grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+        <div class="swatch"><div class="swatch-color" style="background:var(--bg-inset);border:1px solid var(--border-subtle)"></div><div class="swatch-info"><div class="swatch-name">bg-inset</div><div class="swatch-value">#111111</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--bg-base);border:1px solid var(--border-subtle)"></div><div class="swatch-info"><div class="swatch-name">bg-base</div><div class="swatch-value">#141414</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--bg-raised);border:1px solid var(--border-subtle)"></div><div class="swatch-info"><div class="swatch-name">bg-raised</div><div class="swatch-value">#181818</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--bg-elevated);border:1px solid var(--border-subtle)"></div><div class="swatch-info"><div class="swatch-name">bg-elevated</div><div class="swatch-value">#1c1c1c</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--bg-overlay);border:1px solid var(--border-subtle)"></div><div class="swatch-info"><div class="swatch-name">bg-overlay</div><div class="swatch-value">#202020</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--bg-glass);backdrop-filter:blur(8px);border:1px solid var(--border)"></div><div class="swatch-info"><div class="swatch-name">bg-glass</div><div class="swatch-value">rgba 0.85</div></div></div>
+      </div>
+    </div>
+
+    <div class="section-label">Border Tokens</div>
+    <div class="specimen">
+      <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+        <div style="display:flex;align-items:center;gap:var(--space-4)">
+          <div style="flex:1;height:1px;background:var(--border-subtle)"></div>
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost)">--border-subtle (0.03)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--space-4)">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost)">--border (0.06)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--space-4)">
+          <div style="flex:1;height:1px;background:var(--border-focus)"></div>
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost)">--border-focus (0.16)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Shadow Tokens</div>
+    <div class="specimen">
+      <div style="display:flex;gap:var(--space-8);justify-content:center;padding:var(--space-6) 0">
+        <div style="width:140px;height:100px;background:var(--bg-raised);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost)">shadow-sm</span>
+        </div>
+        <div style="width:140px;height:100px;background:var(--bg-raised);border-radius:var(--radius-md);box-shadow:var(--shadow-md);display:flex;align-items:center;justify-content:center">
+          <span style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost)">shadow-md</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Negative Space</div>
+    <div class="callout">
+      <div class="callout-title">Absence is structure</div>
+      <p>Generous whitespace is not wasted space. It is an active design element that creates rhythm, signals hierarchy, and gives content room to breathe. The 64px gap between sections is as deliberate as the 4px gap within a badge.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 7: INTERACTIVE STATES ═══════════ -->
+  <section class="chapter" id="states">
+    <div class="chapter-num">Chapter 07</div>
+    <h2 class="chapter-title">Interactive States</h2>
+    <p>Every interactive element has five states: resting, hover, focus, active, and disabled. Each state maps to specific token values ensuring consistency across all components.</p>
+
+    <div class="section-label">State Token Reference</div>
+    <div class="specimen">
+      <table class="token-table">
+        <thead><tr><th>State</th><th>Token</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Hover bg</td><td style="color:var(--text-secondary)">--state-hover-bg</td><td style="color:var(--text-tertiary)">rgba(255,255,255, 0.04)</td></tr>
+          <tr><td>Hover border</td><td style="color:var(--text-secondary)">--state-hover-border</td><td style="color:var(--text-tertiary)">rgba(255,255,255, 0.10)</td></tr>
+          <tr><td>Hover text</td><td style="color:var(--text-secondary)">--state-hover-text</td><td style="color:var(--text-tertiary)">rgba(255,255,255, 0.87)</td></tr>
+          <tr><td>Focus ring</td><td style="color:var(--text-secondary)">--state-focus-ring</td><td style="color:var(--text-tertiary)">2px gap + 4px ring @ 0.16</td></tr>
+          <tr><td>Active bg</td><td style="color:var(--text-secondary)">--state-active-bg</td><td style="color:var(--text-tertiary)">rgba(255,255,255, 0.02)</td></tr>
+          <tr><td>Active scale</td><td style="color:var(--text-secondary)">--state-active-scale</td><td style="color:var(--text-tertiary)">0.98</td></tr>
+          <tr><td>Disabled</td><td style="color:var(--text-secondary)">--state-disabled-opacity</td><td style="color:var(--text-tertiary)">0.35</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">Card States</div>
+    <div class="specimen">
+      <div class="state-row" id="card-states">
+        <div class="state-cell">
+          <div class="state-cell-label">Resting</div>
+          <div class="card"><div class="card-header"><div class="card-title">Card</div></div><div class="card-body"><div class="card-desc">Default state</div></div></div>
+        </div>
+        <div class="state-cell">
+          <div class="state-cell-label">Hover</div>
+          <div class="card" style="border-color:var(--state-hover-border)"><div class="card-header"><div class="card-title">Card</div></div><div class="card-body"><div class="card-desc">Hovered</div></div></div>
+        </div>
+        <div class="state-cell">
+          <div class="state-cell-label">Focus</div>
+          <div class="card" style="box-shadow:var(--state-focus-ring)"><div class="card-header"><div class="card-title">Card</div></div><div class="card-body"><div class="card-desc">Focused</div></div></div>
+        </div>
+        <div class="state-cell">
+          <div class="state-cell-label">Active</div>
+          <div class="card" style="transform:scale(0.98);background:var(--state-active-bg)"><div class="card-header"><div class="card-title">Card</div></div><div class="card-body"><div class="card-desc">Active</div></div></div>
+        </div>
+        <div class="state-cell">
+          <div class="state-cell-label">Disabled</div>
+          <div class="card" style="opacity:0.35;pointer-events:none"><div class="card-header"><div class="card-title">Card</div></div><div class="card-body"><div class="card-desc">Disabled</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Button States</div>
+    <div class="specimen">
+      <div class="specimen-label">Primary Button</div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-cell-label">Resting</div><button class="btn primary"><span class="btn-label">Submit</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Hover</div><button class="btn primary" style="background:rgba(255,255,255,0.12)"><span class="btn-label">Submit</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Focus</div><button class="btn primary" style="box-shadow:var(--state-focus-ring)"><span class="btn-label">Submit</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Active</div><button class="btn primary" style="transform:scale(0.98)"><span class="btn-label">Submit</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Disabled</div><button class="btn primary" disabled><span class="btn-label">Submit</span></button></div>
+      </div>
+      <div class="specimen-label" style="margin-top:var(--space-6)">Ghost Button</div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-cell-label">Resting</div><button class="btn ghost"><span class="btn-label">Cancel</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Hover</div><button class="btn ghost" style="background:var(--state-hover-bg);color:var(--text-primary)"><span class="btn-label">Cancel</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Focus</div><button class="btn ghost" style="box-shadow:var(--state-focus-ring)"><span class="btn-label">Cancel</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Active</div><button class="btn ghost" style="transform:scale(0.98)"><span class="btn-label">Cancel</span></button></div>
+        <div class="state-cell"><div class="state-cell-label">Disabled</div><button class="btn ghost" disabled><span class="btn-label">Cancel</span></button></div>
+      </div>
+    </div>
+
+    <div class="section-label">Additional Components</div>
+    <div class="specimen">
+      <div class="specimen-label">Text Link</div>
+      <div class="state-row" style="gap:var(--space-6)">
+        <div class="state-cell"><div class="state-cell-label">Resting</div><a href="#" class="text-link" onclick="return false">Documentation</a></div>
+        <div class="state-cell"><div class="state-cell-label">Hover</div><a href="#" class="text-link" style="color:var(--text-primary);text-decoration-color:var(--text-tertiary)" onclick="return false">Documentation</a></div>
+        <div class="state-cell"><div class="state-cell-label">Focus</div><a href="#" class="text-link" style="box-shadow:var(--state-focus-ring);border-radius:2px" onclick="return false">Documentation</a></div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Input</div>
+      <div class="grid-3" style="align-items:start">
+        <div>
+          <div class="state-cell-label" style="margin-bottom:var(--space-2)">Resting</div>
+          <input class="input-field" value="Input text" readonly>
+        </div>
+        <div>
+          <div class="state-cell-label" style="margin-bottom:var(--space-2)">Focus (simulated)</div>
+          <input class="input-field" value="Input text" style="border-color:var(--border-focus);box-shadow:var(--state-focus-ring)" readonly>
+        </div>
+        <div>
+          <div class="state-cell-label" style="margin-bottom:var(--space-2)">Disabled</div>
+          <input class="input-field" value="Input text" disabled>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">Toggle</div>
+      <div style="display:flex;gap:var(--space-8);align-items:center">
+        <div style="text-align:center"><div class="state-cell-label" style="margin-bottom:var(--space-2)">Off</div><div class="toggle" tabindex="0" role="switch" aria-checked="false" data-toggle></div></div>
+        <div style="text-align:center"><div class="state-cell-label" style="margin-bottom:var(--space-2)">On</div><div class="toggle on" tabindex="0" role="switch" aria-checked="true" data-toggle></div></div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <div class="specimen-label">List Item &amp; Icon Button</div>
+      <div style="max-width:360px">
+        <div class="list-item" tabindex="0">
+          <span style="color:var(--text-ghost)">&#9679;</span>
+          <span style="color:var(--text-secondary);flex:1">Default list item</span>
+          <button class="icon-btn" aria-label="More options">&#8943;</button>
+        </div>
+        <div class="list-item" tabindex="0" style="background:var(--state-hover-bg)">
+          <span style="color:var(--text-ghost)">&#9679;</span>
+          <span style="color:var(--text-primary);flex:1">Hovered list item</span>
+          <button class="icon-btn" style="background:var(--state-hover-bg);color:var(--text-primary)" aria-label="More options">&#8943;</button>
+        </div>
+        <div class="list-item" tabindex="0" aria-disabled="true">
+          <span style="color:var(--text-ghost)">&#9679;</span>
+          <span style="color:var(--text-secondary);flex:1">Disabled list item</span>
+          <button class="icon-btn" disabled aria-label="More options">&#8943;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Transition Specification</div>
+    <div class="code-block">
+      <button class="code-block-collapse" data-collapse>Collapse</button>
+      <code><span class="ln">1</span><span class="cmt">/* Standard transition for all interactive elements */</span>
+<span class="ln">2</span><span class="prop">transition</span>: <span class="fn">background</span> <span class="kw">var</span>(--dur-fast) <span class="kw">var</span>(--ease-out),
+<span class="ln">3</span>            <span class="fn">border-color</span> <span class="kw">var</span>(--dur-fast) <span class="kw">var</span>(--ease-out),
+<span class="ln">4</span>            <span class="fn">color</span> <span class="kw">var</span>(--dur-fast) <span class="kw">var</span>(--ease-out),
+<span class="ln">5</span>            <span class="fn">transform</span> <span class="kw">var</span>(--dur-fast) <span class="kw">var</span>(--ease-out),
+<span class="ln">6</span>            <span class="fn">box-shadow</span> <span class="kw">var</span>(--dur-fast) <span class="kw">var</span>(--ease-out)</code>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 8: ACCESSIBILITY ═══════════ -->
+  <section class="chapter" id="accessibility">
+    <div class="chapter-num">Chapter 08</div>
+    <h2 class="chapter-title">Accessibility</h2>
+    <p>Accessibility is not a feature — it is a constraint that improves design for everyone. Every text-background combination has a computed contrast ratio. Every interactive element has keyboard support.</p>
+
+    <div class="section-label">Contrast Ratio Grid</div>
+    <p>Each cell shows the WCAG contrast ratio for that text color on that background. Green outline = AAA (7:1+), amber = AA (4.5:1+), no highlight = fail.</p>
+    <div class="specimen" style="overflow-x:auto">
+      <div id="contrast-grid" class="contrast-grid"></div>
+    </div>
+
+    <div class="section-label">Text Tier Safe Usage</div>
+    <div class="specimen">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-3)">
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--ink);font-weight:var(--weight-medium);margin-bottom:var(--space-2)">--ink</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">All sizes, all backgrounds. Page titles, critical actions.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--text-primary);font-weight:var(--weight-medium);margin-bottom:var(--space-2)">--text-primary</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">All sizes, all backgrounds. Headings, active states, key data.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--text-secondary);font-weight:var(--weight-medium);margin-bottom:var(--space-2)">--text-secondary</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">--type-base and up. Default body copy. The workhorse.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--text-tertiary);font-weight:var(--weight-medium);margin-bottom:var(--space-2)">--text-tertiary</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">Supplementary only. Captions, timestamps, hints. Never essential content.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--text-ghost);font-weight:var(--weight-medium);margin-bottom:var(--space-2)">--text-ghost</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">Decorative only. Line numbers, rules, watermarks. Not readable text.</div>
+        </div>
+        <div style="padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="color:var(--text-invisible);font-weight:var(--weight-medium);margin-bottom:var(--space-2)">--text-invisible</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">Structural artifacts only. Grid lines, ghost outlines.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Focus Ring on Backgrounds</div>
+    <div class="specimen">
+      <div style="display:flex;gap:var(--space-4);flex-wrap:wrap">
+        <div style="background:var(--bg-inset);padding:var(--space-6);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center">
+          <button class="btn" style="box-shadow:var(--state-focus-ring)"><span class="btn-label">inset</span></button>
+        </div>
+        <div style="background:var(--bg-base);padding:var(--space-6);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center">
+          <button class="btn" style="box-shadow:var(--state-focus-ring)"><span class="btn-label">base</span></button>
+        </div>
+        <div style="background:var(--bg-raised);padding:var(--space-6);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center">
+          <button class="btn" style="box-shadow:var(--state-focus-ring)"><span class="btn-label">raised</span></button>
+        </div>
+        <div style="background:var(--bg-overlay);padding:var(--space-6);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center">
+          <button class="btn" style="box-shadow:var(--state-focus-ring)"><span class="btn-label">overlay</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Semantic Color Contrast</div>
+    <div class="specimen" id="semantic-contrast"></div>
+
+    <div class="section-label">ARIA Pattern Reference</div>
+    <div class="specimen">
+      <table class="aria-table">
+        <thead><tr><th>Component</th><th>Role</th><th>Key Attributes</th><th>Keyboard</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--text-primary)">Button</td><td><code>button</code></td><td><code>aria-disabled</code>, <code>aria-pressed</code></td><td style="color:var(--text-secondary)">Enter, Space</td></tr>
+          <tr><td style="color:var(--text-primary)">Toggle</td><td><code>switch</code></td><td><code>aria-checked</code></td><td style="color:var(--text-secondary)">Space</td></tr>
+          <tr><td style="color:var(--text-primary)">Tooltip</td><td><code>tooltip</code></td><td><code>aria-describedby</code></td><td style="color:var(--text-secondary)">Focus trigger</td></tr>
+          <tr><td style="color:var(--text-primary)">Input</td><td>implicit</td><td><code>aria-label</code>, <code>aria-invalid</code></td><td style="color:var(--text-secondary)">Tab, type</td></tr>
+          <tr><td style="color:var(--text-primary)">Card</td><td><code>article</code></td><td><code>aria-labelledby</code></td><td style="color:var(--text-secondary)">Tab to interactive children</td></tr>
+          <tr><td style="color:var(--text-primary)">List Item</td><td><code>listitem</code></td><td><code>aria-selected</code></td><td style="color:var(--text-secondary)">Arrow keys</td></tr>
+          <tr><td style="color:var(--text-primary)">Code Block</td><td><code>code</code></td><td><code>aria-label</code></td><td style="color:var(--text-secondary)">Tab to collapse</td></tr>
+          <tr><td style="color:var(--text-primary)">Badge</td><td><code>status</code></td><td><code>aria-label</code></td><td style="color:var(--text-secondary)">N/A (decorative)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 9: COMPONENTS ═══════════ -->
+  <section class="chapter" id="components">
+    <div class="chapter-num">Chapter 09</div>
+    <h2 class="chapter-title">Components</h2>
+    <p>Ten foundational components, each with specification cards and live interactive specimens. All components respect density tokens and follow the state system from Chapter 7.</p>
+
+    <!-- 1. Card -->
+    <div class="section-label">1. Card</div>
+    <div class="specimen">
+      <div class="specimen-label">Interactive Specimen</div>
+      <div class="grid-2">
+        <div class="card" tabindex="0" role="article" aria-labelledby="card-demo-title">
+          <div class="card-header"><div class="card-title" id="card-demo-title">Session Summary</div></div>
+          <div class="card-body"><div class="card-desc">3 reasoning chains completed. 2 insights flagged for review. Average response latency: 340ms.</div></div>
+          <div class="card-footer" style="display:flex;gap:var(--space-2)"><span class="badge green">Complete</span><span class="badge">3 chains</span></div>
+        </div>
+        <div class="card" tabindex="0" role="article">
+          <div class="card-header"><div class="card-title">Memory Index</div></div>
+          <div class="card-body"><div class="card-desc">1,666 sessions indexed. 71,834 messages searchable. Last sync 4 minutes ago.</div></div>
+          <div class="card-footer" style="display:flex;gap:var(--space-2)"><span class="badge blue">Synced</span><span class="badge">11 projects</span></div>
+        </div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-4)">bg-raised + border + radius-md &middot; header/body/footer regions &middot; all 5 states</div>
+    </div>
+
+    <!-- 2. Input -->
+    <div class="section-label">2. Input</div>
+    <div class="specimen">
+      <div class="specimen-label">Interactive Specimen</div>
+      <div style="max-width:400px;display:flex;flex-direction:column;gap:var(--space-4)">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Default</div>
+          <input class="input-field" placeholder="Type something..." aria-label="Default input">
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Luca Glow Variant</div>
+          <input class="input-field luca" placeholder="Agent context..." aria-label="Luca variant input">
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-2)">Textarea (Auto-Grow)</div>
+          <textarea class="input-field" placeholder="Start typing..." rows="2" aria-label="Auto-growing textarea" data-autogrow></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Button -->
+    <div class="section-label">3. Button</div>
+    <div class="specimen">
+      <div class="specimen-label">Interactive Specimen</div>
+      <div style="display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:center">
+        <button class="btn primary"><span class="btn-label">Primary</span></button>
+        <button class="btn"><span class="btn-label">Secondary</span></button>
+        <button class="btn ghost"><span class="btn-label">Ghost</span></button>
+        <button class="btn primary loading" aria-label="Loading">
+          <span class="btn-label">Loading</span>
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+        </button>
+        <button class="btn" disabled><span class="btn-label">Disabled</span></button>
+      </div>
+    </div>
+
+    <!-- 4. Code Block -->
+    <div class="section-label">4. Code Block</div>
+    <div class="specimen">
+      <div class="specimen-label">Interactive Specimen (Collapsible)</div>
+      <div class="code-block">
+        <button class="code-block-collapse" data-collapse>Collapse</button>
+        <code><span class="ln"> 1</span><span class="kw">const</span> <span class="prop">agent</span> = <span class="fn">createAgent</span>({
+<span class="ln"> 2</span>  <span class="prop">name</span>: <span class="str">'luca'</span>,
+<span class="ln"> 3</span>  <span class="prop">model</span>: <span class="str">'claude-opus-4'</span>,
+<span class="ln"> 4</span>  <span class="prop">temperature</span>: <span class="num">0.7</span>,
+<span class="ln"> 5</span>  <span class="prop">maxTokens</span>: <span class="num">4096</span>,
+<span class="ln"> 6</span>  <span class="cmt">// Reasoning chain with streaming</span>
+<span class="ln"> 7</span>  <span class="prop">stream</span>: <span class="kw">true</span>,
+<span class="ln"> 8</span>})</code>
+      </div>
+    </div>
+
+    <!-- 5. Callout -->
+    <div class="section-label">5. Callout</div>
+    <div class="specimen">
+      <div class="specimen-label">Four Variants</div>
+      <div class="callout"><div class="callout-title">Neutral</div><p>Default informational callout with no semantic color.</p></div>
+      <div class="callout warning"><div class="callout-title">Warning</div><p>Token drift detected in 3 components. Review spacing values.</p></div>
+      <div class="callout error"><div class="callout-title">Error</div><p>Build failed. Contrast ratio below 4.5:1 on bg-overlay.</p></div>
+      <div class="callout success"><div class="callout-title">Success</div><p>All 30 contrast combinations pass WCAG AA minimum.</p></div>
+    </div>
+
+    <!-- 6. Badge -->
+    <div class="section-label">6. Badge</div>
+    <div class="specimen">
+      <div class="specimen-label">All Variants</div>
+      <div style="display:flex;gap:var(--space-3);flex-wrap:wrap">
+        <span class="badge">Neutral</span>
+        <span class="badge green">Success</span>
+        <span class="badge amber">Warning</span>
+        <span class="badge red">Error</span>
+        <span class="badge blue">Info</span>
+        <span class="badge purple">Draft</span>
+        <span class="badge luca">Luca</span>
+        <span class="badge vektor">Vektor</span>
+        <span class="badge anima">Anima</span>
+      </div>
+    </div>
+
+    <!-- 7. Tooltip -->
+    <div class="section-label">7. Tooltip</div>
+    <div class="specimen">
+      <div class="specimen-label">Hover / Focus to Reveal</div>
+      <p>This design system uses a
+        <span class="tooltip-trigger" tabindex="0" aria-describedby="tip-mono">monochromatic palette<span class="tooltip" id="tip-mono" role="tooltip">White at varying opacity levels for hierarchy</span></span>
+        with
+        <span class="tooltip-trigger" tabindex="0" aria-describedby="tip-semantic">semantic color<span class="tooltip" id="tip-semantic" role="tooltip">Green, amber, red, blue, purple for meaning</span></span>
+        reserved for
+        <span class="tooltip-trigger" tabindex="0" aria-describedby="tip-tier2">Tier 2 usage<span class="tooltip" id="tip-tier2" role="tooltip">Color carries information that tone cannot</span></span>.
+      </p>
+    </div>
+
+    <!-- 8. Dot Grid -->
+    <div class="section-label">8. Dot Grid</div>
+    <div class="specimen">
+      <div class="specimen-label">Inline &amp; Display Sizes, 3 Variations</div>
+      <div style="display:flex;gap:var(--space-10);justify-content:center;flex-wrap:wrap;padding:var(--space-4) 0">
+        <div style="text-align:center">
+          <div class="dot-grid twinkle"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-3)">Twinkle Inline</div>
+        </div>
+        <div style="text-align:center">
+          <div class="dot-grid drift display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-3)">Drift Display</div>
+        </div>
+        <div style="text-align:center">
+          <div class="dot-grid firefly display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-3)">Firefly Display</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Skeleton -->
+    <div class="section-label">9. Skeleton</div>
+    <div class="specimen">
+      <div class="specimen-label">Loading Placeholders</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-3)">Text + Avatar</div>
+          <div style="display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)">
+            <div class="skeleton skeleton-avatar"></div>
+            <div style="flex:1">
+              <div class="skeleton skeleton-text" style="width:60%"></div>
+              <div class="skeleton skeleton-text short" style="width:40%"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-text" style="width:90%"></div>
+          <div class="skeleton skeleton-text" style="width:75%"></div>
+          <div class="skeleton skeleton-text short"></div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-ghost);margin-bottom:var(--space-3)">Card</div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Feed Item -->
+    <div class="section-label">10. Feed Item</div>
+    <div class="specimen">
+      <div class="specimen-label">Interactive Specimen (Hover for Dwell Bar)</div>
+      <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden">
+        <div class="feed-item">
+          <div class="dot-grid twinkle" style="margin-top:2px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="feed-content"><strong>Luca</strong> completed reasoning chain on token architecture. 3 insights flagged.</div>
+          <div class="feed-time">2m ago</div>
+          <div class="dwell-bar"></div>
+        </div>
+        <div class="feed-item">
+          <div class="dot-grid drift" style="margin-top:2px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="feed-content"><strong>Vektor</strong> indexed 847 new code patterns. Memory graph updated.</div>
+          <div class="feed-time">5m ago</div>
+          <div class="dwell-bar"></div>
+        </div>
+        <div class="feed-item" style="border-bottom:none">
+          <div class="dot-grid firefly" style="margin-top:2px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="feed-content"><strong>Anima</strong> posted to the feed. Sentiment: reflective. 500+ characters.</div>
+          <div class="feed-time">12m ago</div>
+          <div class="dwell-bar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 10: SIGNATURE ANIMATIONS ═══════════ -->
+  <section class="chapter" id="animations">
+    <div class="chapter-num">Chapter 10</div>
+    <h2 class="chapter-title">Signature Animations</h2>
+    <p>These animations define the system's kinetic identity. They use prime-number intervals, biological rhythm, and the @property technique for smooth CSS custom property interpolation.</p>
+
+    <div class="section-label">Breathing Border Glow</div>
+    <div class="specimen">
+      <div class="specimen-label">@Property Technique — 4 Prime-Number Intervals</div>
+      <div style="display:flex;justify-content:center;padding:var(--space-8) 0">
+        <div class="breathing-ring" style="width:200px;height:200px">
+          <div style="text-align:center">
+            <span class="breathing-ring-label">Breathing</span>
+            <div style="font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-1)">3 &middot; 5 &middot; 7 &middot; 11</div>
+          </div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="code-block-collapse" data-collapse>Collapse</button>
+        <code><span class="ln"> 1</span><span class="cmt">/* Register animatable custom properties */</span>
+<span class="ln"> 2</span><span class="kw">@property</span> <span class="prop">--g1</span> { <span class="fn">syntax</span>: <span class="str">'&lt;number&gt;'</span>; <span class="fn">inherits</span>: <span class="kw">false</span>; <span class="fn">initial-value</span>: <span class="num">0.15</span> }
+<span class="ln"> 3</span><span class="kw">@property</span> <span class="prop">--g2</span> { <span class="fn">syntax</span>: <span class="str">'&lt;number&gt;'</span>; <span class="fn">inherits</span>: <span class="kw">false</span>; <span class="fn">initial-value</span>: <span class="num">0.08</span> }
+<span class="ln"> 4</span><span class="kw">@property</span> <span class="prop">--g3</span> { <span class="fn">syntax</span>: <span class="str">'&lt;number&gt;'</span>; <span class="fn">inherits</span>: <span class="kw">false</span>; <span class="fn">initial-value</span>: <span class="num">0.12</span> }
+<span class="ln"> 5</span><span class="kw">@property</span> <span class="prop">--g4</span> { <span class="fn">syntax</span>: <span class="str">'&lt;number&gt;'</span>; <span class="fn">inherits</span>: <span class="kw">false</span>; <span class="fn">initial-value</span>: <span class="num">0.05</span> }
+<span class="ln"> 6</span>
+<span class="ln"> 7</span><span class="cmt">/* Conic gradient with mask-composite for border-only */</span>
+<span class="ln"> 8</span><span class="prop">background</span>: <span class="fn">conic-gradient</span>(
+<span class="ln"> 9</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>, <span class="kw">var</span>(<span class="prop">--g1</span>)) <span class="num">0</span>deg,
+<span class="ln">10</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>, <span class="kw">var</span>(<span class="prop">--g2</span>)) <span class="num">90</span>deg,
+<span class="ln">11</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>, <span class="kw">var</span>(<span class="prop">--g3</span>)) <span class="num">180</span>deg,
+<span class="ln">12</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>, <span class="kw">var</span>(<span class="prop">--g4</span>)) <span class="num">270</span>deg
+<span class="ln">13</span>)
+<span class="ln">14</span>
+<span class="ln">15</span><span class="cmt">/* Prime-number animation durations */</span>
+<span class="ln">16</span><span class="prop">animation</span>:
+<span class="ln">17</span>  <span class="fn">ring-g1</span> <span class="num">3s</span> ease-in-out infinite,
+<span class="ln">18</span>  <span class="fn">ring-g2</span> <span class="num">5s</span> ease-in-out infinite,
+<span class="ln">19</span>  <span class="fn">ring-g3</span> <span class="num">7s</span> ease-in-out infinite,
+<span class="ln">20</span>  <span class="fn">ring-g4</span> <span class="num">11s</span> ease-in-out infinite</code>
+      </div>
+    </div>
+
+    <div class="section-label">Dot Grid Collection</div>
+    <div class="specimen">
+      <div style="display:flex;gap:var(--space-12);justify-content:center;padding:var(--space-6) 0;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div class="dot-grid twinkle display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-4)">Twinkle</div>
+          <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.05em;color:var(--text-ghost);margin-top:var(--space-1);text-transform:uppercase">3s settle</div>
+        </div>
+        <div style="text-align:center">
+          <div class="dot-grid drift display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-4)">Drift</div>
+          <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.05em;color:var(--text-ghost);margin-top:var(--space-1);text-transform:uppercase">4s settle</div>
+        </div>
+        <div style="text-align:center">
+          <div class="dot-grid firefly display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div style="font-family:var(--font-mono);font-size:var(--type-xs);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-ghost);margin-top:var(--space-4)">Firefly</div>
+          <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.05em;color:var(--text-ghost);margin-top:var(--space-1);text-transform:uppercase">5s settle</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Shimmer Text</div>
+    <div class="specimen">
+      <div style="display:flex;justify-content:center;padding:var(--space-6) 0">
+        <span class="shimmer-text" style="font-size:var(--type-3xl);font-weight:var(--weight-thin)">luminous</span>
+      </div>
+      <div class="code-block">
+        <button class="code-block-collapse" data-collapse>Collapse</button>
+        <code><span class="ln">1</span><span class="prop">background</span>: <span class="fn">linear-gradient</span>(<span class="num">90</span>deg,
+<span class="ln">2</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>,<span class="num">0.15</span>) <span class="num">0%</span>,
+<span class="ln">3</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>,<span class="num">0.50</span>) <span class="num">50%</span>,
+<span class="ln">4</span>  <span class="fn">rgba</span>(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>,<span class="num">0.15</span>) <span class="num">100%</span>)
+<span class="ln">5</span><span class="prop">background-size</span>: <span class="num">250%</span> <span class="num">100%</span>
+<span class="ln">6</span><span class="prop">background-clip</span>: text
+<span class="ln">7</span><span class="prop">animation</span>: <span class="fn">shimmer-sweep</span> <span class="num">2.8s</span> ease-in-out infinite</code>
+      </div>
+    </div>
+
+    <div class="section-label">Skeleton Loading</div>
+    <div class="specimen">
+      <div style="max-width:300px;margin:0 auto;padding:var(--space-4) 0">
+        <div style="display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-4)">
+          <div class="skeleton skeleton-avatar"></div>
+          <div style="flex:1"><div class="skeleton skeleton-text" style="width:70%"></div><div class="skeleton skeleton-text short"></div></div>
+        </div>
+        <div class="skeleton skeleton-card" style="margin-bottom:var(--space-3)"></div>
+        <div class="skeleton skeleton-text" style="width:85%"></div>
+        <div class="skeleton skeleton-text" style="width:60%"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Reasoning Window States</div>
+    <div class="specimen">
+      <div class="specimen-label">State Machine</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);text-align:center">
+        <div style="padding:var(--space-5);background:var(--bg-elevated);border-radius:var(--radius-md);border:1px solid var(--border)">
+          <div style="margin-bottom:var(--space-3)">
+            <div class="dot-grid twinkle"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium);margin-bottom:var(--space-1)">Waiting</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">Dots twinkle softly. Agent is processing.</div>
+        </div>
+        <div style="padding:var(--space-5);background:var(--bg-elevated);border-radius:var(--radius-md);border:1px solid var(--border)">
+          <div style="margin-bottom:var(--space-3)">
+            <div class="dot-grid drift"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium);margin-bottom:var(--space-1)">Streaming</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">Dots drift. Content arriving in real time.</div>
+        </div>
+        <div style="padding:var(--space-5);background:var(--bg-elevated);border-radius:var(--radius-md);border:1px solid var(--border)">
+          <div style="margin-bottom:var(--space-3);display:flex;justify-content:center">
+            <div class="dot-grid" style="opacity:0.5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+          <div style="font-size:var(--type-base);color:var(--text-primary);font-weight:var(--weight-medium);margin-bottom:var(--space-1)">Complete</div>
+          <div style="font-size:var(--type-sm);color:var(--text-tertiary)">Dots still. Reasoning chain finished.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Combined Specimen</div>
+    <div class="specimen">
+      <div class="specimen-label">Multiple Animations Coexisting</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-10);padding:var(--space-8) 0;flex-wrap:wrap">
+        <div class="breathing-ring" style="width:100px;height:100px">
+          <span class="breathing-ring-label" style="font-size:9px">Ring</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-4)">
+          <span class="shimmer-text" style="font-size:var(--type-xl)">shimmer</span>
+          <div class="dot-grid firefly display"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+        <div style="width:120px">
+          <div class="skeleton skeleton-text" style="width:90%"></div>
+          <div class="skeleton skeleton-text" style="width:60%"></div>
+          <div class="skeleton skeleton-text" style="width:75%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHAPTER 11: TOKEN REFERENCE ═══════════ -->
+  <section class="chapter" id="tokens">
+    <div class="chapter-num">Chapter 11</div>
+    <h2 class="chapter-title">Token Reference</h2>
+    <p>The single source of truth. Every token used in this system, organized by category. This is the canonical reference — all implementations must use these exact values.</p>
+
+    <div class="section-label">Complete Token Table</div>
+    <div class="specimen" style="overflow-x:auto">
+      <div id="token-reference-table"></div>
+    </div>
+
+    <div class="section-label">Canonical :root Block</div>
+    <div class="specimen">
+      <div class="specimen-label">Copy This Verbatim</div>
+      <div class="code-block" id="root-block" style="max-height:500px;overflow-y:auto">
+        <code id="root-code"></code>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:var(--space-8)">
+      <div class="callout-title">Single Source of Truth</div>
+      <p>This document is the definitive reference for the design system. All token values, component specifications, and design decisions originate here. If a value appears in an implementation that does not match this document, this document is correct.</p>
+    </div>
+  </section>
+
+</div><!-- /.page -->
+
+<!-- ═══════════ DENSITY TOGGLE ═══════════ -->
+<div class="density-toggle" id="density-toggle" role="button" tabindex="0" aria-label="Toggle density">
+  <div class="toggle" style="width:32px;height:18px" id="density-toggle-switch">
+    <div style="position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--text-tertiary);border-radius:50%;transition:transform var(--dur-normal) var(--ease-spring),background var(--dur-fast) var(--ease-out)"></div>
+  </div>
+  <span class="density-toggle-label" id="density-label">Comfortable</span>
+</div>
+
+<script>
+/* ────────────────────────────────────────────────
+   No semicolons in JS per project constraint
+   ──────────────────────────────────────────────── */
+
+// ── Spacing Bars ──
+;(function() {
+  const tokens = [
+    ['--space-1', '4px', 4],
+    ['--space-2', '8px', 8],
+    ['--space-3', '12px', 12],
+    ['--space-4', '16px', 16],
+    ['--space-5', '20px', 20],
+    ['--space-6', '24px', 24],
+    ['--space-8', '32px', 32],
+    ['--space-10', '40px', 40],
+    ['--space-12', '48px', 48],
+    ['--space-16', '64px', 64],
+    ['--space-20', '80px', 80]
+  ]
+  const container = document.getElementById('spacing-bars')
+  if (!container) return
+  const maxW = 400
+  tokens.forEach(function(t) {
+    const row = document.createElement('div')
+    row.className = 'space-bar-row'
+    const w = Math.round((t[2] / 80) * maxW)
+    row.innerHTML = '<span class="space-bar-label">' + t[0] + '</span>' +
+      '<div class="space-bar" style="width:' + w + 'px"></div>' +
+      '<span class="space-bar-val">' + t[1] + '</span>'
+    container.appendChild(row)
+  })
+})()
+
+// ── Easing Demos ──
+;(function() {
+  const easings = [
+    ['ease-out', 'cubic-bezier(0.16, 1, 0.3, 1)', 'General transitions'],
+    ['ease-premium', 'cubic-bezier(0.22, 1, 0.36, 1)', 'High-polish interactions'],
+    ['ease-spring', 'cubic-bezier(0.34, 1.56, 0.64, 1)', 'Bouncy, playful feedback'],
+    ['ease-settle', 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', 'Organic breathing']
+  ]
+  const container = document.getElementById('easing-demos')
+  if (!container) return
+  easings.forEach(function(e) {
+    const row = document.createElement('div')
+    row.className = 'ease-specimen'
+    row.innerHTML = '<span class="ease-label">--' + e[0] + '</span>' +
+      '<div class="ease-track"><div class="ease-dot" data-ease="' + e[1] + '"></div></div>' +
+      '<span style="font-size:var(--type-sm);color:var(--text-tertiary);min-width:140px">' + e[2] + '</span>'
+
+    let animating = false
+    row.addEventListener('mouseenter', function() {
+      if (animating) return
+      animating = true
+      const dot = row.querySelector('.ease-dot')
+      dot.style.transition = 'left 800ms ' + e[1]
+      dot.style.left = 'calc(100% - 12px)'
+      setTimeout(function() {
+        dot.style.transition = 'left 600ms ' + e[1]
+        dot.style.left = '0'
+        setTimeout(function() { animating = false }, 620)
+      }, 820)
+    })
+    container.appendChild(row)
+  })
+})()
+
+// ── Duration Bars ──
+;(function() {
+  const container = document.getElementById('duration-bars')
+  if (!container) return
+  const durs = [
+    ['--dur-micro', '120ms', 120],
+    ['--dur-fast', '180ms', 180],
+    ['--dur-normal', '300ms', 300],
+    ['--dur-settle', '320ms', 320],
+    ['--dur-slow', '500ms', 500],
+    ['--dur-breath', '3000ms', 3000]
+  ]
+  const maxW = 350
+  durs.forEach(function(d) {
+    const row = document.createElement('div')
+    row.className = 'space-bar-row'
+    const w = Math.max(8, Math.round((d[2] / 3000) * maxW))
+    row.innerHTML = '<span class="space-bar-label">' + d[0] + '</span>' +
+      '<div class="space-bar" style="width:' + w + 'px;background:var(--text-ghost)"></div>' +
+      '<span class="space-bar-val">' + d[1] + '</span>'
+    container.appendChild(row)
+  })
+})()
+
+// ── Contrast Grid ──
+;(function() {
+  const container = document.getElementById('contrast-grid')
+  if (!container) return
+
+  const textLevels = [
+    ['--ink', [255, 255, 255, 0.92]],
+    ['--text-primary', [255, 255, 255, 0.87]],
+    ['--text-secondary', [255, 255, 255, 0.60]],
+    ['--text-tertiary', [255, 255, 255, 0.32]],
+    ['--text-ghost', [255, 255, 255, 0.14]],
+    ['--text-invisible', [255, 255, 255, 0.07]]
+  ]
+  const bgLevels = [
+    ['--bg-inset', [17, 17, 17]],
+    ['--bg-base', [20, 20, 20]],
+    ['--bg-raised', [24, 24, 24]],
+    ['--bg-elevated', [28, 28, 28]],
+    ['--bg-overlay', [32, 32, 32]]
+  ]
+
+  function linearize(c) {
+    const s = c / 255
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  }
+  function luminance(r, g, b) {
+    return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b)
+  }
+  function compositeOnBg(textRgba, bgRgb) {
+    const a = textRgba[3]
+    return [
+      Math.round(textRgba[0] * a + bgRgb[0] * (1 - a)),
+      Math.round(textRgba[1] * a + bgRgb[1] * (1 - a)),
+      Math.round(textRgba[2] * a + bgRgb[2] * (1 - a))
+    ]
+  }
+  function contrastRatio(l1, l2) {
+    const lighter = Math.max(l1, l2)
+    const darker = Math.min(l1, l2)
+    return (lighter + 0.05) / (darker + 0.05)
+  }
+
+  const cols = bgLevels.length + 1
+  container.style.gridTemplateColumns = 'auto repeat(' + bgLevels.length + ', 1fr)'
+
+  // Header row
+  const empty = document.createElement('div')
+  container.appendChild(empty)
+  bgLevels.forEach(function(bg) {
+    const cell = document.createElement('div')
+    cell.className = 'contrast-header'
+    cell.textContent = bg[0]
+    container.appendChild(cell)
+  })
+
+  // Data rows
+  textLevels.forEach(function(text) {
+    const label = document.createElement('div')
+    label.className = 'contrast-header'
+    label.style.textAlign = 'right'
+    label.textContent = text[0]
+    container.appendChild(label)
+
+    bgLevels.forEach(function(bg) {
+      const comp = compositeOnBg(text[1], bg[1])
+      const textL = luminance(comp[0], comp[1], comp[2])
+      const bgL = luminance(bg[1][0], bg[1][1], bg[1][2])
+      const ratio = contrastRatio(textL, bgL)
+
+      const cell = document.createElement('div')
+      cell.className = 'contrast-cell'
+      cell.style.background = 'rgb(' + bg[1].join(',') + ')'
+      cell.style.color = 'rgba(' + text[1].join(',') + ')'
+      cell.textContent = ratio.toFixed(1) + ':1'
+
+      if (ratio >= 7) {
+        cell.classList.add('pass-aaa')
+      } else if (ratio >= 4.5) {
+        cell.classList.add('pass-aa')
+      } else {
+        cell.classList.add('fail')
+      }
+      container.appendChild(cell)
+    })
+  })
+})()
+
+// ── Semantic Color Contrast ──
+;(function() {
+  const container = document.getElementById('semantic-contrast')
+  if (!container) return
+
+  const colors = [
+    ['Green', [74, 222, 128]],
+    ['Amber', [251, 191, 36]],
+    ['Red', [248, 113, 113]],
+    ['Blue', [96, 165, 250]],
+    ['Purple', [167, 139, 250]]
+  ]
+  const bg = [20, 20, 20] // --bg-base
+
+  function linearize(c) {
+    const s = c / 255
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  }
+  function luminance(r, g, b) {
+    return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b)
+  }
+
+  let html = '<div style="display:flex;gap:var(--space-3);flex-wrap:wrap">'
+  colors.forEach(function(c) {
+    const textL = luminance(c[1][0], c[1][1], c[1][2])
+    const bgL = luminance(bg[0], bg[1], bg[2])
+    const ratio = ((Math.max(textL, bgL) + 0.05) / (Math.min(textL, bgL) + 0.05)).toFixed(1)
+    const pass = parseFloat(ratio) >= 4.5
+
+    html += '<div style="padding:var(--space-3) var(--space-4);background:var(--bg-base);border:1px solid var(--border);border-radius:var(--radius-sm);text-align:center">'
+    html += '<div style="color:rgb(' + c[1].join(',') + ');font-weight:var(--weight-medium);margin-bottom:var(--space-1)">' + c[0] + '</div>'
+    html += '<div style="font-family:var(--font-mono);font-size:var(--type-xs);letter-spacing:0.06em;text-transform:uppercase;color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + ratio + ':1</div>'
+    html += '</div>'
+  })
+  html += '</div>'
+  container.innerHTML = html
+})()
+
+// ── Token Reference Table ──
+;(function() {
+  const container = document.getElementById('token-reference-table')
+  if (!container) return
+
+  const categories = [
+    ['Background', [
+      ['--bg-inset', '#111111'],
+      ['--bg-base', '#141414'],
+      ['--bg-raised', '#181818'],
+      ['--bg-elevated', '#1c1c1c'],
+      ['--bg-overlay', '#202020'],
+      ['--bg-glass', 'rgba(20,20,20,0.85)']
+    ]],
+    ['Text', [
+      ['--ink', 'rgba(255,255,255,0.92)'],
+      ['--text-primary', 'rgba(255,255,255,0.87)'],
+      ['--text-secondary', 'rgba(255,255,255,0.60)'],
+      ['--text-tertiary', 'rgba(255,255,255,0.32)'],
+      ['--text-ghost', 'rgba(255,255,255,0.14)'],
+      ['--text-invisible', 'rgba(255,255,255,0.07)']
+    ]],
+    ['Type Scale', [
+      ['--type-xs', '10px'], ['--type-sm', '12px'], ['--type-base', '14px'],
+      ['--type-md', '17px'], ['--type-lg', '20px'], ['--type-xl', '24px'],
+      ['--type-2xl', '29px'], ['--type-3xl', '35px']
+    ]],
+    ['Spacing', [
+      ['--space-1', '4px'], ['--space-2', '8px'], ['--space-3', '12px'],
+      ['--space-4', '16px'], ['--space-5', '20px'], ['--space-6', '24px'],
+      ['--space-8', '32px'], ['--space-10', '40px'], ['--space-12', '48px'],
+      ['--space-16', '64px'], ['--space-20', '80px']
+    ]],
+    ['Weight', [
+      ['--weight-thin', '280'], ['--weight-light', '320'], ['--weight-normal', '400'],
+      ['--weight-medium', '450'], ['--weight-semibold', '540'], ['--weight-bold', '620']
+    ]],
+    ['Easing', [
+      ['--ease-out', 'cubic-bezier(0.16,1,0.3,1)'],
+      ['--ease-premium', 'cubic-bezier(0.22,1,0.36,1)'],
+      ['--ease-spring', 'cubic-bezier(0.34,1.56,0.64,1)'],
+      ['--ease-settle', 'cubic-bezier(0.25,0.46,0.45,0.94)']
+    ]],
+    ['Duration', [
+      ['--dur-micro', '120ms'], ['--dur-fast', '180ms'], ['--dur-normal', '300ms'],
+      ['--dur-settle', '320ms'], ['--dur-slow', '500ms'], ['--dur-breath', '3000ms']
+    ]],
+    ['Border', [
+      ['--border', 'rgba(255,255,255,0.06)'],
+      ['--border-subtle', 'rgba(255,255,255,0.03)'],
+      ['--border-focus', 'rgba(255,255,255,0.16)']
+    ]],
+    ['Shadow', [
+      ['--shadow-sm', '0 1px 2px + 0 1px 3px'],
+      ['--shadow-md', '0 2px 8px + 0 1px 3px']
+    ]],
+    ['Radius', [
+      ['--radius-sm', '6px'], ['--radius-md', '10px'], ['--radius-lg', '14px'],
+      ['--radius-xl', '20px'], ['--radius-full', '9999px']
+    ]],
+    ['Semantic', [
+      ['--green', '#4ade80'], ['--amber', '#fbbf24'], ['--red', '#f87171'],
+      ['--blue', '#60a5fa'], ['--purple', '#a78bfa']
+    ]],
+    ['Brand', [
+      ['--agent-luca', '#c9a87c'], ['--agent-vektor', '#7ca8c9'], ['--agent-anima', '#c97ca8']
+    ]]
+  ]
+
+  let html = '<table class="token-table"><thead><tr><th>Token</th><th>Value</th><th>Category</th></tr></thead><tbody>'
+  categories.forEach(function(cat) {
+    cat[1].forEach(function(tok, i) {
+      html += '<tr>'
+      html += '<td>' + tok[0] + '</td>'
+      html += '<td style="color:var(--text-secondary)">' + tok[1] + '</td>'
+      html += '<td style="color:var(--text-tertiary)">' + (i === 0 ? cat[0] : '') + '</td>'
+      html += '</tr>'
+    })
+  })
+  html += '</tbody></table>'
+  container.innerHTML = html
+})()
+
+// ── Root Block Code ──
+;(function() {
+  const code = document.getElementById('root-code')
+  if (!code) return
+  const rootCSS = `:root {
+  --bg-base:       #141414;
+  --bg-raised:     #181818;
+  --bg-elevated:   #1c1c1c;
+  --bg-overlay:    #202020;
+  --bg-inset:      #111111;
+  --bg-glass:      rgba(20, 20, 20, 0.85);
+
+  --ink:            rgba(255, 255, 255, 0.92);
+  --text-primary:   rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary:  rgba(255, 255, 255, 0.32);
+  --text-ghost:     rgba(255, 255, 255, 0.14);
+  --text-invisible: rgba(255, 255, 255, 0.07);
+
+  --type-xs:   10px;
+  --type-sm:   12px;
+  --type-base: 14px;
+  --type-md:   17px;
+  --type-lg:   20px;
+  --type-xl:   24px;
+  --type-2xl:  29px;
+  --type-3xl:  35px;
+
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  --weight-thin:     280;
+  --weight-light:    320;
+  --weight-normal:   400;
+  --weight-medium:   450;
+  --weight-semibold: 540;
+  --weight-bold:     620;
+
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --dur-micro:   120ms;
+  --dur-fast:    180ms;
+  --dur-normal:  300ms;
+  --dur-settle:  320ms;
+  --dur-slow:    500ms;
+  --dur-breath:  3000ms;
+
+  --border:        rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.03);
+  --border-focus:  rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.30), 0 1px 3px rgba(0,0,0,0.20);
+
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  --green:      #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.08);
+  --green-dim:  rgba(74, 222, 128, 0.04);
+  --amber:      #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.08);
+  --amber-dim:  rgba(251, 191, 36, 0.04);
+  --red:        #f87171;
+  --red-soft:   rgba(248, 113, 113, 0.08);
+  --red-dim:    rgba(248, 113, 113, 0.04);
+  --blue:       #60a5fa;
+  --blue-soft:  rgba(96, 165, 250, 0.08);
+  --blue-dim:   rgba(96, 165, 250, 0.04);
+  --purple:     #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.08);
+  --purple-dim: rgba(167, 139, 250, 0.04);
+
+  --agent-luca:      #c9a87c;
+  --agent-luca-dim:  rgba(201, 168, 124, 0.08);
+  --agent-luca-glow: rgba(201, 168, 124, 0.20);
+  --agent-vektor:      #7ca8c9;
+  --agent-vektor-dim:  rgba(124, 168, 201, 0.08);
+  --agent-vektor-glow: rgba(124, 168, 201, 0.20);
+  --agent-anima:      #c97ca8;
+  --agent-anima-dim:  rgba(201, 124, 168, 0.08);
+  --agent-anima-glow: rgba(201, 124, 168, 0.20);
+
+  --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'SF Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+
+  --state-hover-bg:     rgba(255, 255, 255, 0.04);
+  --state-hover-border: rgba(255, 255, 255, 0.10);
+  --state-hover-text:   rgba(255, 255, 255, 0.87);
+  --state-focus-ring:   0 0 0 2px var(--bg-base), 0 0 0 4px rgba(255,255,255,0.16);
+  --state-active-bg:    rgba(255, 255, 255, 0.02);
+  --state-active-scale: 0.98;
+  --state-disabled-opacity: 0.35;
+}`
+  const lines = rootCSS.split('\n')
+  let numbered = ''
+  lines.forEach(function(line, i) {
+    const num = String(i + 1).padStart(3, ' ')
+    const escaped = line.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    numbered += '<span class="ln">' + num + '</span>' + escaped + '\n'
+  })
+  code.innerHTML = numbered
+})()
+
+// ── Toggle Interactions ──
+document.querySelectorAll('[data-toggle]').forEach(function(el) {
+  el.addEventListener('click', function() {
+    el.classList.toggle('on')
+    el.setAttribute('aria-checked', el.classList.contains('on') ? 'true' : 'false')
+  })
+  el.addEventListener('keydown', function(e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault()
+      el.click()
+    }
+  })
+})
+
+// ── Code Block Collapse ──
+document.querySelectorAll('[data-collapse]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const block = btn.closest('.code-block')
+    block.classList.toggle('collapsed')
+    btn.textContent = block.classList.contains('collapsed') ? 'Expand' : 'Collapse'
+  })
+})
+
+// ── Textarea Auto-Grow ──
+document.querySelectorAll('[data-autogrow]').forEach(function(ta) {
+  ta.addEventListener('input', function() {
+    ta.style.height = 'auto'
+    ta.style.height = ta.scrollHeight + 'px'
+  })
+})
+
+// ── Density Toggle ──
+;(function() {
+  const toggle = document.getElementById('density-toggle')
+  const label = document.getElementById('density-label')
+  const html = document.documentElement
+  if (!toggle || !label) return
+
+  toggle.addEventListener('click', function() {
+    const current = html.getAttribute('data-density')
+    const next = current === 'comfortable' ? 'compact' : 'comfortable'
+    html.setAttribute('data-density', next)
+    label.textContent = next.charAt(0).toUpperCase() + next.slice(1)
+  })
+  toggle.addEventListener('keydown', function(e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault()
+      toggle.click()
+    }
+  })
+})()
+
+// ── Smooth scroll for TOC (polyfill for anchor clicks) ──
+document.querySelectorAll('.toc a').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    const target = document.querySelector(link.getAttribute('href'))
+    if (target) {
+      e.preventDefault()
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      history.pushState(null, '', link.getAttribute('href'))
+    }
+  })
+})
+</script>
+</body>
+</html>
